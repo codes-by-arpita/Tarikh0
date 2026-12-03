@@ -16,7 +16,7 @@ from app.schemas import (
     WaveSlotOut,
 )
 
-logger = logging.getLogger("nyayatarang.sidecar")
+logger = logging.getLogger("tarikh0.sidecar")
 MODEL_STATE = {"loaded": False}
 SEALED_COVER_RE = re.compile(
     r"\b(POCSO|JJ\s*ACT|MATRIMONIAL|BNS\s*(?:SEC\.?\s*)?(?:6[4-9]|7[0-9]))\b",
@@ -28,13 +28,13 @@ SEALED_COVER_RE = re.compile(
 async def lifespan(app: FastAPI):
     # Pre-load solver/NLP state on startup so Spring Boot's 10s RestClient never hits cold starts.
     MODEL_STATE["loaded"] = True
-    logger.info("NyayaTarang FastAPI sidecar lifespan pre-load complete.")
+    logger.info("Tarikh0 FastAPI sidecar lifespan pre-load complete.")
     yield
     MODEL_STATE["loaded"] = False
 
 
 app = FastAPI(
-    title="NyayaTarang AI, Solver & Privacy Sidecar",
+    title="Tarikh0 AI, Solver & Privacy Sidecar",
     version="0.1.0",
     lifespan=lifespan,
 )
@@ -45,7 +45,7 @@ def health():
     return {
         "status": "UP",
         "modelsPreloaded": MODEL_STATE["loaded"],
-        "service": "nyayatarang-ml-sidecar",
+        "service": "tarikh0-ml-sidecar",
     }
 
 

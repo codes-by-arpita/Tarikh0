@@ -3,17 +3,17 @@ server:
 
 spring:
   application:
-    name: nyayatarang-gateway
+    name: tarikh0-gateway
   servlet:
     multipart:
       max-file-size: 15MB
       max-request-size: 20MB
   datasource:
-    url: jdbc:sqlite:./data/nyayatarang.db?journal_mode=WAL&busy_timeout=5000&foreign_keys=ON
+    url: jdbc:sqlite:./data/tarikh0.db?journal_mode=WAL&busy_timeout=5000&foreign_keys=ON
     driver-class-name: org.sqlite.JDBC
     hikari:
       maximum-pool-size: 1
-      pool-name: nyayatarang-sqlite-pool
+      pool-name: tarikh0-sqlite-pool
   jpa:
     database-platform: org.hibernate.community.dialect.SQLiteDialect
     hibernate:
@@ -32,13 +32,13 @@ management:
     health:
       show-details: always
 
-nyayatarang:
+tarikh0:
   sidecar:
     base-url: http://localhost:8000
     connect-timeout-ms: 3000
     read-timeout-ms: 10000
   rules:
-    path: ${NYAYATARANG_RULES_PATH:./config/rules/odisha_rules_v2026_12.yaml}
+    path: ${TARIKH0_RULES_PATH:./config/rules/odisha_rules_v2026_12.yaml}
   cors:
     allowed-origins:
       - http://localhost:5173

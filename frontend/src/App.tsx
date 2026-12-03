@@ -21,7 +21,7 @@ export function App() {
       <header className="border-b border-slate-200 bg-slate-900 text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
           <div>
-            <h1 className="text-xl font-bold tracking-tight">NyayaTarang</h1>
+            <h1 className="text-xl font-bold tracking-tight">Tarikh0</h1>
             <p className="text-xs text-slate-300">
               Zero-Write Legal Aid Triage &amp; Dynamic Wave Sidecar · Odisha District Courts
             </p>

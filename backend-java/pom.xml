@@ -12,9 +12,9 @@
     </parent>
 
     <groupId>in.odisha</groupId>
-    <artifactId>nyayatarang</artifactId>
+    <artifactId>tarikh0</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>NyayaTarang Core Judicial Gateway</name>
+    <name>Tarikh0 Core Judicial Gateway</name>
     <description>Zero-write legal aid triage and dynamic wave scheduling gateway for Odisha district courts</description>
 
     <properties>

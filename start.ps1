@@ -6,7 +6,7 @@ $PyDir = Join-Path $RootDir "ml-service-python"
 $JavaDir = Join-Path $RootDir "backend-java"
 $FeDir = Join-Path $RootDir "frontend"
 
-$env:NYAYATARANG_RULES_PATH = Join-Path $RootDir "config\rules\odisha_rules_v2026_12.yaml"
+$env:TARIKH0_RULES_PATH = Join-Path $RootDir "config\rules\odisha_rules_v2026_12.yaml"
 
 $PyUvicorn = Join-Path $PyDir ".venv\Scripts\uvicorn.exe"
 if (-not (Test-Path $PyUvicorn)) {
@@ -35,13 +35,13 @@ $beProc = $null
 $feProc = $null
 
 try {
-    Write-Output "[i] Starting NyayaTarang FastAPI sidecar (:8000)..."
+    Write-Output "[i] Starting Tarikh0 FastAPI sidecar (:8000)..."
     $mlProc = Start-Process -FilePath $PyUvicorn -ArgumentList "app.main:app","--host","127.0.0.1","--port","8000" -WorkingDirectory $PyDir -PassThru
 
-    Write-Output "[i] Starting NyayaTarang Spring Boot gateway (:8080)..."
+    Write-Output "[i] Starting Tarikh0 Spring Boot gateway (:8080)..."
     $beProc = Start-Process -FilePath $MvnCmd -ArgumentList "spring-boot:run" -WorkingDirectory $JavaDir -PassThru
 
-    Write-Output "[i] Starting NyayaTarang React PWA (:5173)..."
+    Write-Output "[i] Starting Tarikh0 React PWA (:5173)..."
     $feProc = Start-Process -FilePath "npm.cmd" -ArgumentList "run","dev","--","--port","5173" -WorkingDirectory $FeDir -PassThru
 
     Write-Output "[OK] Processes launched (ML=$($mlProc.Id), Backend=$($beProc.Id), Frontend=$($feProc.Id)). Press Ctrl+C to stop."

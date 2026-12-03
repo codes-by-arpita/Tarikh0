@@ -10,8 +10,8 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       manifest: {
-        name: "NyayaTarang — Odisha District Court Sidecar",
-        short_name: "NyayaTarang",
+        name: "Tarikh0 — Odisha District Court Sidecar",
+        short_name: "Tarikh0",
         description: "Offline-first Legal Aid Triage & Dynamic Wave Scheduling Sidecar",
         theme_color: "#0f172a",
         background_color: "#f8fafc",

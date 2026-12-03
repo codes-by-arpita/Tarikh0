@@ -8,7 +8,7 @@ interface QueuedSyncAction {
   createdAt: string;
 }
 
-interface NyayaTarangDB {
+interface Tarikh0DB {
   schedules: {
     key: string;
     value: WaveScheduleResponse;
@@ -19,11 +19,11 @@ interface NyayaTarangDB {
   };
 }
 
-let dbPromise: Promise<IDBPDatabase<NyayaTarangDB>> | null = null;
+let dbPromise: Promise<IDBPDatabase<Tarikh0DB>> | null = null;
 
 function getDb() {
   if (!dbPromise) {
-    dbPromise = openDB<NyayaTarangDB>("nyayatarang-offline", 1, {
+    dbPromise = openDB<Tarikh0DB>("tarikh0-offline", 1, {
       upgrade(db) {
         if (!db.objectStoreNames.contains("schedules")) {
           db.createObjectStore("schedules");

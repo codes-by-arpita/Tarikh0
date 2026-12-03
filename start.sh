@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export NYAYATARANG_RULES_PATH="$ROOT_DIR/config/rules/odisha_rules_v2026_12.yaml"
+export TARIKH0_RULES_PATH="$ROOT_DIR/config/rules/odisha_rules_v2026_12.yaml"
 
 UVICORN_BIN="$ROOT_DIR/ml-service-python/.venv/bin/uvicorn"
 if [ ! -x "$UVICORN_BIN" ]; then
