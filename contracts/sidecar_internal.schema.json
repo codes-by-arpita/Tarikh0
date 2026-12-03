@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nyayatarang.odisha.gov.in/contracts/sidecar_internal.schema.json",
+  "title": "SpringBootToFastAPISidecarContract",
+  "type": "object",
+  "properties": {
+    "solveWavesRequest": {
+      "type": "object",
+      "required": ["docketId", "scheduleDate", "vcBoothCap", "waveBuffer", "cases"],
+      "properties": {
+        "docketId": { "type": "string" },
+        "scheduleDate": { "type": "string" },
+        "vcBoothCap": { "type": "integer", "default": 3 },
+        "waveBuffer": { "type": "number", "default": 1.1 },
+        "tierWeights": { "type": "object" },
+        "cases": { "type": "array" }
+      }
+    },
+    "reoptimizeRequest": {
+      "type": "object",
+      "required": ["docketId", "disruptionType", "courtId", "deltaMin", "currentWaves", "standbyPoolCnrs"],
+      "properties": {
+        "docketId": { "type": "string" },
+        "disruptionType": { "type": "string", "enum": ["OVERRUN", "EARLY_FINISH", "HRMS_RESCHEDULE"] },
+        "courtId": { "type": "string" },
+        "deltaMin": { "type": "integer" },
+        "affectedCnr": { "type": ["string", "null"] },
+        "currentWaves": { "type": "array" },
+        "standbyPoolCnrs": { "type": "array", "items": { "type": "string" } },
+        "vcBoothCap": { "type": "integer", "default": 3 }
+      }
+    },
+    "redactRequest": {
+      "type": "object",
+      "required": ["text", "offenceFlags"],
+      "properties": {
+        "text": { "type": "string" },
+        "offenceFlags": { "type": "array", "items": { "type": "string" } },
+        "language": { "type": "string", "default": "or" }
+      }
+    },
+    "transcribeRequest": {
+      "type": "object",
+      "required": ["sealedCover", "language"],
+      "properties": {
+        "audioPath": { "type": ["string", "null"] },
+        "ocrText": { "type": ["string", "null"] },
+        "sealedCover": { "type": "boolean" },
+        "language": { "type": "string", "enum": ["or", "sat", "en"] }
+      }
+    }
+  }
+}

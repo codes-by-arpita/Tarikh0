@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nyayatarang.odisha.gov.in/contracts/defect_report.schema.json",
+  "title": "DefectReportResponse",
+  "type": "object",
+  "required": ["filename", "passed", "pageCount", "defects", "checkedAt", "sourceMode"],
+  "properties": {
+    "filename": { "type": "string" },
+    "passed": { "type": "boolean" },
+    "pageCount": { "type": "integer", "minimum": 0 },
+    "checkedAt": { "type": "string", "format": "date-time" },
+    "sourceMode": { "type": "string", "enum": ["LIVE_ENGINE"] },
+    "defects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "pageNumber", "message", "ruleRef"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "FILENAME_LENGTH",
+              "FORBIDDEN_SYMBOL",
+              "LEGACY_FONT_KRUTI",
+              "MISSING_VERDANA_OR_UNICODE_ODIA",
+              "FONT_SIZE_NOT_12PT",
+              "MISSING_OCR_LAYER",
+              "MISSING_PAGINATION"
+            ]
+          },
+          "severity": { "type": "string", "enum": ["ERROR", "WARNING"] },
+          "pageNumber": { "type": ["integer", "null"] },
+          "message": { "type": "string" },
+          "ruleRef": { "type": "string" }
+        }
+      }
+    }
+  }
+}

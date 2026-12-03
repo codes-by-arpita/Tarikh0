@@ -1,0 +1,157 @@
+{
+  "sourceMode": "SANDBOX_ADAPTER_v2026.12",
+  "feedOrigin": "summon.odisha.gov.in + NSTEP",
+  "scheduleDate": "2026-12-03",
+  "records": [
+    {
+      "cnr": "ODGJ010000012026",
+      "policeStation": "Berhampur PS-1",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": false
+    },
+    {
+      "cnr": "ODGJ010000022026",
+      "policeStation": "Berhampur PS-2",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000032026",
+      "policeStation": "Berhampur PS-3",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000042026",
+      "policeStation": "Berhampur PS-4",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000052026",
+      "policeStation": "Berhampur PS-5",
+      "ioWitnessStatus": "UNAVAILABLE_RESCHEDULE",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000062026",
+      "policeStation": "Berhampur PS-1",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": false
+    },
+    {
+      "cnr": "ODGJ010000072026",
+      "policeStation": "Berhampur PS-2",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": false
+    },
+    {
+      "cnr": "ODGJ010000082026",
+      "policeStation": "Berhampur PS-3",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000092026",
+      "policeStation": "Berhampur PS-4",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": false
+    },
+    {
+      "cnr": "ODGJ010000102026",
+      "policeStation": "Berhampur PS-5",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000112026",
+      "policeStation": "Berhampur PS-1",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000122026",
+      "policeStation": "Berhampur PS-2",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000132026",
+      "policeStation": "Berhampur PS-3",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000142026",
+      "policeStation": "Berhampur PS-4",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000152026",
+      "policeStation": "Berhampur PS-5",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": false
+    },
+    {
+      "cnr": "ODGJ010000162026",
+      "policeStation": "Berhampur PS-1",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000172026",
+      "policeStation": "Berhampur PS-2",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000182026",
+      "policeStation": "Berhampur PS-3",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000192026",
+      "policeStation": "Berhampur PS-4",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": false
+    },
+    {
+      "cnr": "ODGJ010000202026",
+      "policeStation": "Berhampur PS-5",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000212026",
+      "policeStation": "Berhampur PS-1",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000222026",
+      "policeStation": "Berhampur PS-2",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": false
+    },
+    {
+      "cnr": "ODGJ010000232026",
+      "policeStation": "Berhampur PS-3",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000242026",
+      "policeStation": "Berhampur PS-4",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": true
+    },
+    {
+      "cnr": "ODGJ010000252026",
+      "policeStation": "Berhampur PS-5",
+      "ioWitnessStatus": "CONFIRMED",
+      "summonsServed": false
+    }
+  ]
+}

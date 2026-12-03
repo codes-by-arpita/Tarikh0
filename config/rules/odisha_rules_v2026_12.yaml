@@ -1,0 +1,82 @@
+bundle_id: "odisha_rules_v2026_12"
+jurisdiction: "ODISHA"
+effective_from: "2024-07-01"
+last_verified: "2026-12-01"
+verification_ttl_days: 90
+
+allowed_citations:
+  - "LSA Act 1987 Sec 12"
+  - "LSA Act 1987 Sec 13(1)"
+  - "LSA Act 1987 Sec 13(2)"
+  - "LSA Act 1987 Sec 22E"
+  - "Odisha SLSA Amendment Rules 2017 Rule 16(2)"
+  - "OSLSA Reg 7 Scrutiny Committee"
+  - "Dilip Mehta v. Rakesh Gupta (SC, Nov 2025)"
+  - "Mediation Act 2023 First Schedule"
+  - "BNSS 2023 Sec 35"
+  - "BNSS 2023 Sec 63"
+  - "BNSS 2023 Sec 64(2)"
+  - "BNSS 2023 Sec 70(3)"
+  - "BNSS 2023 Sec 187(3)"
+  - "BNSS 2023 Sec 289-293"
+  - "BNSS 2023 Sec 346(2)"
+  - "BNSS 2023 Sec 478"
+  - "BNSS 2023 Sec 479(1)"
+  - "BNSS 2023 Sec 479(2)"
+  - "BNSS 2023 Sec 518"
+  - "BNSS 2023 Sec 531"
+  - "Vicky Kumar v. State of Odisha (Orissa HC, Nov 2025)"
+  - "Pooja Ramesh Singh v. J&K Bank (SC, July 2026)"
+  - "Nipun Saxena v. UoI (SC)"
+  - "POCSO Act Sec 23"
+  - "BNS 2023 Sec 72"
+  - "Constitution of India Art 20(1)"
+  - "CPC Order XVII Rule 1"
+  - "Orissa District Court e-Filing Rules 2024"
+  - "Advocates Act Sec 29/33/45"
+
+gates:
+  OD_LSA_SEC12_R16:
+    income_ceiling_inr: 300000
+    sec12_categories:
+      - "WOMAN"
+      - "CHILD_UNDER_18"
+      - "SC_ST"
+      - "PWD"
+      - "WORKMAN"
+    rule_16_2_exemptions:
+      senior_citizen_min_age_exclusive: 60
+      categories:
+        - "TRANSGENDER"
+        - "HIV_AIDS"
+    custody_bypass_routing: "DUTY_COUNSEL_LADCS_ROUND_ROBIN_BAR"
+    scrutiny_next_step: "REG_7_SCRUTINY_COMMITTEE"
+
+  IN_LSA_SEC22E_PLA:
+    max_claim_inr: 10000000
+    public_utility_services:
+      - "ELECTRICITY"
+      - "WATER"
+      - "TRANSPORT"
+      - "TELECOM"
+      - "INSURANCE"
+      - "HOSPITAL"
+    alternatives:
+      - "PERMANENT_LOK_ADALAT_NON_APPEALABLE"
+      - "REGULAR_LOK_ADALAT_COMPROMISE_ONLY"
+      - "MEDIATION_ACT_2023_FIRST_SCHEDULE_CHECK"
+      - "CIVIL_COURT"
+
+  OD_BNSS_187_479:
+    bnss_effective_date: "2024-07-01"
+    sec478_indigent_bailable_days: 7
+    sec187_3_default_bail_days_major: 90
+    sec187_3_default_bail_days_other: 60
+    sec187_3_day_55_alert_max_punishment_years: 10
+    sec479_2_multi_case_bar_priority: "TIER_1_FAST_TRACK_TRIAL_PRIORITY"
+    plea_bargaining_max_years: 7
+
+  IN_BNSS_531_518:
+    cutoff_date: "2024-07-01"
+    flag_status: "DUAL_REGIME_FLAG_ART20_BNSS531"
+    next_step: "DUAL_REGIME_ADVOCATE_REVIEW"

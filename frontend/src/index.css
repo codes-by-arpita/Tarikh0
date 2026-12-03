@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --color-judicial-navy: #0f172a;
+  --color-judicial-amber: #d97706;
+  --color-judicial-emerald: #059669;
+  --color-judicial-crimson: #dc2626;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}

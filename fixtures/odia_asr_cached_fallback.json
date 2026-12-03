@@ -1,0 +1,29 @@
+{
+  "sourceMode": "LIVE_ENGINE",
+  "engine": "CACHED_ODIA_ASR_FALLBACK",
+  "language": "or",
+  "disclaimer": "Working Triage Aid Only — Not a Certified Translation",
+  "audioAnchors": [
+    {
+      "startSec": 0.0,
+      "endSec": 5.0,
+      "speaker": "APPLICANT_1",
+      "transcriptText": "ଆଜ୍ଞା, ମୋ ବୟସ ୬୪ ବର୍ଷ, ବିଜୁଳି ବିଲ୍ ₹୪,୨୦,୦୦୦ ବିବାଦ ପାଇଁ ସାହାଯ୍ୟ ଦରକାର।",
+      "audioUrl": "/fixtures/odia_pocso_sample_audio.wav#t=0,5"
+    },
+    {
+      "startSec": 5.0,
+      "endSec": 10.0,
+      "speaker": "PLV_1",
+      "transcriptText": "ଦୟାକରି ୧ ଦବାନ୍ତୁ ଯଦି ଆପଣ ଉପସ୍ଥିତ ରହିବେ କିମ୍ବା ସ୍ଥାୟୀ ଲୋକ ଅଦାଲତ ନିୟମ ଶୁଣିବାକୁ ଚାହୁଁଛନ୍ତି।",
+      "audioUrl": "/fixtures/odia_pocso_sample_audio.wav#t=5,10"
+    }
+  ],
+  "glyphWarnings": [
+    {
+      "token": "ଥୁ/ଥ",
+      "reason": "Potential Odia vowel-mark / conjunct confusion in scanned notice",
+      "disclaimer": "Working Triage Aid Only — Not a Certified Translation"
+    }
+  ]
+}
