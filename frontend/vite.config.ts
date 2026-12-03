@@ -13,16 +13,30 @@ export default defineConfig({
         name: "Tarikh0 — Odisha District Court Sidecar",
         short_name: "Tarikh0",
         description: "Offline-first Legal Aid Triage & Dynamic Wave Scheduling Sidecar",
-        theme_color: "#0f172a",
+        theme_color: "#0f4c5c",
         background_color: "#f8fafc",
-        display: "standalone"
+        display: "standalone",
+        icons: [
+          {
+            src: "/pwa-icon.svg",
+            sizes: "any",
+            type: "image/svg+xml",
+            purpose: "any maskable",
+          },
+        ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg}"]
-      }
-    })
+        globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
+      },
+    }),
   ],
   server: {
-    port: 5173
-  }
+    port: 5173,
+    proxy: {
+      "/api": {
+        target: "http://localhost:8080",
+        changeOrigin: true,
+      },
+    },
+  },
 });

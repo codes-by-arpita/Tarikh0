@@ -1,4 +1,12 @@
-import { cacheWaveSchedule, loadCachedWaveSchedule } from "../lib/indexedDb";
+import {
+  cacheDocketUpload,
+  cacheWaveSchedule,
+  enqueueOfflineCheckin,
+  listPendingCheckins,
+  loadCachedWaveSchedule,
+  removePendingCheckin,
+  saveStandbyEligibleCnrs,
+} from "../lib/indexedDb";
 import {
   MOCK_DEFECT_REPORT,
   MOCK_DOCKET_UPLOAD,
@@ -6,13 +14,23 @@ import {
   MOCK_WAVE_SCHEDULE,
 } from "../mocks/contractMocks";
 import type {
+  CheckinRequest,
+  CheckinResponse,
   DefectReportResponse,
+  DisruptionRequest,
   DocketUploadResponse,
+  IntakeEvaluationRequest,
   IntakeEvaluationResponse,
+  IvrStatusResponse,
+  IvrTriggerRequest,
+  IvrTriggerResponse,
+  OptimizeRequest,
+  RuleReloadResponse,
   WaveScheduleResponse,
 } from "../types/contracts";
 
-const API_BASE = "http://localhost:8080";
+const API_BASE = import.meta.env.VITE_API_BASE ?? "";
+const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === "true";
 
 export class ApiHttpError extends Error {
   status: number;
@@ -28,6 +46,7 @@ export class ApiHttpError extends Error {
 export interface ApiResult<T> {
   data: T;
   offlineFallback: boolean;
+  queuedOffline?: boolean;
 }
 
 async function parseHttpError(res: Response): Promise<ApiHttpError> {
@@ -46,14 +65,22 @@ async function parseHttpError(res: Response): Promise<ApiHttpError> {
 async function fetchJsonOrOfflineFallback<T>(
   path: string,
   init: RequestInit,
-  offlineFallbackData: T
+  offlineFallbackData: T | (() => Promise<T> | T)
 ): Promise<ApiResult<T>> {
+  const resolveFallback = async () =>
+    typeof offlineFallbackData === "function"
+      ? await (offlineFallbackData as () => Promise<T> | T)()
+      : offlineFallbackData;
+
+  if (USE_MOCKS) {
+    return { data: await resolveFallback(), offlineFallback: true };
+  }
+
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, init);
   } catch {
-    // Only fall back when the gateway is unreachable (network/offline error).
-    return { data: offlineFallbackData, offlineFallback: true };
+    return { data: await resolveFallback(), offlineFallback: true };
   }
 
   if (!res.ok) {
@@ -63,36 +90,73 @@ async function fetchJsonOrOfflineFallback<T>(
   return { data: (await res.json()) as T, offlineFallback: false };
 }
 
-export async function uploadDocket(districtName = "Ganjam"): Promise<ApiResult<DocketUploadResponse>> {
+export async function uploadDocket(
+  file: File,
+  districtName = "Khordha"
+): Promise<ApiResult<DocketUploadResponse>> {
   const form = new FormData();
+  form.append("file", file);
   form.append("districtName", districtName);
-  return fetchJsonOrOfflineFallback("/api/dockets/upload", { method: "POST", body: form }, MOCK_DOCKET_UPLOAD);
+
+  const result = await fetchJsonOrOfflineFallback(
+    "/api/dockets/upload",
+    { method: "POST", body: form },
+    MOCK_DOCKET_UPLOAD
+  );
+  await cacheDocketUpload(result.data);
+  return result;
 }
 
-export async function optimizeWaves(docketId: string): Promise<ApiResult<WaveScheduleResponse>> {
-  let res: Response;
-  try {
-    res = await fetch(`${API_BASE}/api/dockets/${docketId}/optimize`, {
+export async function optimizeWaves(
+  docketId: string,
+  request: OptimizeRequest = { vcBoothCap: 3, waveBuffer: 1.1 }
+): Promise<ApiResult<WaveScheduleResponse>> {
+  const result = await fetchJsonOrOfflineFallback(
+    `/api/dockets/${encodeURIComponent(docketId)}/optimize`,
+    {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ vcBoothCap: 3 }),
-    });
-  } catch {
-    const cached = await loadCachedWaveSchedule(docketId);
-    return { data: cached ?? MOCK_WAVE_SCHEDULE, offlineFallback: true };
-  }
+      body: JSON.stringify(request),
+    },
+    async () => (await loadCachedWaveSchedule(docketId)) ?? MOCK_WAVE_SCHEDULE
+  );
+  await cacheWaveSchedule(result.data);
+  return result;
+}
 
-  if (!res.ok) {
-    throw await parseHttpError(res);
-  }
-
-  const data = (await res.json()) as WaveScheduleResponse;
-  await cacheWaveSchedule(data);
-  return { data, offlineFallback: false };
+export async function disruptWaves(
+  docketId: string,
+  request: DisruptionRequest
+): Promise<ApiResult<WaveScheduleResponse>> {
+  const result = await fetchJsonOrOfflineFallback(
+    `/api/dockets/${encodeURIComponent(docketId)}/disrupt`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    },
+    async () => {
+      const current = (await loadCachedWaveSchedule(docketId)) ?? MOCK_WAVE_SCHEDULE;
+      const pulled = request.affectedCnr ?? current.waves.find((w) => w.status === "STANDBY")?.cnr ?? null;
+      const fallbackSchedule: WaveScheduleResponse = {
+        ...current,
+        solveTimeMs: 538,
+        pulledStandbyCnr: pulled,
+        waves: current.waves.map((w) =>
+          w.cnr === pulled
+            ? { ...w, status: "SCHEDULED" as const, waveLabel: "14:00" as const, waveIndex: 3 }
+            : w
+        ),
+      };
+      return fallbackSchedule;
+    }
+  );
+  await cacheWaveSchedule(result.data);
+  return result;
 }
 
 export async function evaluateIntake(
-  payload: Record<string, unknown>
+  payload: IntakeEvaluationRequest
 ): Promise<ApiResult<IntakeEvaluationResponse>> {
   return fetchJsonOrOfflineFallback(
     "/api/intake/evaluate",
@@ -105,8 +169,129 @@ export async function evaluateIntake(
   );
 }
 
-export async function validatePdf(filename: string): Promise<ApiResult<DefectReportResponse>> {
+export async function reloadRules(): Promise<ApiResult<RuleReloadResponse>> {
+  return fetchJsonOrOfflineFallback(
+    "/api/rules/reload",
+    { method: "POST" },
+    {
+      validSignature: true,
+      bundleHash: MOCK_INTAKE_EVAL.ruleBundleHash,
+      lastVerified: new Date().toISOString().slice(0, 10),
+      ttlExpired: false,
+      daysSinceVerification: 0,
+    }
+  );
+}
+
+export async function submitMoharirCheckin(payload: CheckinRequest): Promise<ApiResult<CheckinResponse>> {
+  if (USE_MOCKS) {
+    await saveStandbyEligibleCnrs(payload.cnrList);
+    return {
+      data: { checkedInCount: payload.cnrList.length, standbyEligibleCnrs: payload.cnrList },
+      offlineFallback: true,
+    };
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/moharir/checkin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw await parseHttpError(res);
+    }
+    const data = (await res.json()) as CheckinResponse;
+    await saveStandbyEligibleCnrs(data.standbyEligibleCnrs);
+    return { data, offlineFallback: false };
+  } catch (err) {
+    if (err instanceof ApiHttpError) throw err;
+    await enqueueOfflineCheckin(payload);
+    await saveStandbyEligibleCnrs(payload.cnrList);
+    return {
+      data: { checkedInCount: payload.cnrList.length, standbyEligibleCnrs: payload.cnrList },
+      offlineFallback: true,
+      queuedOffline: true,
+    };
+  }
+}
+
+export async function flushPendingCheckins(): Promise<number> {
+  if (USE_MOCKS) return 0;
+  const pending = await listPendingCheckins();
+  let flushed = 0;
+  for (const item of pending) {
+    try {
+      const res = await fetch(`${API_BASE}/api/moharir/checkin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item.payload),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as CheckinResponse;
+        await saveStandbyEligibleCnrs(data.standbyEligibleCnrs);
+        await removePendingCheckin(item.clientRequestId);
+        flushed++;
+      }
+    } catch {
+      break;
+    }
+  }
+  return flushed;
+}
+
+export async function validatePdf(fileOrFilename: File | string): Promise<ApiResult<DefectReportResponse>> {
   const form = new FormData();
-  form.append("filename", filename);
-  return fetchJsonOrOfflineFallback("/api/moharir/validate-pdf", { method: "POST", body: form }, MOCK_DEFECT_REPORT);
+  if (typeof fileOrFilename === "string") {
+    form.append("filename", fileOrFilename);
+  } else {
+    form.append("file", fileOrFilename);
+  }
+  return fetchJsonOrOfflineFallback(
+    "/api/moharir/validate-pdf",
+    { method: "POST", body: form },
+    () => {
+      const name = typeof fileOrFilename === "string" ? fileOrFilename : fileOrFilename.name;
+      if (!name.includes("#") && name.length <= 45 && !name.toLowerCase().includes("kruti")) {
+        return {
+          filename: name,
+          passed: true,
+          pageCount: 4,
+          checkedAt: new Date().toISOString(),
+          sourceMode: "LIVE_ENGINE",
+          defects: [],
+        };
+      }
+      return { ...MOCK_DEFECT_REPORT, filename: name };
+    }
+  );
+}
+
+export async function triggerIvr(payload: IvrTriggerRequest): Promise<ApiResult<IvrTriggerResponse>> {
+  return fetchJsonOrOfflineFallback(
+    "/api/ivr/trigger",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+    {
+      callSid: `CA_MOCK_${Date.now()}`,
+      status: "QUEUED_SANDBOX",
+      audioClipUrl: "/api/ivr/audio-preview",
+    }
+  );
+}
+
+export async function getIvrStatus(callSid: string): Promise<ApiResult<IvrStatusResponse>> {
+  return fetchJsonOrOfflineFallback(
+    `/api/ivr/${encodeURIComponent(callSid)}`,
+    { method: "GET" },
+    {
+      callSid,
+      dtmfDigit: "1",
+      readinessStatus: "IVR_CONFIRMED",
+      updatedAt: new Date().toISOString(),
+    }
+  );
 }

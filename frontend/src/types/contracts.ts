@@ -1,5 +1,7 @@
 export type SourceMode = "LIVE_ENGINE" | "SANDBOX_ADAPTER_v2026.12";
 
+export type WaveLabel = "10:30" | "11:30" | "12:30" | "14:00" | "15:00" | "16:00";
+
 export interface CaseRecord {
   cnr: string;
   courtId: string;
@@ -9,7 +11,13 @@ export interface CaseRecord {
   urgencyTier: 1 | 2 | 3;
   estMins: number;
   needsJailVc: boolean;
-  readinessStatus: "READY" | "UNREADY_SUMMONS" | "BLOCKED_BNSS_SEC35" | "DEFECTIVE_FILING" | "IVR_CONFIRMED" | "IVR_UNABLE";
+  readinessStatus:
+    | "READY"
+    | "UNREADY_SUMMONS"
+    | "BLOCKED_BNSS_SEC35"
+    | "DEFECTIVE_FILING"
+    | "IVR_CONFIRMED"
+    | "IVR_UNABLE";
   summonsSource: string;
   passoverReason: string | null;
   adjournmentsUsed: number;
@@ -27,12 +35,25 @@ export interface DocketUploadResponse {
   cases: CaseRecord[];
 }
 
+export interface OptimizeRequest {
+  tierWeights?: Record<string, number>;
+  vcBoothCap?: number;
+  waveBuffer?: number;
+}
+
+export interface DisruptionRequest {
+  disruptionType: "OVERRUN" | "HRMS_RESCHEDULE" | "EARLY_FINISH";
+  courtId: string;
+  deltaMin: number;
+  affectedCnr?: string | null;
+}
+
 export interface WaveSlot {
   slotId: string;
   cnr: string;
   courtId: string;
   waveIndex: number;
-  waveLabel: "10:30" | "11:30" | "12:30" | "14:00" | "15:00" | "16:00";
+  waveLabel: WaveLabel;
   advocateId: string;
   urgencyTier: 1 | 2 | 3;
   estMins: number;
@@ -61,6 +82,25 @@ export interface WaveScheduleResponse {
   pdfUrl: string;
   waves: WaveSlot[];
   overflowCases: string[];
+}
+
+export interface IntakeEvaluationRequest {
+  channel: "IVR" | "FRONT_OFFICE" | "ESEWA";
+  language: "or" | "sat" | "en";
+  text: string;
+  age?: number;
+  annualIncome?: number;
+  inCustody?: boolean;
+  firDate?: string;
+  offenceStart?: string;
+  offenceEnd?: string;
+  pendingCasesCount?: number;
+  deathOrLifePenalty?: boolean;
+  maxPunishmentYears?: number;
+  claimAmount?: number;
+  disputeType?: string;
+  plaConsentLogged?: boolean;
+  offenceFlags?: string[];
 }
 
 export interface IntakeEvaluationResponse {
@@ -94,6 +134,27 @@ export interface IntakeEvaluationResponse {
   sourceMode: SourceMode;
 }
 
+export interface RuleReloadResponse {
+  validSignature: boolean;
+  bundleHash: string;
+  lastVerified: string;
+  ttlExpired: boolean;
+  daysSinceVerification: number;
+}
+
+export interface CheckinRequest {
+  clerkWelfareId: string;
+  cnrList: string[];
+  partyPresent: boolean;
+  witnessPresent: boolean;
+  clientRequestId: string;
+}
+
+export interface CheckinResponse {
+  checkedInCount: number;
+  standbyEligibleCnrs: string[];
+}
+
 export interface DefectReportResponse {
   filename: string;
   passed: boolean;
@@ -107,4 +168,24 @@ export interface DefectReportResponse {
     message: string;
     ruleRef: string;
   }>;
+}
+
+export interface IvrTriggerRequest {
+  phoneNumber: string;
+  cnr: string;
+  language: "or" | "sat";
+  waveLabel: WaveLabel;
+}
+
+export interface IvrTriggerResponse {
+  callSid: string;
+  status: string;
+  audioClipUrl: string;
+}
+
+export interface IvrStatusResponse {
+  callSid: string;
+  dtmfDigit: string | null;
+  readinessStatus: string;
+  updatedAt: string;
 }

@@ -1,25 +1,72 @@
-import { useState } from "react";
-import { HonestyLedgerBadge } from "../components/HonestyLedgerBadge";
-import { MOCK_DOCKET_UPLOAD, MOCK_WAVE_SCHEDULE } from "../mocks/contractMocks";
-import { optimizeWaves, uploadDocket } from "../services/apiClient";
-import type { DocketUploadResponse, WaveScheduleResponse } from "../types/contracts";
+import { useEffect, useMemo, useState } from "react";
+import { HonestyLedgerBadge } from "../components/layout/HonestyLedgerBadge";
+import { StatusBanners } from "../components/layout/StatusBanners";
+import { ChaosControlPanel } from "../components/waves/ChaosControlPanel";
+import { CisUploadBar } from "../components/waves/CisUploadBar";
+import { ImpactMetricStrip } from "../components/waves/ImpactMetricStrip";
+import { PassoverDrawer } from "../components/waves/PassoverDrawer";
+import { WaveGrid } from "../components/waves/WaveGrid";
+import {
+  loadCachedDocketUpload,
+  loadCachedWaveSchedule,
+  loadStandbyEligibleCnrs,
+} from "../lib/indexedDb";
+import {
+  generateKhordha300CsvFile,
+  MOCK_DOCKET_UPLOAD,
+  MOCK_WAVE_SCHEDULE,
+} from "../mocks/contractMocks";
+import { disruptWaves, optimizeWaves, uploadDocket } from "../services/apiClient";
+import type {
+  DisruptionRequest,
+  DocketUploadResponse,
+  WaveScheduleResponse,
+} from "../types/contracts";
 
 export function JudgeWaveConsole() {
   const [docket, setDocket] = useState<DocketUploadResponse>(MOCK_DOCKET_UPLOAD);
   const [schedule, setSchedule] = useState<WaveScheduleResponse>(MOCK_WAVE_SCHEDULE);
+  const [standbyCnrs, setStandbyCnrs] = useState<string[]>([]);
+  const [courtFilter, setCourtFilter] = useState("FOCUSED_2");
+  const [tierFilter, setTierFilter] = useState("ALL");
   const [busy, setBusy] = useState(false);
   const [offlineFallback, setOfflineFallback] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  async function handleUpload() {
+  useEffect(() => {
+    void Promise.all([
+      loadCachedDocketUpload(),
+      loadCachedWaveSchedule(),
+      loadStandbyEligibleCnrs(),
+    ]).then(([cachedDocket, cachedSchedule, standby]) => {
+      if (cachedDocket) setDocket(cachedDocket);
+      if (cachedSchedule) setSchedule(cachedSchedule);
+      if (standby.length > 0) setStandbyCnrs(standby);
+    });
+  }, []);
+
+  const filteredWaves = useMemo(() => {
+    return schedule.waves.filter((slot) => {
+      const courtMatch =
+        courtFilter === "ALL"
+          ? true
+          : courtFilter === "FOCUSED_2"
+            ? slot.courtId === "COURT_01" || slot.courtId === "COURT_02"
+            : slot.courtId === courtFilter;
+      const tierMatch = tierFilter === "ALL" || String(slot.urgencyTier) === tierFilter;
+      return courtMatch && tierMatch;
+    });
+  }, [schedule.waves, courtFilter, tierFilter]);
+
+  async function handleUploadFile(file: File) {
     setBusy(true);
     setErrorMsg(null);
     try {
-      const res = await uploadDocket("Ganjam");
+      const res = await uploadDocket(file, "Khordha");
       setDocket(res.data);
       setOfflineFallback(res.offlineFallback);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to upload docket");
+      setErrorMsg(err instanceof Error ? err.message : "Failed to upload CIS docket");
     } finally {
       setBusy(false);
     }
@@ -39,105 +86,71 @@ export function JudgeWaveConsole() {
     }
   }
 
+  async function handleDisrupt(request: DisruptionRequest) {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const res = await disruptWaves(docket.docketId, request);
+      setSchedule(res.data);
+      setOfflineFallback(res.offlineFallback);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to apply mid-day disruption");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Judge / Bench Clerk 6-Wave Console</h2>
-          <p className="text-sm text-slate-600">
-            Docket {docket.docketId} · {docket.districtName} · {docket.readyCount}/{docket.totalCases} Ready ({docket.passoverCount} Passover)
+          <h2 className="text-base font-bold text-slate-900">
+            Judge &amp; Bench Clerk 6-Wave Control Room
+          </h2>
+          <p className="text-xs text-slate-600 tabular-nums">
+            Docket <span className="font-mono font-semibold">{docket.docketId}</span> ·{" "}
+            {docket.districtName} · {docket.readyCount}/{docket.totalCases} Ready (
+            {docket.passoverCount} Pass-Over)
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <HonestyLedgerBadge mode={docket.sourceMode} label="HRMS/NSTEP" />
-          <HonestyLedgerBadge mode={schedule.sourceMode} label="MILP" />
+          <HonestyLedgerBadge mode={docket.sourceMode} label="CIS/HRMS" />
+          <HonestyLedgerBadge mode={schedule.sourceMode} label="HiGHS MILP" />
         </div>
       </div>
 
-      {offlineFallback && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-900">
-          Gateway (:8080) unreachable — displaying offline IndexedDB / contract mock snapshot.
-        </div>
-      )}
-      {errorMsg && (
-        <div className="rounded-lg border border-rose-300 bg-rose-50 px-4 py-2 text-xs font-medium text-rose-900">
-          {errorMsg}
-        </div>
-      )}
+      <StatusBanners offlineFallback={offlineFallback} errorMessage={errorMsg} />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-xs text-slate-500">Advocate Clashes / Day</div>
-          <div className="text-xl font-bold text-emerald-700">
-            {schedule.clashesBefore} -&gt; {schedule.clashesAfter}
-          </div>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-xs text-slate-500">Courtroom-Hopping Blocks</div>
-          <div className="text-xl font-bold text-slate-900">
-            {schedule.blocksBefore} -&gt; {schedule.blocksAfter}
-          </div>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-xs text-slate-500">Avg Litigant Wait</div>
-          <div className="text-xl font-bold text-emerald-700">
-            {schedule.waitBeforeMin}m -&gt; {schedule.waitAfterMin}m
-          </div>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-xs text-slate-500">CPU Solve Latency</div>
-          <div className="text-xl font-bold text-slate-900">{schedule.solveTimeMs} ms</div>
-        </div>
-      </div>
+      <CisUploadBar
+        busy={busy}
+        docketId={docket.docketId}
+        courtFilter={courtFilter}
+        tierFilter={tierFilter}
+        pdfUrl={schedule.pdfUrl}
+        onCourtFilterChange={setCourtFilter}
+        onTierFilterChange={setTierFilter}
+        onUploadFile={handleUploadFile}
+        onLoadKhordha300={() => handleUploadFile(generateKhordha300CsvFile())}
+        onOptimize={handleOptimize}
+      />
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={handleUpload}
-          className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
-        >
-          1. Ingest CIS 300-Case Export
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={handleOptimize}
-          className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
-        >
-          2. Optimize 6 Waves (HiGHS)
-        </button>
-      </div>
+      <ImpactMetricStrip schedule={schedule} />
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-        <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
-            <tr>
-              <th className="px-4 py-2.5">Wave</th>
-              <th className="px-4 py-2.5">Court</th>
-              <th className="px-4 py-2.5">CNR</th>
-              <th className="px-4 py-2.5">Advocate</th>
-              <th className="px-4 py-2.5">Tier</th>
-              <th className="px-4 py-2.5">Lock / Private Judge Note</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {schedule.waves.map((slot) => (
-              <tr key={slot.slotId}>
-                <td className="px-4 py-2.5 font-medium">{slot.waveLabel}</td>
-                <td className="px-4 py-2.5">{slot.courtId}</td>
-                <td className="px-4 py-2.5 font-mono text-xs">{slot.cnr}</td>
-                <td className="px-4 py-2.5">{slot.advocateId}</td>
-                <td className="px-4 py-2.5">Tier {slot.urgencyTier}</td>
-                <td className="px-4 py-2.5 text-xs">
-                  {slot.notifiedLocked ? "Locked (Rural Notified)" : "Flexible"}
-                  {slot.judgePrivateAdjournmentPrompt ? ` · ${slot.judgePrivateAdjournmentPrompt}` : ""}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ChaosControlPanel
+        busy={busy}
+        standbyEligibleCnrs={standbyCnrs}
+        pulledStandbyCnr={schedule.pulledStandbyCnr}
+        solveTimeMs={schedule.solveTimeMs}
+        onDisrupt={handleDisrupt}
+      />
+
+      <WaveGrid
+        waves={filteredWaves}
+        vcBoothCap={schedule.vcBoothCap}
+        pulledStandbyCnr={schedule.pulledStandbyCnr}
+      />
+
+      <PassoverDrawer cases={docket.cases} />
     </section>
   );
 }
