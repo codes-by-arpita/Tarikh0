@@ -1,3 +1,4 @@
+import { recordCourtActivity } from "../lib/courtActivity";
 import {
   cacheDocketUpload,
   cacheWaveSchedule,
@@ -8,6 +9,7 @@ import {
   saveStandbyEligibleCnrs,
 } from "../lib/indexedDb";
 import {
+  generateKhordha300CsvFile,
   MOCK_DEFECT_REPORT,
   MOCK_DOCKET_UPLOAD,
   MOCK_INTAKE_EVAL,
@@ -104,7 +106,22 @@ export async function uploadDocket(
     MOCK_DOCKET_UPLOAD
   );
   await cacheDocketUpload(result.data);
+  recordCourtActivity({
+    type: "IMPORT",
+    title: `CIS Docket Imported (${result.data.districtName})`,
+    detail: `${result.data.totalCases} cases · ${result.data.readyCount} ready, ${result.data.passoverCount} pass-over`,
+    sourceMode: result.data.sourceMode,
+  });
   return result;
+}
+
+export async function ensureLiveDocket(
+  docket: DocketUploadResponse
+): Promise<ApiResult<DocketUploadResponse>> {
+  if (docket.docketId !== MOCK_DOCKET_UPLOAD.docketId) {
+    return { data: docket, offlineFallback: false };
+  }
+  return uploadDocket(generateKhordha300CsvFile(), "Khordha");
 }
 
 export async function optimizeWaves(
@@ -121,6 +138,12 @@ export async function optimizeWaves(
     async () => (await loadCachedWaveSchedule(docketId)) ?? MOCK_WAVE_SCHEDULE
   );
   await cacheWaveSchedule(result.data);
+  recordCourtActivity({
+    type: "OPTIMIZE",
+    title: `6-Wave Schedule Optimized (${result.data.solveTimeMs} ms)`,
+    detail: `Clashes ${result.data.clashesBefore} → ${result.data.clashesAfter} · Wait ${result.data.waitBeforeMin}m → ${result.data.waitAfterMin}m`,
+    sourceMode: result.data.sourceMode,
+  });
   return result;
 }
 
@@ -137,21 +160,34 @@ export async function disruptWaves(
     },
     async () => {
       const current = (await loadCachedWaveSchedule(docketId)) ?? MOCK_WAVE_SCHEDULE;
-      const pulled = request.affectedCnr ?? current.waves.find((w) => w.status === "STANDBY")?.cnr ?? null;
+      const isEarlyFinish = request.disruptionType === "EARLY_FINISH";
+      const pulled = isEarlyFinish
+        ? request.affectedCnr ?? current.waves.find((w) => w.status === "STANDBY")?.cnr ?? null
+        : current.pulledStandbyCnr;
       const fallbackSchedule: WaveScheduleResponse = {
         ...current,
         solveTimeMs: 538,
         pulledStandbyCnr: pulled,
-        waves: current.waves.map((w) =>
-          w.cnr === pulled
-            ? { ...w, status: "SCHEDULED" as const, waveLabel: "14:00" as const, waveIndex: 3 }
-            : w
-        ),
+        waves: isEarlyFinish && pulled
+          ? current.waves.map((w) =>
+              w.cnr === pulled
+                ? { ...w, status: "SCHEDULED" as const, waveLabel: "14:00" as const, waveIndex: 3 }
+                : w
+            )
+          : current.waves,
       };
       return fallbackSchedule;
     }
   );
   await cacheWaveSchedule(result.data);
+  recordCourtActivity({
+    type: "DISRUPT",
+    title: `Disruption Applied (${request.disruptionType})`,
+    detail: result.data.pulledStandbyCnr
+      ? `Pulled standby ${result.data.pulledStandbyCnr} in ${result.data.solveTimeMs} ms`
+      : `Re-optimized ${request.courtId} (${request.deltaMin}m) in ${result.data.solveTimeMs} ms`,
+    sourceMode: result.data.sourceMode,
+  });
   return result;
 }
 

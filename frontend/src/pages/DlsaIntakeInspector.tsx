@@ -157,7 +157,7 @@ export function DlsaIntakeInspector() {
           onOpenPlaModal={() => setPlaModalOpen(true)}
           onSubmit={() => void runEvaluation(formState)}
         />
-        <div className="lg:col-span-7 space-y-4">
+        <div id="privacy-audit" className="lg:col-span-7 space-y-4">
           <AudioAnchorPlayer
             audioAnchors={result.audioAnchors}
             glyphWarnings={result.glyphWarnings}

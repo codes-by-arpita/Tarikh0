@@ -196,6 +196,100 @@ export const MOCK_INTAKE_EVAL: IntakeEvaluationResponse = {
   sourceMode: "LIVE_ENGINE",
 };
 
+export interface LegalAidApplication {
+  id: string;
+  applicantName: string;
+  district: string;
+  channel: IntakeEvaluationRequest["channel"];
+  language: IntakeEvaluationRequest["language"];
+  priority: "URGENT_CUSTODY" | "HIGH" | "STANDARD";
+  status: "NEW" | "PENDING_VERIFICATION" | "VERIFIED" | "REFERRED_TO_COUNSEL";
+  submittedAt: string;
+  hasAudioRecording: boolean;
+  supportingDocuments: string[];
+  sealedCover: boolean;
+  humanVerified: boolean;
+  request: IntakeEvaluationRequest;
+}
+
+export const LEGAL_AID_APPLICATIONS: LegalAidApplication[] = [
+  {
+    id: "LA-2026-0101",
+    applicantName: "Protected Identity (Minor X)",
+    district: "Kendrapara",
+    channel: "FRONT_OFFICE",
+    language: "or",
+    priority: "URGENT_CUSTODY",
+    status: "NEW",
+    submittedAt: "2026-12-04 09:15",
+    hasAudioRecording: true,
+    supportingDocuments: ["FIR_Copy_Redacted.pdf", "Age_Verification_Memo.pdf"],
+    sealedCover: true,
+    humanVerified: false,
+    request: INTAKE_PRESET_FIXTURES[0].request,
+  },
+  {
+    id: "LA-2026-0102",
+    applicantName: "Smt. Kamala Devi (Age 64)",
+    district: "Khordha",
+    channel: "FRONT_OFFICE",
+    language: "or",
+    priority: "HIGH",
+    status: "PENDING_VERIFICATION",
+    submittedAt: "2026-12-04 09:32",
+    hasAudioRecording: true,
+    supportingDocuments: ["TPCODL_Disconnection_Notice.pdf"],
+    sealedCover: false,
+    humanVerified: false,
+    request: INTAKE_PRESET_FIXTURES[2].request,
+  },
+  {
+    id: "LA-2026-0103",
+    applicantName: "Budhiram Murmu",
+    district: "Mayurbhanj",
+    channel: "IVR",
+    language: "sat",
+    priority: "URGENT_CUSTODY",
+    status: "PENDING_VERIFICATION",
+    submittedAt: "2026-12-04 09:48",
+    hasAudioRecording: true,
+    supportingDocuments: ["Custody_Warrant_Scan.pdf"],
+    sealedCover: false,
+    humanVerified: false,
+    request: INTAKE_PRESET_FIXTURES[3].request,
+  },
+  {
+    id: "LA-2026-0104",
+    applicantName: "Subhadra Behera",
+    district: "Cuttack",
+    channel: "ESEWA",
+    language: "or",
+    priority: "HIGH",
+    status: "NEW",
+    submittedAt: "2026-12-04 10:05",
+    hasAudioRecording: false,
+    supportingDocuments: [],
+    sealedCover: false,
+    humanVerified: false,
+    request: INTAKE_PRESET_FIXTURES[4].request,
+  },
+  {
+    id: "LA-2026-0105",
+    applicantName: "Suresh Majhi",
+    district: "Koraput",
+    channel: "FRONT_OFFICE",
+    language: "en",
+    priority: "STANDARD",
+    status: "VERIFIED",
+    submittedAt: "2026-12-04 10:18",
+    hasAudioRecording: false,
+    supportingDocuments: ["Patta_Record_Copy.pdf", "ST_Certificate.pdf"],
+    sealedCover: false,
+    humanVerified: true,
+    request: INTAKE_PRESET_FIXTURES[5].request,
+  },
+];
+
 export const MOCK_DEFECT_REPORT: DefectReportResponse = {
   filename: "Case#42_very_long_filename_kruti_dev.pdf",
   passed: false,
