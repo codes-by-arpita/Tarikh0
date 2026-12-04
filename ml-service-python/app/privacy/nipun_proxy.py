@@ -4,18 +4,54 @@ from __future__ import annotations
 
 import os
 import re
-import socket
-import threading
-from contextlib import contextmanager
 from functools import lru_cache
-from typing import Any, Iterator
+from typing import Any
 
-from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer, RecognizerResult
+from presidio_analyzer import AnalyzerEngine, RecognizerResult
 from presidio_analyzer.nlp_engine import NlpEngineProvider
 from presidio_anonymizer import AnonymizerEngine
 from presidio_anonymizer.entities import OperatorConfig
 
-from app.schemas import RedactRequest, RedactResponse
+from app.privacy.egress_guard import (
+    FailClosedEgressGuard,
+    SealedCoverEgressBlocked,
+    _block_outbound_network,
+    log_sealed_cover_block,
+)
+from app.privacy.odisha_recognizers import (
+    CourtCnrRecognizer,
+    IndiaAadhaarRecognizer,
+    IndiaPanRecognizer,
+    IndiaPhoneRecognizer,
+    NipunKinshipRecognizer,
+    OdishaLandIdRecognizer,
+    OdishaLocationCueRecognizer,
+    get_all_odisha_recognizers,
+    verhoeff_validate,
+)
+from app.schemas import (
+    RedactResponse,
+    SidecarMaskedEntityDto,
+    SidecarRedactRequest,
+    SidecarRedactResponse,
+)
+
+__all__ = [
+    "CourtCnrRecognizer",
+    "FailClosedEgressGuard",
+    "IndiaAadhaarRecognizer",
+    "IndiaPanRecognizer",
+    "IndiaPhoneRecognizer",
+    "NipunKinshipRecognizer",
+    "OdishaLandIdRecognizer",
+    "OdishaLocationCueRecognizer",
+    "SealedCoverEgressBlocked",
+    "_block_outbound_network",
+    "get_presidio_engines",
+    "redact_intake",
+    "redact_sidecar",
+    "verhoeff_validate",
+]
 
 DEFAULT_SEALED_CATEGORIES = frozenset(
     {"POCSO", "JUVENILE", "JJ ACT", "SEXUAL_OFFENCE", "SEXUAL_ASSAULT", "RAPE", "MATRIMONIAL", "DOMESTIC_VIOLENCE"}
@@ -25,6 +61,7 @@ MIN_ENTITY_SCORE = 0.35
 # Explicit Indian-context entity list to avoid UK/US false positives (e.g. UK_NHS on 10-digit phones).
 SEALED_ENTITIES: tuple[str, ...] = (
     "PERSON",
+    "NIPUN_INDIRECT_ID",
     "IN_AADHAAR",
     "IN_PAN",
     "COURT_CNR",
@@ -51,8 +88,10 @@ STATUTORY_TRIGGER_PATTERN = re.compile(
     r"(?i)\b(?:"
     r"pocso|"
     r"jj\s*act|juvenile\s+justice|"
-    r"bns\s*(?:sec(?:tion)?\.?\s*)?(?:6[4-9]|7[0-9]|8[56])(?:\s*[-–to]+\s*(?:6[4-9]|7[0-9]))?|"
-    r"(?:sec(?:tion)?\.?\s*)(?:6[4-9]|7[0-9])\s*(?:of\s+)?bns|"
+    r"b\.?n\.?s\.?\s*(?:sec(?:tion)?\.?\s*)?(?:6[4-9]|7[0-9]|8[56])(?:\s*[-–to]+\s*(?:6[4-9]|7[0-9]))?|"
+    r"(?:sec(?:tion)?\.?\s*)(?:6[4-9]|7[0-9])\s*(?:of\s+)?b\.?n\.?s\.?|"
+    r"i\.?p\.?c\.?\s*(?:sec(?:tion)?\.?\s*)?(?:376[a-z]?|354[a-z]?)|"
+    r"(?:376[a-z]?|354[a-z]?)\s*(?:of\s+)?i\.?p\.?c\.?|"
     r"rape|sexual\s+assault|sexual\s+offen[cs]e|molestation|"
     r"minor\s+victim|child\s+victim|"
     r"matrimonial|domestic\s+violence|dowry|498\s*-?\s*a|dv\s*act"
@@ -82,167 +121,6 @@ LEGAL_NON_PII_TERMS: frozenset[str] = frozenset(
 )
 
 
-class IndiaAadhaarRecognizer(PatternRecognizer):
-    """Recognizer for Indian 12-digit / 4-4-4 Aadhaar numbers."""
-
-    def __init__(self) -> None:
-        super().__init__(
-            supported_entity="IN_AADHAAR",
-            name="IndiaAadhaarRecognizer",
-            patterns=[
-                Pattern(
-                    name="aadhaar_4_4_4_or_12",
-                    regex=r"\b[2-9]\d{3}[\s-]?\d{4}[\s-]?\d{4}\b",
-                    score=0.9,
-                ),
-            ],
-        )
-
-
-class IndiaPanRecognizer(PatternRecognizer):
-    """Recognizer for Indian Permanent Account Number (5 letters + 4 digits + 1 letter)."""
-
-    def __init__(self) -> None:
-        super().__init__(
-            supported_entity="IN_PAN",
-            name="IndiaPanRecognizer",
-            patterns=[
-                Pattern(
-                    name="pan_card",
-                    regex=r"\b[A-Z]{5}[0-9]{4}[A-Z]\b",
-                    score=0.92,
-                ),
-            ],
-        )
-
-
-class IndiaPhoneRecognizer(PatternRecognizer):
-    """Recognizer for Indian mobile and landline numbers."""
-
-    def __init__(self) -> None:
-        super().__init__(
-            supported_entity="PHONE_NUMBER",
-            name="IndiaPhoneRecognizer",
-            patterns=[
-                Pattern(
-                    name="indian_mobile",
-                    regex=r"(?<!\d)(?:\+91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}\b",
-                    score=0.92,
-                ),
-            ],
-        )
-
-
-class CourtCnrRecognizer(PatternRecognizer):
-    """Recognizer for 16-char Indian eCourts CNR identifiers (e.g. ODXX010012342026)."""
-
-    def __init__(self) -> None:
-        super().__init__(
-            supported_entity="COURT_CNR",
-            name="CourtCnrRecognizer",
-            patterns=[
-                Pattern(
-                    name="indian_cnr_16_char",
-                    regex=r"\b[A-Z]{4}\d{2}-?\d{6}-?\d{4}\b",
-                    score=0.93,
-                ),
-            ],
-        )
-
-
-class OdishaLandIdRecognizer(PatternRecognizer):
-    """Recognizer for Odisha RoR / land identifiers (Mouza, Khata No, Plot No)."""
-
-    def __init__(self) -> None:
-        super().__init__(
-            supported_entity="ODISHA_LAND_ID",
-            name="OdishaLandIdRecognizer",
-            patterns=[
-                Pattern(
-                    name="odisha_mouza",
-                    regex=(
-                        r"(?i)\b(?:mouza|mauza)\s*[:\-]?\s*"
-                        r"[A-Za-z][A-Za-z0-9\s\-]{1,40}?"
-                        r"(?=,|\.|;|\bkhata\b|\bplot\b|\bps\b|\bthana\b|$)"
-                    ),
-                    score=0.88,
-                ),
-                Pattern(
-                    name="odisha_khata_no",
-                    regex=r"(?i)\bkhata\s*(?:no\.?|number|#)?\s*[:\-]?\s*[A-Za-z0-9\/\-]{1,20}\b",
-                    score=0.88,
-                ),
-                Pattern(
-                    name="odisha_plot_no",
-                    regex=(
-                        r"(?i)\b(?:(?:sabik|hal|chaka)\s+)?plot\s*(?:no\.?|number|#)?\s*"
-                        r"[:\-]?\s*[A-Za-z0-9\/\-]{1,20}(?:\([A-Za-z0-9]+\))?"
-                    ),
-                    score=0.88,
-                ),
-            ],
-        )
-
-
-class OdishaLocationCueRecognizer(PatternRecognizer):
-    """Recognizer for indirect Odisha identifying cues (PS/Thana, village/gram, school, shop)."""
-
-    def __init__(self) -> None:
-        super().__init__(
-            supported_entity="ODISHA_LOCATION_CUE",
-            name="OdishaLocationCueRecognizer",
-            patterns=[
-                Pattern(
-                    name="police_station_prefix",
-                    regex=(
-                        r"(?i)\b(?:police\s+station|p\.?\s*s\.?|thana|phandi|outpost)\s*[:\-]?\s*"
-                        r"[A-Za-z][A-Za-z0-9\s\.\-]{1,40}?"
-                        r"(?=,|\.|;|\bdist|\bdistrict|\bvillage|\bgram|\bpost|\bpin\b|$)"
-                    ),
-                    score=0.86,
-                ),
-                Pattern(
-                    name="police_station_suffix",
-                    regex=(
-                        r"\b(?-i:[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+){0,2})\s+"
-                        r"(?:P\.?\s*S\.?|Police\s+Station|Thana|Phandi)\b"
-                    ),
-                    score=0.86,
-                ),
-                Pattern(
-                    name="village_or_gram",
-                    regex=(
-                        r"(?i)\b(?:village|vill\.?|gram|grama|gaan|gaon|sahi|pada|basti|bastee)\s*[:\-]?\s*"
-                        r"[A-Za-z][A-Za-z0-9\s\-]{1,35}?"
-                        r"(?=,|\.|;|\bps\b|\bp\.?s\.?\b|\bthana\b|\bphandi\b|\bdist|\bpost|\bblock\b|$)"
-                    ),
-                    score=0.86,
-                ),
-                Pattern(
-                    name="school_cue",
-                    regex=(
-                        r"(?i)\b(?:(?-i:[A-Z][A-Za-z0-9\.\-]+(?:\s+[A-Z][A-Za-z0-9\.\-]+){0,3})\s+"
-                        r"(?:high\s+school|public\s+school|primary\s+school|"
-                        r"upper\s+primary\s+school|govt\.?\s+school|school|vidyalaya|bidyalaya|pathashala|anganwadi)|"
-                        r"(?:school|vidyalaya|bidyalaya|pathashala|anganwadi)\s*[:\-]?\s*[A-Za-z0-9\s\-]{2,35})"
-                    ),
-                    score=0.85,
-                ),
-                Pattern(
-                    name="parents_shop_cue",
-                    regex=(
-                        r"(?i)\b(?:(?:father|mother|parent|parents|uncle|brother|bapa|maa)'?s\s+|"
-                        r"(?:bapanka|maanka|pitaanka)\s+)?"
-                        r"(?:kirana|pan|paan|tea|cha|chaa|sweet|tailor|grocery|medical|cycle|mobile|ration)?\s*"
-                        r"(?:shop|dokan|dukan|stall|store)\b"
-                        r"(?:\s+(?:at|near|opposite|beside|in|pakha)\s+[A-Za-z0-9\s\-]{2,35})?"
-                    ),
-                    score=0.85,
-                ),
-            ],
-        )
-
-
 def _get_sealed_categories() -> frozenset[str]:
     raw = os.getenv("SEALED_COVER_CATEGORIES", "")
     if not raw.strip():
@@ -259,43 +137,6 @@ def _is_sealed_cover(text: str, case_category: str | None) -> bool:
     return bool(STATUTORY_TRIGGER_PATTERN.search(text))
 
 
-_BLOCKED_THREADS: set[int] = set()
-_BLOCK_LOCK = threading.Lock()
-_ORIG_CONNECT = socket.socket.connect
-_ORIG_CONNECT_EX = socket.socket.connect_ex
-
-
-def _guarded_connect(self: socket.socket, *args: Any, **kwargs: Any) -> Any:
-    if threading.get_ident() in _BLOCKED_THREADS:
-        raise RuntimeError("Outbound network egress hard-blocked under sealed_cover policy")
-    return _ORIG_CONNECT(self, *args, **kwargs)
-
-
-def _guarded_connect_ex(self: socket.socket, *args: Any, **kwargs: Any) -> Any:
-    if threading.get_ident() in _BLOCKED_THREADS:
-        raise RuntimeError("Outbound network egress hard-blocked under sealed_cover policy")
-    return _ORIG_CONNECT_EX(self, *args, **kwargs)
-
-
-@contextmanager
-def _block_outbound_network() -> Iterator[None]:
-    """Thread-scoped fail-closed guard blocking outbound sockets during sealed-cover processing."""
-    tid = threading.get_ident()
-    with _BLOCK_LOCK:
-        if not _BLOCKED_THREADS:
-            socket.socket.connect = _guarded_connect  # type: ignore[method-assign]
-            socket.socket.connect_ex = _guarded_connect_ex  # type: ignore[method-assign]
-        _BLOCKED_THREADS.add(tid)
-    try:
-        yield
-    finally:
-        with _BLOCK_LOCK:
-            _BLOCKED_THREADS.discard(tid)
-            if not _BLOCKED_THREADS:
-                socket.socket.connect = _ORIG_CONNECT  # type: ignore[method-assign]
-                socket.socket.connect_ex = _ORIG_CONNECT_EX  # type: ignore[method-assign]
-
-
 @lru_cache(maxsize=1)
 def get_presidio_engines() -> tuple[AnalyzerEngine, AnonymizerEngine]:
     """Lazily initialize and cache the 100% local Presidio analyzer and anonymizer engines."""
@@ -308,14 +149,7 @@ def get_presidio_engines() -> tuple[AnalyzerEngine, AnonymizerEngine]:
     )
     nlp_engine = provider.create_engine()
     analyzer = AnalyzerEngine(nlp_engine=nlp_engine, supported_languages=["en"])
-    for recognizer in (
-        IndiaAadhaarRecognizer(),
-        IndiaPanRecognizer(),
-        IndiaPhoneRecognizer(),
-        CourtCnrRecognizer(),
-        OdishaLandIdRecognizer(),
-        OdishaLocationCueRecognizer(),
-    ):
+    for recognizer in get_all_odisha_recognizers():
         analyzer.registry.add_recognizer(recognizer)
     anonymizer = AnonymizerEngine()
     return analyzer, anonymizer
@@ -365,20 +199,19 @@ def _apply_sealed_cover_redaction(
     """Replace person names with indexed [SURVIVOR_i]/[PERSON_i] and scrub all other identifiers."""
     person_counter = 0
     person_tokens: dict[str, str] = {}
-    span_replacements: dict[tuple[int, int], str] = {}
 
     for res in resolved:
         if res.entity_type == "PERSON":
             raw_name = text[res.start : res.end].strip().lower()
-            if raw_name in person_tokens:
-                token = person_tokens[raw_name]
-            else:
+            if raw_name not in person_tokens:
                 person_counter += 1
                 left_ctx = text[max(0, res.start - 55) : res.start]
-                role = "SURVIVOR" if SURVIVOR_CONTEXT_PATTERN.search(left_ctx) else "PERSON"
-                token = f"[{role}_{person_counter}]"
-                person_tokens[raw_name] = token
-            span_replacements[(res.start, res.end)] = token
+                role = (
+                    "SURVIVOR"
+                    if SURVIVOR_CONTEXT_PATTERN.search(f"{left_ctx} {raw_name}")
+                    else "PERSON"
+                )
+                person_tokens[raw_name] = f"[{role}_{person_counter}]"
 
     def _replace_person(raw_value: str) -> str:
         return person_tokens.get(raw_value.strip().lower(), "[PERSON]")
@@ -386,8 +219,11 @@ def _apply_sealed_cover_redaction(
     operators: dict[str, OperatorConfig] = {
         entity_type: OperatorConfig("replace", {"new_value": f"[{entity_type}]"})
         for entity_type in SEALED_ENTITIES
-        if entity_type != "PERSON"
+        if entity_type not in {"PERSON", "NIPUN_INDIRECT_ID"}
     }
+    operators["NIPUN_INDIRECT_ID"] = OperatorConfig(
+        "replace", {"new_value": "[INDIRECT_ID_SEALED]"}
+    )
     operators["PERSON"] = OperatorConfig("custom", {"lambda": _replace_person})
     operators["DEFAULT"] = OperatorConfig("replace", {"new_value": "[REDACTED]"})
 
@@ -405,6 +241,7 @@ def _apply_sealed_cover_redaction(
     masked_entities: list[dict[str, Any]] = [
         {
             "entity_type": item.entity_type,
+            "replacement_token": item.text or f"[{item.entity_type}]",
             "start": item.start,
             "end": item.end,
             "score": round(score_by_type.get(item.entity_type, 1.0), 4),
@@ -418,83 +255,131 @@ def redact_intake(text: str, case_category: str | None = None) -> RedactResponse
     """Run local fail-closed PII redaction and sealed-cover protection for legal intake."""
     sealed_cover = _is_sealed_cover(text, case_category)
 
-    if not text:
+    if not text or not text.strip():
+        if sealed_cover:
+            log_sealed_cover_block("empty_text")
         return RedactResponse(
-            redacted_text="",
+            redacted_text=text,
             sealed_cover=sealed_cover,
+            egress_blocked=sealed_cover,
+            route="LOCAL_ON_PREM_ONLY" if sealed_cover else "STANDARD",
             entities_masked_count=0,
             egress_bytes=0,
             masked_entities=[],
         )
 
-    analyzer, anonymizer = get_presidio_engines()
-    target_entities = list(SEALED_ENTITIES if sealed_cover else STANDARD_PII_ENTITIES)
+    try:
+        analyzer, anonymizer = get_presidio_engines()
+        target_entities = list(SEALED_ENTITIES if sealed_cover else STANDARD_PII_ENTITIES)
 
-    if sealed_cover:
-        with _block_outbound_network():
-            raw_results = analyzer.analyze(
-                text=text,
-                language="en",
-                entities=target_entities,
-                score_threshold=MIN_ENTITY_SCORE,
-            )
-            resolved = _resolve_non_overlapping(text, raw_results)
-            redacted_text, masked_entities = _apply_sealed_cover_redaction(
-                text=text,
-                resolved=resolved,
-                anonymizer=anonymizer,
-            )
-            return RedactResponse(
-                redacted_text=redacted_text,
-                sealed_cover=True,
-                entities_masked_count=len(masked_entities),
-                egress_bytes=0,
-                masked_entities=masked_entities,
-            )
+        if sealed_cover:
+            log_sealed_cover_block("statutory_trigger")
+            with _block_outbound_network():
+                raw_results = analyzer.analyze(
+                    text=text,
+                    language="en",
+                    entities=target_entities,
+                    score_threshold=MIN_ENTITY_SCORE,
+                )
+                resolved = _resolve_non_overlapping(text, raw_results)
+                redacted_text, masked_entities = _apply_sealed_cover_redaction(
+                    text=text,
+                    resolved=resolved,
+                    anonymizer=anonymizer,
+                )
+                return RedactResponse(
+                    redacted_text=redacted_text,
+                    sealed_cover=True,
+                    egress_blocked=True,
+                    route="LOCAL_ON_PREM_ONLY",
+                    entities_masked_count=len(masked_entities),
+                    egress_bytes=0,
+                    masked_entities=masked_entities,
+                )
 
-    raw_results = analyzer.analyze(
-        text=text,
-        language="en",
-        entities=target_entities,
-        score_threshold=MIN_ENTITY_SCORE,
-    )
-    resolved = _resolve_non_overlapping(text, raw_results)
-    operators = {
-        entity_type: OperatorConfig("replace", {"new_value": f"[{entity_type}]"})
-        for entity_type in STANDARD_PII_ENTITIES
-    }
-    operators["DEFAULT"] = OperatorConfig("replace", {"new_value": "[REDACTED]"})
-    anonymized = anonymizer.anonymize(
-        text=text,
-        analyzer_results=resolved,
-        operators=operators,
-    )
-
-    score_by_type: dict[str, float] = {}
-    for res in resolved:
-        score_by_type[res.entity_type] = max(
-            score_by_type.get(res.entity_type, 0.0), float(res.score)
+        raw_results = analyzer.analyze(
+            text=text,
+            language="en",
+            entities=target_entities,
+            score_threshold=MIN_ENTITY_SCORE,
+        )
+        resolved = _resolve_non_overlapping(text, raw_results)
+        operators = {
+            entity_type: OperatorConfig("replace", {"new_value": f"[{entity_type}]"})
+            for entity_type in STANDARD_PII_ENTITIES
+        }
+        operators["DEFAULT"] = OperatorConfig("replace", {"new_value": "[REDACTED]"})
+        anonymized = anonymizer.anonymize(
+            text=text,
+            analyzer_results=resolved,
+            operators=operators,
         )
 
-    masked_entities = [
-        {
-            "entity_type": item.entity_type,
-            "start": item.start,
-            "end": item.end,
-            "score": round(score_by_type.get(item.entity_type, 1.0), 4),
-        }
-        for item in sorted(anonymized.items, key=lambda entry: (entry.start, entry.end))
+        score_by_type: dict[str, float] = {}
+        for res in resolved:
+            score_by_type[res.entity_type] = max(
+                score_by_type.get(res.entity_type, 0.0), float(res.score)
+            )
+
+        masked_entities = [
+            {
+                "entity_type": item.entity_type,
+                "replacement_token": item.text or f"[{item.entity_type}]",
+                "start": item.start,
+                "end": item.end,
+                "score": round(score_by_type.get(item.entity_type, 1.0), 4),
+            }
+            for item in sorted(anonymized.items, key=lambda entry: (entry.start, entry.end))
+        ]
+        redacted_text = anonymized.text
+        return RedactResponse(
+            redacted_text=redacted_text,
+            sealed_cover=False,
+            egress_blocked=False,
+            route="STANDARD",
+            entities_masked_count=len(masked_entities),
+            egress_bytes=len(redacted_text.encode("utf-8")),
+            masked_entities=masked_entities,
+        )
+    except Exception:
+        log_sealed_cover_block("presidio_exception_fail_closed")
+        return RedactResponse(
+            redacted_text="[SEALED_LOCAL_FAIL_CLOSED_REDACTION_ERROR]",
+            sealed_cover=True,
+            egress_blocked=True,
+            route="LOCAL_ON_PREM_ONLY",
+            entities_masked_count=0,
+            egress_bytes=0,
+            masked_entities=[
+                {
+                    "entity_type": "FAIL_CLOSED_GUARD",
+                    "replacement_token": "[SEALED_LOCAL_FAIL_CLOSED_REDACTION_ERROR]",
+                    "start": 0,
+                    "end": 0,
+                    "score": 1.0,
+                }
+            ],
+        )
+
+
+def redact_sidecar(request: SidecarRedactRequest) -> SidecarRedactResponse:
+    """Java MlSidecarClient adapter mapping RedactResponse to SidecarRedactResponse."""
+    category = ", ".join(request.offenceFlags) if request.offenceFlags else None
+    result = redact_intake(text=request.text, case_category=category)
+    masked_dtos = [
+        SidecarMaskedEntityDto(
+            entityType=str(item.get("entity_type", "REDACTED")),
+            replacementToken=str(
+                item.get("replacement_token") or f"[{item.get('entity_type', 'REDACTED')}]"
+            ),
+        )
+        for item in result.masked_entities
     ]
-    redacted_text = anonymized.text
-    return RedactResponse(
-        redacted_text=redacted_text,
-        sealed_cover=False,
-        entities_masked_count=len(masked_entities),
-        egress_bytes=len(redacted_text.encode("utf-8")),
-        masked_entities=masked_entities,
+    return SidecarRedactResponse(
+        sealedCover=result.sealed_cover,
+        egressBytes=0 if result.sealed_cover else result.egress_bytes,
+        egressBlocked=bool(result.egress_blocked or result.sealed_cover),
+        entitiesMaskedCount=result.entities_masked_count,
+        maskedEntities=masked_dtos,
+        redactedSummary=result.redacted_text,
     )
-
-
-def redact_text(request: RedactRequest) -> RedactResponse:
-    """FastAPI adapter invoking `redact_intake` on a validated RedactRequest."""
-    return redact_intake(text=request.text, case_category=request.case_category)

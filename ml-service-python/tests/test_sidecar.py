@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 import socket
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
@@ -514,7 +514,7 @@ class TestNipunPrivacyProxy:
     def test_sealed_cover_triggers_indexed_tokens_and_scrubs_indirect_cues(self) -> None:
         intake = (
             "BNS Sec 64 and POCSO complaint: Minor victim Priya Das of Village Balipatna, "
-            "near Saraswati Bidyalaya and bapanka dokan, PS Balipatna, Aadhaar 2345 6789 0123, "
+            "near Saraswati Bidyalaya and bapanka dokan, PS Balipatna, Aadhaar 2345 6789 0124, "
             "CNR ODXX010012342026. Witness Mr. Mohan Behera saw the incident."
         )
         res = redact_intake(intake)
@@ -527,7 +527,7 @@ class TestNipunPrivacyProxy:
         assert "Balipatna" not in res.redacted_text
         assert "Saraswati" not in res.redacted_text
         assert "bapanka dokan" not in res.redacted_text.lower()
-        assert "2345 6789 0123" not in res.redacted_text
+        assert "2345 6789 0124" not in res.redacted_text
         assert "ODXX010012342026" not in res.redacted_text
 
         entity_types = {e["entity_type"] for e in res.masked_entities}
@@ -553,7 +553,7 @@ class TestNipunPrivacyProxy:
     def test_non_sealed_masks_direct_pii_and_land_ids(self) -> None:
         intake = (
             "Civil suit ODXX010099992026 for Mouza Chandaka, Khata No 145, Plot No 212/4 "
-            "filed by Mr. Subash Mohanty (PAN ABCDE1234F, Aadhaar 3456-7890-1234, "
+            "filed by Mr. Subash Mohanty (PAN ABCDE1234F, Aadhaar 3456-7890-1238, "
             "phone +91-9876543210)."
         )
         res = redact_intake(intake, case_category="CIVIL")
@@ -564,7 +564,7 @@ class TestNipunPrivacyProxy:
         assert "Khata No 145" not in res.redacted_text
         assert "Plot No 212/4" not in res.redacted_text
         assert "ABCDE1234F" not in res.redacted_text
-        assert "3456-7890-1234" not in res.redacted_text
+        assert "3456-7890-1238" not in res.redacted_text
         assert "9876543210" not in res.redacted_text
 
         entity_types = {e["entity_type"] for e in res.masked_entities}
