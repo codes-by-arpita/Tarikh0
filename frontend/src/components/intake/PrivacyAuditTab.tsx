@@ -43,8 +43,8 @@ export function PrivacyAuditTab({
           <span
             className={
               evalResult.egressBlocked
-                ? "rounded border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-rose-800"
-                : "rounded border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-800"
+                ? "rounded border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold uppercase text-rose-800"
+                : "rounded border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold uppercase text-emerald-800"
             }
           >
             {evalResult.egressBlocked
@@ -55,7 +55,7 @@ export function PrivacyAuditTab({
 
         <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-            <div className="text-[10px] font-semibold uppercase text-slate-500">
+            <div className="text-xs font-semibold uppercase text-slate-500">
               Sealed-Cover Mode
             </div>
             <div className="mt-0.5 flex items-center gap-1 font-bold text-slate-950">
@@ -65,7 +65,7 @@ export function PrivacyAuditTab({
           </div>
 
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-            <div className="text-[10px] font-semibold uppercase text-slate-500">
+            <div className="text-xs font-semibold uppercase text-slate-500">
               External Data Transfer
             </div>
             <div className="mt-0.5 font-mono font-bold text-emerald-700 tabular-nums">
@@ -74,7 +74,7 @@ export function PrivacyAuditTab({
           </div>
 
           <div className="col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:col-span-1">
-            <div className="text-[10px] font-semibold uppercase text-slate-500">
+            <div className="text-xs font-semibold uppercase text-slate-500">
               Identifiers Masked
             </div>
             <div className="mt-0.5 font-mono font-bold text-[#0f4c5c] tabular-nums">
@@ -91,7 +91,7 @@ export function PrivacyAuditTab({
         </h4>
 
         <div className="rounded-lg border border-teal-200 bg-teal-50/40 p-3 text-xs">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[#0f4c5c]">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#0f4c5c]">
             Redacted Summary Returned by Privacy Proxy
           </div>
           <p className="mt-1.5 font-mono text-slate-900 leading-relaxed">
@@ -108,7 +108,7 @@ export function PrivacyAuditTab({
             {evalResult.maskedEntities.map((ent, idx) => (
               <span
                 key={`${ent.entityType}-${idx}`}
-                className="rounded border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-800"
+                className="rounded border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-800"
               >
                 {ent.entityType} → <strong>{ent.replacementToken}</strong>
               </span>
@@ -145,7 +145,7 @@ export function PrivacyAuditTab({
                   <span className="font-mono">{ev.egressBytes}B</span>{" "}
                   {ev.egressBlocked ? "(Blocked)" : "(Permitted)"}
                 </div>
-                <span className="font-mono text-[10px] text-slate-500 tabular-nums">
+                <span className="font-mono text-xs text-slate-500 tabular-nums">
                   {new Date(ev.timestamp).toLocaleTimeString()}
                 </span>
               </div>

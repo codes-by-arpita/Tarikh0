@@ -24,7 +24,7 @@ export function WaveSlotDetailDrawer({
       <div className="flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 bg-[#0b3945] px-5 py-4 text-white">
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-teal-200">
+            <div className="text-xs font-semibold uppercase tracking-wider text-teal-200">
               Scheduled Wave Slot · {slot.courtId.replace("_", " ")} · {slot.waveLabel}
             </div>
             <h3 id="wave-slot-drawer-title" className="font-mono text-base font-bold">
@@ -44,19 +44,19 @@ export function WaveSlotDetailDrawer({
         <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[10px] font-semibold uppercase text-slate-500">Wave Status</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">Wave Status</div>
               <div className="mt-0.5 font-semibold text-[#0f4c5c]">{slot.status}</div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[10px] font-semibold uppercase text-slate-500">Advocate ID</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">Advocate ID</div>
               <div className="mt-0.5 font-mono font-semibold text-slate-900">{slot.advocateId}</div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[10px] font-semibold uppercase text-slate-500">Priority Tier</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">Priority Tier</div>
               <div className="mt-0.5 font-semibold text-slate-900">Tier {slot.urgencyTier}</div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[10px] font-semibold uppercase text-slate-500">Allocated Time</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">Allocated Time</div>
               <div className="mt-0.5 font-mono font-semibold text-slate-900 tabular-nums">
                 {slot.estMins} min
               </div>
@@ -64,11 +64,11 @@ export function WaveSlotDetailDrawer({
             {caseRecord && (
               <>
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <div className="text-[10px] font-semibold uppercase text-slate-500">Case Type</div>
+                  <div className="text-xs font-semibold uppercase text-slate-500">Case Type</div>
                   <div className="mt-0.5 font-semibold text-slate-900">{caseRecord.caseType}</div>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <div className="text-[10px] font-semibold uppercase text-slate-500">Stage</div>
+                  <div className="text-xs font-semibold uppercase text-slate-500">Stage</div>
                   <div className="mt-0.5 font-semibold text-slate-900">{caseRecord.stage}</div>
                 </div>
               </>
@@ -77,13 +77,13 @@ export function WaveSlotDetailDrawer({
 
           <div className="flex flex-wrap gap-2">
             {slot.notifiedLocked && (
-              <span className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-800">
+              <span className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-100 px-2.5 py-1 text-[13px] font-semibold text-slate-800">
                 <Lock className="h-3.5 w-3.5" />
                 Rural Morning Wave Locked
               </span>
             )}
             {slot.needsJailVc && (
-              <span className="inline-flex items-center gap-1 rounded bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-800">
+              <span className="inline-flex items-center gap-1 rounded bg-indigo-50 px-2.5 py-1 text-[13px] font-semibold text-indigo-800">
                 <Video className="h-3.5 w-3.5" />
                 Uses Shared Jail VC Booth
               </span>
@@ -95,7 +95,7 @@ export function WaveSlotDetailDrawer({
               <EyeOff className="h-3.5 w-3.5 text-amber-700" />
               Private Judicial Prompt — Not Shared on Public/Bar Views
             </div>
-            <div className="flex flex-wrap gap-4 text-[11px] text-slate-700">
+            <div className="flex flex-wrap gap-4 text-[13px] text-slate-700">
               <span>
                 CPC Order XVII Rule 1:{" "}
                 <strong className="tabular-nums">{Math.min(slot.adjournmentsUsed, 3)} / 3</strong>
@@ -106,7 +106,7 @@ export function WaveSlotDetailDrawer({
               </span>
             </div>
             {slot.judgePrivateAdjournmentPrompt && (
-              <p className="text-[11px] font-semibold text-rose-800">
+              <p className="text-[13px] font-semibold text-rose-800">
                 {slot.judgePrivateAdjournmentPrompt}
               </p>
             )}

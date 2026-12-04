@@ -64,7 +64,7 @@ export function WaveMatrixGrid({
       <table className="w-full min-w-[1040px] border-collapse text-left">
         <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
           <tr>
-            <th className="w-32 px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-r border-slate-200">
+            <th className="w-32 px-3 py-2.5 text-[13px] font-bold uppercase tracking-wider text-slate-600 border-r border-slate-200">
               Courtroom
             </th>
             {WAVE_COLUMNS.map((wave) => {
@@ -73,15 +73,15 @@ export function WaveMatrixGrid({
               return (
                 <th
                   key={wave}
-                  className="px-2.5 py-2 text-[11px] font-semibold text-slate-700 border-r border-slate-200 last:border-r-0"
+                  className="px-2.5 py-2 text-[13px] font-semibold text-slate-700 border-r border-slate-200 last:border-r-0"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-sm font-bold text-[#0f4c5c]">{wave}</span>
                     <span
                       className={
                         vcOver
-                          ? "inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-rose-800 border border-rose-200"
-                          : "inline-flex items-center gap-1 rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-800"
+                          ? "inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 font-mono text-xs font-bold text-rose-800 border border-rose-200"
+                          : "inline-flex items-center gap-1 rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-indigo-800"
                       }
                       title="Shared Jail VC Booth usage across courtrooms in this wave"
                     >
@@ -117,7 +117,7 @@ export function WaveMatrixGrid({
                         : "p-2 border-r border-slate-200 last:border-r-0 min-w-[168px]"
                     }
                   >
-                    <div className="mb-1.5 flex items-center justify-between text-[10px] font-mono tabular-nums">
+                    <div className="mb-1.5 flex items-center justify-between text-xs font-mono tabular-nums">
                       <span
                         className={
                           overloaded ? "font-bold text-amber-800 inline-flex items-center gap-1" : "text-slate-500"
@@ -133,7 +133,7 @@ export function WaveMatrixGrid({
 
                     <div className="space-y-1.5">
                       {slots.length === 0 ? (
-                        <div className="rounded border border-dashed border-slate-200 py-3 text-center text-[10px] text-slate-400">
+                        <div className="rounded border border-dashed border-slate-200 py-3 text-center text-xs text-slate-400">
                           Open
                         </div>
                       ) : (

@@ -92,7 +92,7 @@ export function DlsaIntakeInspector() {
           </h2>
           <p className="text-xs text-slate-600">
             Fail-closed Presidio Proxy + SHA-256 Signed YAML Rules (
-            <code className="font-mono text-[11px]">{result.ruleBundleHash.slice(0, 12)}...</code>)
+            <code className="font-mono text-[13px]">{result.ruleBundleHash.slice(0, 12)}...</code>)
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -138,11 +138,11 @@ export function DlsaIntakeInspector() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-900">{preset.label}</span>
-                  <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#0f4c5c] border border-teal-200">
+                  <span className="rounded bg-white px-1.5 py-0.5 text-xs font-semibold text-[#0f4c5c] border border-teal-200">
                     {preset.badge}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-600 line-clamp-2">{preset.description}</p>
+                <p className="mt-1 text-[13px] text-slate-600 line-clamp-2">{preset.description}</p>
               </button>
             );
           })}

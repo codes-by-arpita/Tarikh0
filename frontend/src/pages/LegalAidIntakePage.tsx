@@ -269,25 +269,25 @@ export function LegalAidIntakePage() {
       {/* Summary Metrics */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">New Applications</div>
+          <div className="text-[13px] font-medium text-slate-500">New Applications</div>
           <div className="mt-0.5 text-xl font-bold text-amber-700 tabular-nums">
             {metrics.newCount}
           </div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Pending Verification</div>
+          <div className="text-[13px] font-medium text-slate-500">Pending Verification</div>
           <div className="mt-0.5 text-xl font-bold text-slate-900 tabular-nums">
             {metrics.pendingCount}
           </div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Verified / Referred</div>
+          <div className="text-[13px] font-medium text-slate-500">Verified / Referred</div>
           <div className="mt-0.5 text-xl font-bold text-emerald-700 tabular-nums">
             {metrics.verifiedCount}
           </div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Urgent Custody Matters</div>
+          <div className="text-[13px] font-medium text-slate-500">Urgent Custody Matters</div>
           <div className="mt-0.5 text-xl font-bold text-rose-700 tabular-nums">
             {metrics.urgentCustodyCount}
           </div>
@@ -310,7 +310,7 @@ export function LegalAidIntakePage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+            <div className="grid grid-cols-2 gap-1.5 text-[13px]">
               <select
                 value={langFilter}
                 onChange={(e) => setLangFilter(e.target.value)}
@@ -384,7 +384,7 @@ export function LegalAidIntakePage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-xs font-bold text-slate-900">{app.id}</span>
                       <span
-                        className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${APP_STATUS_BADGE[app.status]}`}
+                        className={`rounded border px-1.5 py-0.5 text-xs font-bold ${APP_STATUS_BADGE[app.status]}`}
                       >
                         {app.status.replaceAll("_", " ")}
                       </span>
@@ -392,12 +392,12 @@ export function LegalAidIntakePage() {
                     <div className="mt-1 text-xs font-semibold text-slate-800">
                       {app.applicantName}
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-slate-600">
                       <span>{app.district}</span>
                       <span>· {LANG_LABEL[app.language]}</span>
                       <span>· {app.channel}</span>
                       {app.sealedCover && (
-                        <span className="inline-flex items-center gap-0.5 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-800">
+                        <span className="inline-flex items-center gap-0.5 rounded bg-rose-100 px-1.5 py-0.5 text-xs font-bold text-rose-800">
                           <Lock className="h-2.5 w-2.5" /> SEALED
                         </span>
                       )}
@@ -444,16 +444,16 @@ export function LegalAidIntakePage() {
                   <span className="font-mono text-sm font-bold text-[#0f4c5c]">
                     {selectedApp.id}
                   </span>
-                  <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-800">
+                  <span className="rounded bg-slate-100 px-2 py-0.5 text-[13px] font-semibold text-slate-800">
                     {LANG_LABEL[selectedApp.language]}
                   </span>
                   {selectedApp.humanVerified ? (
-                    <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                    <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800">
                       <CheckCircle2 className="h-3 w-3" />
                       Human-Verified by Officer
                     </span>
                   ) : (
-                    <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                    <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900">
                       AI-Extracted (Requires Officer Verification)
                     </span>
                   )}
@@ -468,7 +468,7 @@ export function LegalAidIntakePage() {
               </div>
 
               {(selectedApp.sealedCover || evalResult.sealedCover) && (
-                <span className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-800">
+                <span className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-[13px] font-bold text-rose-800">
                   <Lock className="h-3.5 w-3.5" />
                   SENSITIVE / SEALED COVER ({evalResult.egressBytes}B Egress)
                 </span>
@@ -532,7 +532,7 @@ export function LegalAidIntakePage() {
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
                 <div className="font-semibold text-slate-800">Supporting Documents</div>
                 {selectedApp.supportingDocuments.length === 0 ? (
-                  <p className="mt-1 text-[11px] text-amber-800">
+                  <p className="mt-1 text-[13px] text-amber-800">
                     No supporting documents attached yet (application incomplete — request citizen
                     upload or front-office scan).
                   </p>
@@ -541,7 +541,7 @@ export function LegalAidIntakePage() {
                     {selectedApp.supportingDocuments.map((doc) => (
                       <span
                         key={doc}
-                        className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 font-mono text-[11px] text-slate-700"
+                        className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 font-mono text-[13px] text-slate-700"
                       >
                         <FileText className="h-3 w-3 text-[#0f4c5c]" />
                         {doc}
@@ -632,7 +632,7 @@ export function LegalAidIntakePage() {
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
                 Preliminary Rule Engine Advisories (Human Decision Required)
               </div>
-              <span className="font-mono text-[10px] text-slate-500">
+              <span className="font-mono text-xs text-slate-500">
                 Bundle {evalResult.ruleBundleHash.slice(0, 10)}...
               </span>
             </div>
@@ -648,11 +648,11 @@ export function LegalAidIntakePage() {
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span className="font-semibold text-slate-900">{g.gateName}</span>
-                      <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0f4c5c] border border-teal-200">
+                      <span className="rounded bg-white px-1.5 py-0.5 font-mono text-xs font-bold text-[#0f4c5c] border border-teal-200">
                         {g.status}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-700">{g.message}</p>
+                    <p className="mt-1 text-[13px] text-slate-700">{g.message}</p>
                   </div>
                 ))}
               </div>

@@ -291,7 +291,7 @@ export function WaveSchedulerPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+        <div className="flex flex-wrap items-center gap-2 text-[13px] text-slate-600">
           <span className="rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 font-bold text-rose-800">
             T1 Urgent
           </span>
@@ -346,7 +346,7 @@ export function WaveSchedulerPage() {
           <div className="font-semibold">
             Unscheduled / Overflow Cases ({schedule.overflowCases.length})
           </div>
-          <div className="mt-1.5 flex flex-wrap gap-1.5 font-mono text-[11px]">
+          <div className="mt-1.5 flex flex-wrap gap-1.5 font-mono text-[13px]">
             {schedule.overflowCases.map((cnr) => (
               <span key={cnr} className="rounded border border-amber-300 bg-white px-2 py-0.5">
                 {cnr}

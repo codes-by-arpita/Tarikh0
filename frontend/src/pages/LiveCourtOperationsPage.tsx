@@ -280,29 +280,29 @@ export function LiveCourtOperationsPage() {
       {/* Live Courtroom Overview KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Current Wave</div>
+          <div className="text-[13px] font-medium text-slate-500">Current Wave</div>
           <div className="mt-0.5 font-mono text-xl font-bold text-[#0f4c5c]">{currentWave}</div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Ongoing in Wave</div>
+          <div className="text-[13px] font-medium text-slate-500">Ongoing in Wave</div>
           <div className="mt-0.5 text-xl font-bold text-slate-950 tabular-nums">
             {summary.ongoing}
           </div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Completed Cases</div>
+          <div className="text-[13px] font-medium text-slate-500">Completed Cases</div>
           <div className="mt-0.5 text-xl font-bold text-emerald-700 tabular-nums">
             {summary.completed}
           </div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Remaining Cases</div>
+          <div className="text-[13px] font-medium text-slate-500">Remaining Cases</div>
           <div className="mt-0.5 text-xl font-bold text-amber-700 tabular-nums">
             {summary.remaining}
           </div>
         </div>
         <div className="col-span-2 rounded-lg border border-slate-200 bg-white p-3 lg:col-span-1">
-          <div className="text-[11px] font-medium text-slate-500">Rural Morning Locks</div>
+          <div className="text-[13px] font-medium text-slate-500">Rural Morning Locks</div>
           <div className="mt-0.5 flex items-center gap-1.5 text-xl font-bold text-slate-900 tabular-nums">
             <Lock className="h-4 w-4 text-[#0f4c5c]" />
             {summary.lockedCount}
@@ -316,7 +316,7 @@ export function LiveCourtOperationsPage() {
           <span className="font-semibold text-[#0f4c5c]">
             Before vs. After Re-Optimization ({schedule.solveTimeMs} ms):
           </span>
-          <div className="flex flex-wrap gap-4 font-mono text-[11px] tabular-nums">
+          <div className="flex flex-wrap gap-4 font-mono text-[13px] tabular-nums">
             <span>
               Clashes: {previousMetrics.clashes.toFixed(1)} →{" "}
               <strong>{schedule.clashesAfter.toFixed(1)}</strong>
@@ -341,7 +341,7 @@ export function LiveCourtOperationsPage() {
               Disruption Management Controls
             </h3>
           </div>
-          <span className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+          <span className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900">
             Hackathon Demonstration Simulation Controls
           </span>
         </div>
@@ -427,7 +427,7 @@ export function LiveCourtOperationsPage() {
               <h3 className="text-sm font-semibold text-slate-900">
                 Courtroom Hearing Monitor ({courtWaves.length} slots)
               </h3>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[13px] text-slate-500">
                 Locked morning arrivals stay fixed
               </span>
             </div>
@@ -439,7 +439,7 @@ export function LiveCourtOperationsPage() {
             ) : (
               <div className="max-h-80 overflow-auto">
                 <table className="w-full border-collapse text-left text-xs">
-                  <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                  <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-[13px] font-semibold uppercase text-slate-500">
                     <tr>
                       <th className="px-4 py-2">CNR</th>
                       <th className="px-3 py-2">Wave</th>
@@ -481,7 +481,7 @@ export function LiveCourtOperationsPage() {
                           </td>
                           <td className="px-4 py-2">
                             <span
-                              className={`rounded border px-2 py-0.5 text-[10px] font-bold ${STATUS_BADGE[status]}`}
+                              className={`rounded border px-2 py-0.5 text-xs font-bold ${STATUS_BADGE[status]}`}
                             >
                               {status}
                             </span>
@@ -504,7 +504,7 @@ export function LiveCourtOperationsPage() {
                   Standby Queue ({standbyQueue.length})
                 </h3>
               </div>
-              <span className="text-[11px] text-slate-500">Moharir attendance synced</span>
+              <span className="text-[13px] text-slate-500">Moharir attendance synced</span>
             </div>
 
             {standbyQueue.length === 0 ? (
@@ -524,11 +524,11 @@ export function LiveCourtOperationsPage() {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-semibold text-slate-900">{slot.cnr}</span>
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-bold text-slate-700">
                             T{slot.urgencyTier}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-slate-600">
+                        <div className="mt-0.5 text-[13px] text-slate-600">
                           {slot.courtId.replace("_", " ")} · {slot.advocateId} · {slot.estMins}m ·{" "}
                           <span
                             className={
@@ -556,7 +556,7 @@ export function LiveCourtOperationsPage() {
                             `Pull Standby (${slot.cnr})`
                           )
                         }
-                        className="shrink-0 rounded-lg bg-[#0f4c5c] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0a3642] disabled:opacity-50"
+                        className="shrink-0 rounded-lg bg-[#0f4c5c] px-2.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0a3642] disabled:opacity-50"
                       >
                         Pull Standby Case
                       </button>
@@ -577,7 +577,7 @@ export function LiveCourtOperationsPage() {
               <EyeOff className="h-4 w-4 text-amber-700" />
               Private Judicial Alerts (Custody &amp; Adjournment Limits)
             </div>
-            <span className="text-[10px] font-semibold uppercase text-amber-800">
+            <span className="text-xs font-semibold uppercase text-amber-800">
               Not Shown on Corridor Board
             </span>
           </div>
@@ -595,7 +595,7 @@ export function LiveCourtOperationsPage() {
                 >
                   <div>
                     <span className="font-mono font-semibold text-slate-900">{slot.cnr}</span>
-                    <p className="text-[11px] text-slate-700">
+                    <p className="text-[13px] text-slate-700">
                       {slot.judgePrivateAdjournmentPrompt ??
                         (slot.urgencyTier === 1
                           ? "Tier-1 Custody / Bail priority window"
@@ -630,9 +630,9 @@ export function LiveCourtOperationsPage() {
                 >
                   <div>
                     <div className="font-semibold text-slate-900">{act.title}</div>
-                    <div className="text-[11px] text-slate-600">{act.detail}</div>
+                    <div className="text-[13px] text-slate-600">{act.detail}</div>
                   </div>
-                  <span className="shrink-0 font-mono text-[10px] text-slate-500 tabular-nums">
+                  <span className="shrink-0 font-mono text-xs text-slate-500 tabular-nums">
                     {new Date(act.timestamp).toLocaleTimeString()}
                   </span>
                 </div>

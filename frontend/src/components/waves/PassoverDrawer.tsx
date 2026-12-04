@@ -57,14 +57,14 @@ export function PassoverDrawer({ cases }: PassoverDrawerProps) {
                       <span
                         className={
                           isBnss35
-                            ? "rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-800"
-                            : "rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900"
+                            ? "rounded bg-rose-100 px-1.5 py-0.5 text-xs font-bold text-rose-800"
+                            : "rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900"
                         }
                       >
                         {item.readinessStatus}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-700">
+                    <p className="mt-1 text-[13px] text-slate-700">
                       {item.passoverReason ?? item.summonsSource}
                     </p>
                   </div>

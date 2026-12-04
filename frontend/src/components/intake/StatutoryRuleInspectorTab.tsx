@@ -87,7 +87,7 @@ export function StatutoryRuleInspectorTab({
             type="button"
             disabled={busy}
             onClick={onReloadRules}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
             <RefreshCw className="h-3 w-3" />
             Verify Rule Bundle
@@ -96,13 +96,13 @@ export function StatutoryRuleInspectorTab({
 
         <div className="grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-4">
           <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
-            <div className="text-[10px] font-semibold uppercase text-slate-500">Rule Hash</div>
-            <div className="mt-0.5 font-mono text-[11px] font-semibold text-slate-900">
+            <div className="text-xs font-semibold uppercase text-slate-500">Rule Hash</div>
+            <div className="mt-0.5 font-mono text-[13px] font-semibold text-slate-900">
               {evalResult.ruleBundleHash.slice(0, 12)}...
             </div>
           </div>
           <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
-            <div className="text-[10px] font-semibold uppercase text-slate-500">
+            <div className="text-xs font-semibold uppercase text-slate-500">
               Bundle Freshness
             </div>
             <div
@@ -116,15 +116,15 @@ export function StatutoryRuleInspectorTab({
             </div>
           </div>
           <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
-            <div className="text-[10px] font-semibold uppercase text-slate-500">
+            <div className="text-xs font-semibold uppercase text-slate-500">
               Verified Date
             </div>
-            <div className="mt-0.5 font-mono text-[11px] font-semibold text-slate-900">
+            <div className="mt-0.5 font-mono text-[13px] font-semibold text-slate-900">
               {lastVerifiedDate ?? "Session Active"}
             </div>
           </div>
           <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
-            <div className="text-[10px] font-semibold uppercase text-slate-500">
+            <div className="text-xs font-semibold uppercase text-slate-500">
               Custody Deadline
             </div>
             <div className="mt-0.5 flex items-center gap-1 font-semibold text-slate-900">
@@ -162,11 +162,11 @@ export function StatutoryRuleInspectorTab({
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-slate-950">{gate.gateName}</span>
-                      <span className="rounded border border-teal-200 bg-teal-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0f4c5c]">
+                      <span className="rounded border border-teal-200 bg-teal-50 px-1.5 py-0.5 font-mono text-xs font-bold text-[#0f4c5c]">
                         {gate.status}
                       </span>
                       {reviewed && (
-                        <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                        <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-xs font-bold text-emerald-800">
                           <CheckCircle2 className="h-3 w-3" /> Officer Reviewed
                         </span>
                       )}
@@ -177,7 +177,7 @@ export function StatutoryRuleInspectorTab({
                   <button
                     type="button"
                     onClick={() => toggleExpand(gate.ruleId)}
-                    className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[13px] font-medium text-slate-600 hover:bg-slate-50"
                   >
                     {expanded ? "Hide Details" : "Inspect Rule"}
                     {expanded ? (
@@ -190,18 +190,18 @@ export function StatutoryRuleInspectorTab({
 
                 {expanded && (
                   <div className="space-y-2.5 border-t border-slate-100 pt-2.5">
-                    <div className="text-[11px] text-slate-600">
+                    <div className="text-[13px] text-slate-600">
                       <strong>Rule ID:</strong>{" "}
                       <span className="font-mono text-slate-800">{gate.ruleId}</span>
                     </div>
-                    <div className="text-[11px] text-[#0f4c5c] font-medium">
+                    <div className="text-[13px] text-[#0f4c5c] font-medium">
                       <strong>Required Human Action:</strong> {gate.nextStep}
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {gate.citations.map((cit) => (
                         <span
                           key={cit}
-                          className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-700"
+                          className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700"
                         >
                           {cit}
                         </span>
@@ -212,7 +212,7 @@ export function StatutoryRuleInspectorTab({
                       <button
                         type="button"
                         onClick={() => toggleReviewed(gate.ruleId)}
-                        className="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100"
+                        className="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[13px] font-semibold text-emerald-900 hover:bg-emerald-100"
                       >
                         {reviewed ? "Undo Human Review" : "Mark Gate Reviewed"}
                       </button>
@@ -220,7 +220,7 @@ export function StatutoryRuleInspectorTab({
                       <button
                         type="button"
                         onClick={() => onFlagForScrutiny(gate.ruleId)}
-                        className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                        className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[13px] font-semibold text-amber-900 hover:bg-amber-100"
                       >
                         Refer to Scrutiny Committee
                       </button>
@@ -229,7 +229,7 @@ export function StatutoryRuleInspectorTab({
                         <button
                           type="button"
                           onClick={onOpenPlaConsent}
-                          className="rounded-lg bg-[#0f4c5c] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0a3642]"
+                          className="rounded-lg bg-[#0f4c5c] px-2.5 py-1 text-[13px] font-semibold text-white hover:bg-[#0a3642]"
                         >
                           Open PLA Sec 22E Consent
                         </button>

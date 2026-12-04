@@ -19,12 +19,12 @@ export function StatutoryGateGrid({ gateResults }: StatutoryGateGridProps) {
             <div>
               <div className="flex items-start justify-between gap-2">
                 <span className="font-semibold text-slate-900">{g.gateName}</span>
-                <span className="shrink-0 rounded bg-teal-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0f4c5c] border border-teal-200">
+                <span className="shrink-0 rounded bg-teal-50 px-1.5 py-0.5 font-mono text-xs font-bold text-[#0f4c5c] border border-teal-200">
                   {g.status}
                 </span>
               </div>
               <p className="mt-1.5 text-slate-700 leading-relaxed">{g.message}</p>
-              <p className="mt-1.5 text-[11px] font-medium text-[#0f4c5c]">
+              <p className="mt-1.5 text-[13px] font-medium text-[#0f4c5c]">
                 Next: {g.nextStep}
               </p>
             </div>
@@ -32,7 +32,7 @@ export function StatutoryGateGrid({ gateResults }: StatutoryGateGridProps) {
               {g.citations.map((cit) => (
                 <span
                   key={cit}
-                  className="rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-600 border border-slate-200"
+                  className="rounded bg-white px-1.5 py-0.5 text-xs font-medium text-slate-600 border border-slate-200"
                 >
                   {cit}
                 </span>

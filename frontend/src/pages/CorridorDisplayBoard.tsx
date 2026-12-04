@@ -218,7 +218,7 @@ export function CorridorDisplayBoard() {
               <div className="font-mono text-2xl font-bold text-amber-300 tabular-nums">
                 {now.toLocaleTimeString()}
               </div>
-              <div className="text-[11px] text-teal-100/80 tabular-nums">
+              <div className="text-[13px] text-teal-100/80 tabular-nums">
                 {now.toLocaleDateString(undefined, {
                   weekday: "short",
                   year: "numeric",
@@ -279,7 +279,7 @@ export function CorridorDisplayBoard() {
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-6">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              <span className="text-[13px] font-bold uppercase tracking-wider text-amber-300">
                 Active Wave · ବର୍ତ୍ତମାନର ଶୁଣାଣି
               </span>
               <div className="font-mono text-lg font-bold text-white">
@@ -288,7 +288,7 @@ export function CorridorDisplayBoard() {
             </div>
             {activeWaveInfo.next && (
               <div className="border-l border-teal-800 pl-6">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-teal-300">
+                <span className="text-[13px] font-bold uppercase tracking-wider text-teal-300">
                   Upcoming Wave · ପରବର୍ତ୍ତୀ ପର୍ଯ୍ୟାୟ
                 </span>
                 <div className="font-mono text-base font-semibold text-teal-100">
@@ -309,7 +309,7 @@ export function CorridorDisplayBoard() {
               {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
               {isOnline ? "Live Sync Active" : "Offline Snapshot (Stale Warning)"}
             </span>
-            <span className="font-mono text-[11px] text-teal-200/80 tabular-nums">
+            <span className="font-mono text-[13px] text-teal-200/80 tabular-nums">
               Last Updated: {lastUpdated.toLocaleTimeString()}
             </span>
           </div>

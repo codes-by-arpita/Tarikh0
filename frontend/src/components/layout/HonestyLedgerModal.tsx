@@ -62,7 +62,7 @@ export function HonestyLedgerModal({ open, onClose }: HonestyLedgerModalProps) {
               <h2 id="honesty-ledger-title" className="text-sm font-semibold tracking-wide">
                 Tarikh0 Honesty Ledger — Live Engines vs. Sandbox Adapters
               </h2>
-              <p className="text-[11px] text-teal-100">
+              <p className="text-[13px] text-teal-100">
                 Single-Gateway (:8080) Institutional Provenance &amp; Zero-Write Transparency
               </p>
             </div>
@@ -80,7 +80,7 @@ export function HonestyLedgerModal({ open, onClose }: HonestyLedgerModalProps) {
         <div className="max-h-[70vh] overflow-y-auto p-5">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-slate-200 text-[13px] font-semibold uppercase tracking-wider text-slate-500">
                 <th className="py-2 pr-3">Subsystem</th>
                 <th className="py-2 pr-3">Execution Engine</th>
                 <th className="py-2 pr-3">Status</th>
@@ -93,15 +93,15 @@ export function HonestyLedgerModal({ open, onClose }: HonestyLedgerModalProps) {
                 return (
                   <tr key={row.subsystem} className="align-top">
                     <td className="py-2.5 pr-3 font-semibold text-slate-900">{row.subsystem}</td>
-                    <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-700">{row.engine}</td>
+                    <td className="py-2.5 pr-3 font-mono text-[13px] text-slate-700">{row.engine}</td>
                     <td className="py-2.5 pr-3 whitespace-nowrap">
                       {isLive ? (
-                        <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                        <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800">
                           <CheckCircle2 className="h-3 w-3" />
                           LIVE ENGINE
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                        <span className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900">
                           <TriangleAlert className="h-3 w-3" />
                           SANDBOX v2026.12
                         </span>

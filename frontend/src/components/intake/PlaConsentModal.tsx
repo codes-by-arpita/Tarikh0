@@ -54,7 +54,7 @@ export function PlaConsentModal({ open, onClose, onConfirmConsent }: PlaConsentM
               <h2 id="pla-modal-title" className="text-sm font-bold">
                 PLA Sec 22E Non-Appealability Informed Consent (Odia / English)
               </h2>
-              <p className="text-[11px] text-amber-900">
+              <p className="text-[13px] text-amber-900">
                 Mandatory statutory comparison before routing Public Utility disputes to Permanent Lok Adalat
               </p>
             </div>
@@ -72,7 +72,7 @@ export function PlaConsentModal({ open, onClose, onConfirmConsent }: PlaConsentM
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                <tr className="border-b border-slate-200 text-[13px] font-semibold uppercase text-slate-500">
                   <th className="py-2 pr-3">Forum</th>
                   <th className="py-2 pr-3">Appealability (English)</th>
                   <th className="py-2 pr-3">Odia Disclosure (ଓଡ଼ିଆ)</th>

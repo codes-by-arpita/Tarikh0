@@ -21,7 +21,7 @@ export function CaseDetailDrawer({ record, onClose }: CaseDetailDrawerProps) {
       <div className="flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 bg-[#0b3945] px-5 py-4 text-white">
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-teal-200">
+            <div className="text-xs font-semibold uppercase tracking-wider text-teal-200">
               CIS Case Inspection
             </div>
             <h3 id="case-drawer-title" className="font-mono text-base font-bold">
@@ -41,31 +41,31 @@ export function CaseDetailDrawer({ record, onClose }: CaseDetailDrawerProps) {
         <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[10px] font-semibold uppercase text-slate-500">Courtroom</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">Courtroom</div>
               <div className="mt-0.5 font-semibold text-slate-900">
                 {record.courtId.replace("_", " ")}
               </div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[10px] font-semibold uppercase text-slate-500">Case Type</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">Case Type</div>
               <div className="mt-0.5 font-semibold text-slate-900">{record.caseType}</div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[10px] font-semibold uppercase text-slate-500">Hearing Stage</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">Hearing Stage</div>
               <div className="mt-0.5 font-semibold text-slate-900">{record.stage}</div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[10px] font-semibold uppercase text-slate-500">Advocate ID</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">Advocate ID</div>
               <div className="mt-0.5 font-mono font-semibold text-slate-900">
                 {record.advocateId}
               </div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[10px] font-semibold uppercase text-slate-500">Priority Tier</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">Priority Tier</div>
               <div className="mt-0.5 font-semibold text-slate-900">Tier {record.urgencyTier}</div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[10px] font-semibold uppercase text-slate-500">Est. Duration</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">Est. Duration</div>
               <div className="mt-0.5 font-mono font-semibold text-slate-900 tabular-nums">
                 {record.estMins} min
               </div>
@@ -74,14 +74,14 @@ export function CaseDetailDrawer({ record, onClose }: CaseDetailDrawerProps) {
 
           <div className="rounded-lg border border-slate-200 p-3.5 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase text-slate-500">
+              <span className="text-[13px] font-semibold uppercase text-slate-500">
                 Readiness Gate Verdict
               </span>
               <span
                 className={
                   isReady
-                    ? "rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200"
-                    : "rounded bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-200"
+                    ? "rounded bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200"
+                    : "rounded bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900 border border-amber-200"
                 }
               >
                 {record.readinessStatus}
@@ -102,17 +102,17 @@ export function CaseDetailDrawer({ record, onClose }: CaseDetailDrawerProps) {
           </div>
 
           <div className="rounded-lg border border-slate-200 p-3.5 space-y-2">
-            <div className="text-[11px] font-semibold uppercase text-slate-500">
+            <div className="text-[13px] font-semibold uppercase text-slate-500">
               Scheduling &amp; Bench Constraints
             </div>
             <div className="flex flex-wrap gap-2">
               {record.needsJailVc && (
-                <span className="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-800">
+                <span className="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-1 text-[13px] font-semibold text-indigo-800">
                   <Video className="h-3.5 w-3.5" />
                   Requires Jail VC Booth
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-700">
+              <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-1 text-[13px] font-medium text-slate-700">
                 <Lock className="h-3.5 w-3.5" />
                 Adjournments Used: {record.adjournmentsUsed} / 3
               </span>

@@ -14,7 +14,7 @@ const WORKSPACES = [
     title: "Judge & Bench Clerk",
     roleTag: "Courtroom Control",
     description:
-      "Manage cause lists, optimize hearing waves, approve schedules and handle courtroom disruptions.",
+      "Manage cause lists, optimize hearing waves, approve schedules, and handle courtroom disruptions.",
     to: "/court",
     actionLabel: "Enter Judge Overview",
     icon: Gavel,
@@ -23,7 +23,7 @@ const WORKSPACES = [
     title: "DLSA Officer",
     roleTag: "Legal Aid & Triage",
     description:
-      "Review legal aid applications, verify voice transcripts, inspect statutory rules and privacy compliance.",
+      "Review legal aid applications, verify voice transcripts, inspect statutory rules, and audit privacy compliance.",
     to: "/legal-aid",
     actionLabel: "Enter DLSA Legal Aid",
     icon: ShieldCheck,
@@ -32,7 +32,7 @@ const WORKSPACES = [
     title: "Moharir",
     roleTag: "Courtyard & Filing",
     description:
-      "Manage litigant and witness attendance, standby availability and PDF filing validation.",
+      "Manage litigant and witness attendance, standby availability, and Orissa e-Filing PDF validation.",
     to: "/moharir",
     actionLabel: "Enter Moharir Console",
     icon: FileCheck2,
@@ -41,7 +41,7 @@ const WORKSPACES = [
     title: "Corridor Display",
     roleTag: "Public Board",
     description:
-      "Launch the public-facing, real-time court hearing information board.",
+      "Launch the public-facing, real-time bilingual court hearing information board.",
     to: "/display",
     actionLabel: "Open Corridor Board",
     icon: Monitor,
@@ -50,19 +50,20 @@ const WORKSPACES = [
 
 export function WorkspaceAccessPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#fafaf9] text-slate-900">
+    <div className="flex min-h-screen flex-col bg-[#F2EFE9] text-[#1A262B]">
       {/* Minimal Institutional Header */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#0f4c5c] text-amber-300">
-              <Scale className="h-4 w-4" />
-            </span>
+      <header className="border-b border-[#D6D3CD] bg-[#FAF9F6]">
+        <div className="mx-auto flex min-h-[64px] max-w-[980px] items-center justify-between gap-4 px-5 py-3 sm:px-8">
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#104B55]"
+          >
+            <Scale className="h-5 w-5 text-[#104B55]" aria-hidden="true" />
             <div className="leading-tight">
-              <span className="block text-base font-bold tracking-tight text-slate-950">
+              <span className="block font-serif text-lg font-bold tracking-tight text-[#1A262B]">
                 Tarikh0
               </span>
-              <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-[#4A5961]">
                 Odisha District Courts
               </span>
             </div>
@@ -70,66 +71,67 @@ export function WorkspaceAccessPage() {
 
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded border border-[#D6D3CD] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#243338] transition-colors hover:border-[#104B55] hover:text-[#104B55] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#104B55]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to Home
           </Link>
         </div>
       </header>
 
       {/* Main Workspace Selector */}
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-5 py-12">
-        <div className="max-w-2xl space-y-2">
-          <div className="inline-flex items-center rounded border border-amber-300/80 bg-amber-50/70 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-900">
+      <main className="mx-auto flex w-full max-w-[980px] flex-1 flex-col justify-center px-5 py-12 sm:px-8">
+        <div className="max-w-2xl space-y-2.5">
+          <p className="text-sm font-semibold tracking-wide text-[#8A6528]">
             Demo Workspace Selector
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+          </p>
+          <h1 className="font-serif text-3xl font-bold tracking-tight text-[#1A262B] sm:text-4xl">
             Select a Courtroom or Legal Aid Workspace
           </h1>
-          <p className="text-sm leading-relaxed text-slate-600">
+          <p className="text-[15px] leading-relaxed text-[#334155] sm:text-base">
             Choose an operational role below to open the corresponding Tarikh0 console. No
             credentials are required in this demonstration environment.
           </p>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2">
           {WORKSPACES.map(({ title, roleTag, description, to, actionLabel, icon: Icon }) => (
-            <div
+            <Link
               key={to}
-              className="group flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-6 transition-colors hover:border-[#0f4c5c] hover:bg-slate-50/40"
+              to={to}
+              className="group flex flex-col justify-between rounded-md border border-[#D6D3CD] border-t-2 border-t-[#104B55]/75 bg-white p-6 transition-colors hover:border-[#104B55] hover:border-t-[#104B55] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#104B55]"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#0f4c5c]/10 text-[#0f4c5c]">
-                    <Icon className="h-4 w-4" />
+                  <span className="flex h-10 w-10 items-center justify-center rounded bg-[#104B55]/10 text-[#104B55] transition-colors group-hover:bg-[#104B55] group-hover:text-white">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">
+                  <span className="text-[13px] font-bold uppercase tracking-wider text-[#8A6528]">
                     {roleTag}
                   </span>
                 </div>
 
-                <h2 className="mt-4 text-base font-bold text-slate-950">{title}</h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{description}</p>
+                <h2 className="mt-4 font-serif text-xl font-bold text-[#1A262B]">{title}</h2>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#334155]">{description}</p>
               </div>
 
-              <div className="mt-6 pt-3 border-t border-slate-100">
-                <Link
-                  to={to}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f4c5c] transition-colors group-hover:text-[#0a3642]"
-                >
+              <div className="mt-6 border-t border-[#E2E8E5] pt-4">
+                <span className="inline-flex items-center gap-2 rounded border border-[#104B55]/30 bg-[#104B55]/5 px-3.5 py-2 text-sm font-semibold text-[#104B55] transition-colors group-hover:border-[#104B55] group-hover:bg-[#104B55] group-hover:text-white">
                   {actionLabel}
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                </Link>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </main>
 
       {/* Discreet Footer */}
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4 text-xs text-slate-500">
+      <footer className="border-t border-[#D6D3CD] bg-[#FAF9F6]">
+        <div className="mx-auto flex max-w-[980px] flex-wrap items-center justify-between gap-3 px-5 py-4 text-xs font-medium text-[#4A5961] sm:px-8">
           <span>Tarikh0 · Zero-Write Judicial Sidecar</span>
           <span>Odisha District Courts · Demonstration Access</span>
         </div>

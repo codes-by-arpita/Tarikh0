@@ -35,28 +35,28 @@ export const CaseCard = memo(function CaseCard({
       ].join(" ")}
     >
       <div className="flex items-center justify-between gap-1">
-        <span className="truncate font-mono text-[11px] font-semibold text-slate-900">
+        <span className="truncate font-mono text-[13px] font-semibold text-slate-900">
           {slot.cnr}
         </span>
         <span
-          className={`shrink-0 rounded border px-1.5 py-0.2 text-[10px] font-bold ${TIER_BADGE[slot.urgencyTier]}`}
+          className={`shrink-0 rounded border px-1.5 py-0.2 text-xs font-bold ${TIER_BADGE[slot.urgencyTier]}`}
         >
           T{slot.urgencyTier}
         </span>
       </div>
 
-      <div className="mt-1 flex items-center justify-between text-[11px] text-slate-600">
+      <div className="mt-1 flex items-center justify-between text-[13px] text-slate-600">
         <span className="truncate">
           {slot.courtId.replace("_", " ")} · {slot.advocateId}
         </span>
-        <span className="font-mono text-[10px] text-slate-500 tabular-nums">{slot.estMins}m</span>
+        <span className="font-mono text-xs text-slate-500 tabular-nums">{slot.estMins}m</span>
       </div>
 
       <div className="mt-1.5 flex items-center justify-between gap-1">
         <div className="flex items-center gap-1.5">
           {slot.needsJailVc && (
             <span
-              className="inline-flex items-center gap-0.5 rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700"
+              className="inline-flex items-center gap-0.5 rounded bg-indigo-50 px-1.5 py-0.5 text-xs font-medium text-indigo-700"
               title="Jail Video-Conferencing Slot"
             >
               <Video className="h-2.5 w-2.5" />
@@ -65,7 +65,7 @@ export const CaseCard = memo(function CaseCard({
           )}
           {slot.notifiedLocked && (
             <span
-              className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700"
+              className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-700"
               title="Rural Wave Locked — start time cannot move earlier"
             >
               <Lock className="h-2.5 w-2.5 text-slate-600" />
@@ -74,7 +74,7 @@ export const CaseCard = memo(function CaseCard({
           )}
         </div>
         {isPulledStandby && (
-          <span className="rounded bg-[#0f4c5c] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+          <span className="rounded bg-[#0f4c5c] px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">
             Standby Pull
           </span>
         )}

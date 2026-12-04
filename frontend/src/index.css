@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 @theme {
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.35rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45rem;
   --color-judicial-teal: #0f4c5c;
   --color-judicial-teal-dark: #0a3642;
   --color-judicial-navy: #0f172a;

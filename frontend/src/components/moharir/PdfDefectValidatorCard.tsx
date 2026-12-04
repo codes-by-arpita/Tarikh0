@@ -84,10 +84,10 @@ export function PdfDefectValidatorCard({
         <span
           className={
             busy || !hasValidated
-              ? "rounded border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-900"
+              ? "rounded border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[13px] font-bold text-amber-900"
               : report.passed
-                ? "rounded border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800"
-                : "rounded border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-800"
+                ? "rounded border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[13px] font-bold text-emerald-800"
+                : "rounded border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[13px] font-bold text-rose-800"
           }
         >
           {busy
@@ -142,7 +142,7 @@ export function PdfDefectValidatorCard({
           </button>
         </p>
         {uploadedFile && (
-          <p className="mt-1 font-mono text-[11px] text-slate-500">
+          <p className="mt-1 font-mono text-[13px] text-slate-500">
             Selected: {uploadedFile.name} ({Math.max(1, Math.round(uploadedFile.size / 1024))} KB)
           </p>
         )}
@@ -180,7 +180,7 @@ export function PdfDefectValidatorCard({
       {/* Checklist & Structured Defect Report */}
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="text-[13px] font-bold uppercase tracking-wider text-slate-500">
             5-Point e-Filing Checklist ({report.pageCount} pages)
           </div>
           {EFILING_CHECKLIST.map((item) => {
@@ -201,7 +201,7 @@ export function PdfDefectValidatorCard({
         </div>
 
         <div className="lg:col-span-7 space-y-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="text-[13px] font-bold uppercase tracking-wider text-slate-500">
             Structured Defect Report
           </div>
           {report.defects.length === 0 ? (
@@ -217,12 +217,12 @@ export function PdfDefectValidatorCard({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono font-bold text-rose-900">{d.code}</span>
-                    <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 border border-rose-200">
+                    <span className="rounded bg-white px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-700 border border-rose-200">
                       {d.pageNumber ? `Page ${d.pageNumber}` : "Filename / Metadata"}
                     </span>
                   </div>
                   <p className="text-rose-950">{d.message}</p>
-                  <p className="text-[11px] font-medium text-[#0f4c5c]">
+                  <p className="text-[13px] font-medium text-[#0f4c5c]">
                     Suggested Fix: {suggestedFix(d.code)}
                   </p>
                 </div>

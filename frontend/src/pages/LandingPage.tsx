@@ -280,7 +280,7 @@ export function LandingPage() {
                       x={w.x + 16}
                       y="287"
                       textAnchor="middle"
-                      fontSize="10"
+                      fontSize="12"
                       fontFamily="monospace"
                       fill="#4A5961"
                     >
@@ -379,7 +379,7 @@ export function LandingPage() {
 
                   <div className="overflow-x-auto bg-white">
                     <table className="w-full min-w-[480px] border-collapse text-left text-xs">
-                      <thead className="border-b border-[#E2E8E5] bg-[#FAF9F6]/70 text-[11px] font-semibold text-[#4A5961]">
+                      <thead className="border-b border-[#E2E8E5] bg-[#FAF9F6]/70 text-[13px] font-semibold text-[#4A5961]">
                         <tr>
                           <th className="w-28 border-r border-[#E2E8E5] px-4 py-2.5">Courtroom</th>
                           <th className="border-r border-[#E2E8E5] px-3 py-2.5 font-mono font-bold text-[#104B55]">
@@ -400,19 +400,19 @@ export function LandingPage() {
                           </th>
                           <td className="border-r border-[#E2E8E5] p-3">
                             <div className="font-semibold text-[#243338]">Bail &amp; Custody</div>
-                            <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#104B55]">
+                            <div className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#104B55]">
                               <Lock className="h-3 w-3" aria-hidden="true" /> Morning Locked
                             </div>
                           </td>
                           <td className="border-r border-[#E2E8E5] p-3">
                             <div className="font-semibold text-[#243338]">Witness Evidence</div>
-                            <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#104B55]">
+                            <div className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#104B55]">
                               <Lock className="h-3 w-3" aria-hidden="true" /> Morning Locked
                             </div>
                           </td>
                           <td className="border-l-2 border-l-[#104B55] bg-[#FAF9F6] p-3">
                             <div className="font-semibold text-[#243338]">Civil Motion</div>
-                            <div className="mt-1 text-[11px] font-medium text-[#9A7438]">
+                            <div className="mt-1 text-[13px] font-medium text-[#9A7438]">
                               Standby Filled
                             </div>
                           </td>
@@ -423,19 +423,19 @@ export function LandingPage() {
                           </th>
                           <td className="border-r border-[#E2E8E5] p-3">
                             <div className="font-semibold text-[#243338]">Jail Video Hearing</div>
-                            <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#104B55]">
+                            <div className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#104B55]">
                               <Lock className="h-3 w-3" aria-hidden="true" /> Coordinated VC
                             </div>
                           </td>
                           <td className="border-r border-[#E2E8E5] p-3">
                             <div className="font-semibold text-[#243338]">Senior Citizen Suit</div>
-                            <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#104B55]">
+                            <div className="mt-1 inline-flex items-center gap-1 text-[13px] text-[#104B55]">
                               <Lock className="h-3 w-3" aria-hidden="true" /> Morning Locked
                             </div>
                           </td>
                           <td className="p-3">
                             <div className="font-semibold text-[#243338]">Final Arguments</div>
-                            <div className="mt-1 text-[11px] text-[#4A5961]">No Advocate Clash</div>
+                            <div className="mt-1 text-[13px] text-[#4A5961]">No Advocate Clash</div>
                           </td>
                         </tr>
                       </tbody>
@@ -543,10 +543,10 @@ export function LandingPage() {
                           />
                         ))
                       )}
-                      <text x="92" y="138" textAnchor="middle" fontSize="12" fontWeight="600" fill="#243338">
+                      <text x="92" y="138" textAnchor="middle" fontSize="14" fontWeight="600" fill="#243338">
                         Keypad Phone Call
                       </text>
-                      <text x="92" y="156" textAnchor="middle" fontSize="11" fill="#4A5961">
+                      <text x="92" y="156" textAnchor="middle" fontSize="13" fill="#4A5961">
                         Odia &amp; Santali voice
                       </text>
 
@@ -563,10 +563,10 @@ export function LandingPage() {
                           fill={idx === 2 || idx === 4 ? "#B18B4F" : "#104B55"}
                         />
                       ))}
-                      <text x="300" y="138" textAnchor="middle" fontSize="12" fontWeight="600" fill="#243338">
+                      <text x="300" y="138" textAnchor="middle" fontSize="14" fontWeight="600" fill="#243338">
                         5-Second Audio Check
                       </text>
-                      <text x="300" y="156" textAnchor="middle" fontSize="11" fill="#4A5961">
+                      <text x="300" y="156" textAnchor="middle" fontSize="13" fill="#4A5961">
                         Officer verifies facts
                       </text>
 
@@ -577,10 +577,10 @@ export function LandingPage() {
                       <line x1="484" y1="68" x2="520" y2="68" stroke="#4A5961" strokeWidth="1.5" opacity="0.6" />
                       <circle cx="526" cy="92" r="10" fill="#104B55" />
                       <path d="M521 92 L525 96 L532 88" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                      <text x="508" y="138" textAnchor="middle" fontSize="12" fontWeight="600" fill="#243338">
+                      <text x="508" y="138" textAnchor="middle" fontSize="14" fontWeight="600" fill="#243338">
                         Verified Packet
                       </text>
-                      <text x="508" y="156" textAnchor="middle" fontSize="11" fill="#4A5961">
+                      <text x="508" y="156" textAnchor="middle" fontSize="13" fill="#4A5961">
                         Human review &amp; counsel
                       </text>
                     </svg>

@@ -196,7 +196,7 @@ export function CauseListManagementPage() {
               <div className="text-xs font-semibold text-slate-900">
                 Drop CIS 4.0 Cause-List File Here (CSV or PDF)
               </div>
-              <div className="text-[11px] text-slate-500">
+              <div className="text-[13px] text-slate-500">
                 Zero-write ingestion checks NSTEP summons, BNSS Sec 35 notices, and filing defects.
               </div>
             </div>
@@ -301,19 +301,19 @@ export function CauseListManagementPage() {
       {/* Summary Metrics */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Total Cases</div>
+          <div className="text-[13px] font-medium text-slate-500">Total Cases</div>
           <div className="mt-0.5 text-xl font-bold text-slate-950 tabular-nums">{summary.total}</div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Ready Cases</div>
+          <div className="text-[13px] font-medium text-slate-500">Ready Cases</div>
           <div className="mt-0.5 text-xl font-bold text-emerald-700 tabular-nums">{summary.ready}</div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Unready / Pass-Over</div>
+          <div className="text-[13px] font-medium text-slate-500">Unready / Pass-Over</div>
           <div className="mt-0.5 text-xl font-bold text-amber-700 tabular-nums">{summary.unready}</div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Urgent Matters (Tier 1)</div>
+          <div className="text-[13px] font-medium text-slate-500">Urgent Matters (Tier 1)</div>
           <div className="mt-0.5 text-xl font-bold text-rose-700 tabular-nums">{summary.urgent}</div>
         </div>
       </div>
@@ -335,7 +335,7 @@ export function CauseListManagementPage() {
               <span className="font-semibold text-slate-900">
                 Cause-List Register ({filteredCases.length} matching cases)
               </span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[13px] text-slate-500">
                 Click any row to inspect full case details
               </span>
             </div>
@@ -347,7 +347,7 @@ export function CauseListManagementPage() {
             ) : (
               <div className="max-h-[380px] overflow-auto">
                 <table className="w-full border-collapse text-left text-xs">
-                  <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+                  <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-[13px] font-semibold uppercase text-slate-500">
                     <tr>
                       <th className="px-4 py-2">CNR Number</th>
                       <th className="px-3 py-2">Courtroom</th>
@@ -384,10 +384,10 @@ export function CauseListManagementPage() {
                             <span
                               className={
                                 c.urgencyTier === 1
-                                  ? "rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-800 border border-rose-200"
+                                  ? "rounded bg-rose-50 px-1.5 py-0.5 text-xs font-bold text-rose-800 border border-rose-200"
                                   : c.urgencyTier === 2
-                                    ? "rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200"
-                                    : "rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700"
+                                    ? "rounded bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-800 border border-amber-200"
+                                    : "rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700"
                               }
                             >
                               T{c.urgencyTier}
@@ -397,8 +397,8 @@ export function CauseListManagementPage() {
                             <span
                               className={
                                 isReady
-                                  ? "rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200"
-                                  : "rounded bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-200"
+                                  ? "rounded bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200"
+                                  : "rounded bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900 border border-amber-200"
                               }
                             >
                               {c.readinessStatus}
@@ -437,11 +437,11 @@ export function CauseListManagementPage() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono font-semibold text-slate-900">{c.cnr}</span>
-                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">
                         {c.readinessStatus}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-700">
+                    <p className="mt-1 text-[13px] text-slate-700">
                       {c.passoverReason ?? c.summonsSource}
                     </p>
                   </button>

@@ -1,11 +1,8 @@
 import {
-  AlertTriangle,
+  AlertCircle,
   ArrowRight,
-  Calendar,
+  ChevronRight,
   FileUp,
-  Gavel,
-  History,
-  Monitor,
   Sparkles,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -106,15 +103,11 @@ export function JudgeOverviewDashboard() {
   const priorityCases = useMemo(() => {
     return courtCases
       .filter((c) => c.urgencyTier === 1 || c.stage === "BAIL" || c.adjournmentsUsed >= 2)
-      .slice(0, 8);
+      .slice(0, 6);
   }, [courtCases]);
 
   const urgentCount = useMemo(
     () => courtCases.filter((c) => c.urgencyTier === 1).length,
-    [courtCases]
-  );
-  const vcCount = useMemo(
-    () => courtCases.filter((c) => c.needsJailVc).length,
     [courtCases]
   );
 
@@ -144,32 +137,32 @@ export function JudgeOverviewDashboard() {
     readinessCounts.OTHER;
 
   return (
-    <section className="space-y-4">
-      {/* Shared Court & Date Context Bar */}
-      <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="space-y-8 pb-8">
+      {/* Header & Controls */}
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-slate-950">
-                Judge &amp; Bench Clerk Daily Overview
-              </h2>
-              <HonestyLedgerBadge mode={docket.sourceMode} label="CIS/HRMS" />
-              <HonestyLedgerBadge mode={schedule.sourceMode} label="MILP" />
-            </div>
-            <p className="mt-0.5 text-xs text-slate-600">
-              {docket.districtName} · Docket{" "}
-              <span className="font-mono font-semibold">{docket.docketId}</span> ({docket.sourceFilename})
+            <h1 className="text-2xl font-bold tracking-tight text-slate-950">Court overview</h1>
+            <p className="mt-1 text-sm text-slate-600">
+              {docket.districtName} · {docket.scheduleDate} ·{" "}
+              <span className="font-mono text-xs">{docket.docketId}</span>
             </p>
           </div>
-
           <div className="flex flex-wrap items-center gap-2">
+            <HonestyLedgerBadge mode={docket.sourceMode} label="CIS/HRMS" />
+            <HonestyLedgerBadge mode={schedule.sourceMode} label="MILP" />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <select
               value={selectedCourt}
               onChange={(e) => setSelectedCourt(e.target.value)}
               aria-label="Court Selector"
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-[#0f4c5c] focus:outline-none"
+              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-[#104B55] focus:outline-none"
             >
-              <option value="ALL">All 10 Courts</option>
+              <option value="ALL">All 10 courts</option>
               {COURTS.map((c) => (
                 <option key={c} value={c}>
                   {c.replace("_", " ")}
@@ -177,22 +170,16 @@ export function JudgeOverviewDashboard() {
               ))}
             </select>
 
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800">
-              <Calendar className="h-3.5 w-3.5 text-[#0f4c5c]" />
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                aria-label="Schedule Date Selector"
-                className="bg-transparent font-mono text-xs focus:outline-none"
-              />
-            </div>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              aria-label="Schedule Date Selector"
+              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-800 focus:border-[#104B55] focus:outline-none"
+            />
           </div>
-        </div>
 
-        {/* Quick Actions Strip */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <input
               ref={fileInputRef}
               type="file"
@@ -207,49 +194,27 @@ export function JudgeOverviewDashboard() {
               type="button"
               disabled={busy}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
             >
-              <FileUp className="h-3.5 w-3.5 text-[#0f4c5c]" />
-              Upload Cause List
+              <FileUp className="h-3.5 w-3.5 text-[#104B55]" />
+              Upload cause list
             </button>
 
             <button
               type="button"
               disabled={busy}
               onClick={() => void handleUploadAndRefresh(generateKhordha300CsvFile())}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-[#0f4c5c] hover:bg-teal-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#104B55] hover:bg-slate-50 disabled:opacity-50"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              {busy ? "Importing..." : "Load Khordha 300-Case Complex"}
+              {busy ? "Importing..." : "Load 300-case sample"}
             </button>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              to="/court/cause-list"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Cause List Register
-            </Link>
-            <Link
-              to="/court/live-operations"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Live Court Ops
-            </Link>
-            <Link
-              to="/display"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <Monitor className="h-3.5 w-3.5" />
-              Corridor Board
-            </Link>
             <Link
               to="/court/scheduler"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f4c5c] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0a3642]"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#104B55] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B3942]"
             >
-              <Gavel className="h-3.5 w-3.5 text-amber-300" />
-              Open Wave Scheduler
+              Open scheduler
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -259,22 +224,19 @@ export function JudgeOverviewDashboard() {
       <StatusBanners offlineFallback={offlineFallback} errorMessage={errorMsg} />
 
       {loadingInitial ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
-          Loading courtroom snapshot...
-        </div>
+        <div className="py-12 text-center text-sm text-slate-500">Loading courtroom snapshot...</div>
       ) : dateMismatch ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-6 text-center space-y-2">
+        <div className="rounded-md border border-amber-200 bg-amber-50/70 p-6 text-center space-y-2">
           <div className="text-sm font-semibold text-amber-950">
             No docket loaded for {selectedDate}
           </div>
           <p className="text-xs text-amber-900">
-            The active docket is for <span className="font-mono font-semibold">{docket.scheduleDate}</span>.
-            Upload a cause list for {selectedDate} or reset the date selector.
+            Active docket date is <span className="font-mono font-semibold">{docket.scheduleDate}</span>.
           </p>
           <button
             type="button"
             onClick={() => setSelectedDate(docket.scheduleDate)}
-            className="rounded-lg bg-[#0f4c5c] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0a3642]"
+            className="rounded-md bg-[#104B55] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#0B3942]"
           >
             Return to {docket.scheduleDate}
           </button>
@@ -286,166 +248,137 @@ export function JudgeOverviewDashboard() {
             readyCount={readinessCounts.READY}
             unreadyCount={unreadyTotal}
             urgentCount={urgentCount}
-            vcCount={vcCount}
             clashesAfter={schedule.clashesAfter}
-            clashesBefore={schedule.clashesBefore}
           />
 
-          {/* Readiness Breakdown + Today's Hearing Summary */}
-          <div className="grid gap-4 lg:grid-cols-12">
-            <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-900">Case Readiness Breakdown</h3>
-                <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                  {courtCases.length} total
-                </span>
-              </div>
+          {/* Case Readiness */}
+          <div className="space-y-4">
+            <h2 className="text-base font-bold text-slate-950">Case readiness</h2>
 
-              <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
-                <div
-                  style={{ width: `${(readinessCounts.READY / totalForBar) * 100}%` }}
-                  className="bg-emerald-600"
-                  title="Ready"
-                />
-                <div
-                  style={{ width: `${(readinessCounts.UNREADY_SUMMONS / totalForBar) * 100}%` }}
-                  className="bg-amber-500"
-                  title="Pending Summons"
-                />
-                <div
-                  style={{ width: `${(readinessCounts.BLOCKED_BNSS_SEC35 / totalForBar) * 100}%` }}
-                  className="bg-rose-600"
-                  title="BNSS Sec 35 Blocked"
-                />
-                <div
-                  style={{ width: `${(readinessCounts.DEFECTIVE_FILING / totalForBar) * 100}%` }}
-                  className="bg-slate-500"
-                  title="Defective Filing"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-                <div className="rounded border border-slate-200 bg-slate-50/70 p-2">
-                  <div className="text-[11px] text-slate-500">Ready</div>
-                  <div className="font-bold text-emerald-700 tabular-nums">
-                    {readinessCounts.READY}
-                  </div>
-                </div>
-                <div className="rounded border border-slate-200 bg-slate-50/70 p-2">
-                  <div className="text-[11px] text-slate-500">Pending Summons</div>
-                  <div className="font-bold text-amber-700 tabular-nums">
-                    {readinessCounts.UNREADY_SUMMONS}
-                  </div>
-                </div>
-                <div className="rounded border border-slate-200 bg-slate-50/70 p-2">
-                  <div className="text-[11px] text-slate-500">BNSS Sec 35 Bar</div>
-                  <div className="font-bold text-rose-700 tabular-nums">
-                    {readinessCounts.BLOCKED_BNSS_SEC35}
-                  </div>
-                </div>
-                <div className="rounded border border-slate-200 bg-slate-50/70 p-2">
-                  <div className="text-[11px] text-slate-500">e-Filing Defects</div>
-                  <div className="font-bold text-slate-800 tabular-nums">
-                    {readinessCounts.DEFECTIVE_FILING}
-                  </div>
-                </div>
-              </div>
+            <div className="flex h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                style={{ width: `${(readinessCounts.READY / totalForBar) * 100}%` }}
+                className="bg-emerald-700"
+                title="Ready"
+              />
+              <div
+                style={{ width: `${(readinessCounts.UNREADY_SUMMONS / totalForBar) * 100}%` }}
+                className="bg-amber-500"
+                title="Pending summons"
+              />
+              <div
+                style={{ width: `${(readinessCounts.BLOCKED_BNSS_SEC35 / totalForBar) * 100}%` }}
+                className="bg-rose-600"
+                title="Section 35 bar"
+              />
+              <div
+                style={{ width: `${(readinessCounts.DEFECTIVE_FILING / totalForBar) * 100}%` }}
+                className="bg-slate-500"
+                title="Filing defects"
+              />
             </div>
 
-            <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+            <div className="grid grid-cols-1 gap-x-10 gap-y-2.5 text-sm sm:grid-cols-2">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-900">Today&apos;s Hearing Summary</h3>
-                <span className="font-mono text-[11px] text-[#0f4c5c] font-semibold tabular-nums">
-                  {courtWaves.length} wave slots
+                <span className="inline-flex items-center gap-2 text-slate-700">
+                  <span className="h-2 w-2 rounded-full bg-emerald-700" />
+                  Ready
+                </span>
+                <span className="font-semibold text-slate-950 tabular-nums">
+                  {readinessCounts.READY}
                 </span>
               </div>
-
-              <div className="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
-                <div className="rounded-lg border border-slate-200 p-2.5">
-                  <div className="text-[11px] text-slate-500">Scheduled Waves</div>
-                  <div className="mt-0.5 text-lg font-bold text-[#0f4c5c]">
-                    {hearingSummary.scheduled}
-                  </div>
-                </div>
-                <div className="rounded-lg border border-slate-200 p-2.5">
-                  <div className="text-[11px] text-slate-500">Completed (Heard)</div>
-                  <div className="mt-0.5 text-lg font-bold text-emerald-700">
-                    {hearingSummary.completed}
-                  </div>
-                </div>
-                <div className="rounded-lg border border-slate-200 p-2.5">
-                  <div className="text-[11px] text-slate-500">Standby / Pending</div>
-                  <div className="mt-0.5 text-lg font-bold text-amber-700">
-                    {hearingSummary.pending}
-                  </div>
-                </div>
-                <div className="rounded-lg border border-slate-200 p-2.5">
-                  <div className="text-[11px] text-slate-500">Adjourned</div>
-                  <div className="mt-0.5 text-lg font-bold text-slate-700">
-                    {hearingSummary.adjourned}
-                  </div>
-                </div>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-2 text-slate-700">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  Pending summons
+                </span>
+                <span className="font-semibold text-slate-950 tabular-nums">
+                  {readinessCounts.UNREADY_SUMMONS}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-2 text-slate-700">
+                  <span className="h-2 w-2 rounded-full bg-rose-600" />
+                  Section 35 bar
+                </span>
+                <span className="font-semibold text-slate-950 tabular-nums">
+                  {readinessCounts.BLOCKED_BNSS_SEC35}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-2 text-slate-700">
+                  <span className="h-2 w-2 rounded-full bg-slate-500" />
+                  Filing defects
+                </span>
+                <span className="font-semibold text-slate-950 tabular-nums">
+                  {readinessCounts.DEFECTIVE_FILING}
+                </span>
               </div>
             </div>
           </div>
 
           {/* Priority Cases */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Priority Cases (Urgent Bail, Tier 1 &amp; Adjournment-Capped)
-              </h3>
+          <div className="space-y-3 border-t border-slate-200 pt-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold text-slate-950">Priority cases</h2>
               <Link
-                to="/court/scheduler"
-                className="text-xs font-semibold text-[#0f4c5c] hover:underline"
+                to="/court/cause-list"
+                className="text-xs font-semibold text-[#104B55] hover:underline"
               >
-                Manage in Wave Scheduler →
+                View all →
               </Link>
             </div>
 
             {priorityCases.length === 0 ? (
-              <p className="py-4 text-center text-xs text-slate-500">
-                No priority or adjournment-capped cases in this filter.
+              <p className="py-4 text-sm text-slate-500">
+                No priority or adjournment-capped cases in this scope.
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-xs">
+                <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
-                      <th className="py-2 pr-3">CNR</th>
-                      <th className="py-2 pr-3">Court</th>
-                      <th className="py-2 pr-3">Type / Stage</th>
-                      <th className="py-2 pr-3">Priority</th>
-                      <th className="py-2 pr-3">Adjournments</th>
-                      <th className="py-2">Readiness</th>
+                    <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
+                      <th className="py-2.5 pr-4">Case</th>
+                      <th className="py-2.5 pr-4">Court</th>
+                      <th className="py-2.5 pr-4">Priority</th>
+                      <th className="py-2.5 pr-4">Adjournments</th>
+                      <th className="py-2.5">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 text-[13px]">
                     {priorityCases.map((c) => (
-                      <tr key={c.cnr}>
-                        <td className="py-2 pr-3 font-mono font-semibold text-slate-900">
+                      <tr key={c.cnr} className="hover:bg-slate-50/70">
+                        <td className="py-3 pr-4 font-mono text-xs font-medium text-slate-900">
                           {c.cnr}
                         </td>
-                        <td className="py-2 pr-3 text-slate-700">{c.courtId.replace("_", " ")}</td>
-                        <td className="py-2 pr-3 text-slate-700">
-                          {c.caseType} · {c.stage}
+                        <td className="py-3 pr-4 text-slate-700">
+                          {c.courtId.replace("COURT_", "")}
                         </td>
-                        <td className="py-2 pr-3">
+                        <td className="py-3 pr-4">
                           <span
                             className={
                               c.urgencyTier === 1
-                                ? "rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-800 border border-rose-200"
-                                : "rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200"
+                                ? "font-semibold text-rose-700"
+                                : "text-slate-700"
                             }
                           >
                             Tier {c.urgencyTier}
                           </span>
                         </td>
-                        <td className="py-2 pr-3 font-mono tabular-nums text-slate-700">
+                        <td className="py-3 pr-4 font-mono text-xs text-slate-600 tabular-nums">
                           {c.adjournmentsUsed} / 3
                         </td>
-                        <td className="py-2 text-[11px] font-medium text-slate-700">
-                          {c.readinessStatus}
+                        <td className="py-3">
+                          <span
+                            className={
+                              c.readinessStatus === "READY"
+                                ? "font-medium text-emerald-700"
+                                : "font-medium text-amber-700"
+                            }
+                          >
+                            {c.readinessStatus === "READY" ? "Ready" : c.readinessStatus}
+                          </span>
                         </td>
                       </tr>
                     ))}
@@ -455,69 +388,129 @@ export function JudgeOverviewDashboard() {
             )}
           </div>
 
-          {/* Alerts Panel + Recent Activity Feed */}
-          <div className="grid gap-4 lg:grid-cols-12">
-            <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
-                <h3 className="text-sm font-semibold text-slate-900">Operational Alerts</h3>
-              </div>
+          {/* Needs Attention */}
+          <div className="space-y-3 border-t border-slate-200 pt-6">
+            <h2 className="text-base font-bold text-slate-950">Needs attention</h2>
 
-              <div className="space-y-2 text-xs">
+            {unreadyTotal === 0 && schedule.clashesAfter === 0 ? (
+              <p className="py-2 text-sm text-slate-500">
+                No pending summons, statutory blocks, or filing defects.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100">
                 {readinessCounts.BLOCKED_BNSS_SEC35 > 0 && (
-                  <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-rose-900">
-                    <strong>{readinessCounts.BLOCKED_BNSS_SEC35} case(s)</strong> blocked under{" "}
-                    <strong>BNSS Sec 35</strong> (electronic police notice requires physical service).
-                  </div>
+                  <Link
+                    to="/court/cause-list"
+                    className="flex items-center justify-between py-3 text-sm hover:bg-slate-50/70"
+                  >
+                    <span className="inline-flex items-center gap-3 text-slate-800">
+                      <AlertCircle className="h-4 w-4 text-rose-600" />
+                      <span>
+                        {readinessCounts.BLOCKED_BNSS_SEC35} cases blocked under BNSS Sec 35
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                  </Link>
                 )}
                 {readinessCounts.UNREADY_SUMMONS > 0 && (
-                  <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
-                    <strong>{readinessCounts.UNREADY_SUMMONS} case(s)</strong> awaiting NSTEP summons
-                    service confirmation.
-                  </div>
+                  <Link
+                    to="/court/cause-list"
+                    className="flex items-center justify-between py-3 text-sm hover:bg-slate-50/70"
+                  >
+                    <span className="inline-flex items-center gap-3 text-slate-800">
+                      <AlertCircle className="h-4 w-4 text-amber-600" />
+                      <span>
+                        {readinessCounts.UNREADY_SUMMONS} cases awaiting summons confirmation
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                  </Link>
                 )}
                 {readinessCounts.DEFECTIVE_FILING > 0 && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-800">
-                    <strong>{readinessCounts.DEFECTIVE_FILING} filing(s)</strong> flagged for Orissa
-                    e-Filing Rules 2024 defects (review in Moharir Console).
-                  </div>
+                  <Link
+                    to="/moharir"
+                    className="flex items-center justify-between py-3 text-sm hover:bg-slate-50/70"
+                  >
+                    <span className="inline-flex items-center gap-3 text-slate-800">
+                      <AlertCircle className="h-4 w-4 text-slate-500" />
+                      <span>{readinessCounts.DEFECTIVE_FILING} filings require defect review</span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                  </Link>
                 )}
                 {schedule.clashesAfter > 0 && (
-                  <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-rose-900">
-                    <strong>{schedule.clashesAfter} advocate conflict(s)</strong> remain — run Wave
-                    Optimization.
+                  <Link
+                    to="/court/scheduler"
+                    className="flex items-center justify-between py-3 text-sm hover:bg-slate-50/70"
+                  >
+                    <span className="inline-flex items-center gap-3 text-slate-800">
+                      <AlertCircle className="h-4 w-4 text-rose-600" />
+                      <span>
+                        {schedule.clashesAfter} advocate scheduling conflicts remain
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Today's Hearing Summary & Recent Activity */}
+          <div className="grid gap-10 border-t border-slate-200 pt-6 lg:grid-cols-12">
+            <div className="lg:col-span-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-bold text-slate-950">Today&apos;s hearings</h2>
+                <span className="font-mono text-xs text-slate-500 tabular-nums">
+                  {courtWaves.length} slots
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-4 text-sm tabular-nums">
+                <div className="border-l-2 border-[#104B55] pl-3">
+                  <div className="text-xl font-semibold text-slate-950">
+                    {hearingSummary.scheduled}
                   </div>
-                )}
-                {unreadyTotal === 0 && schedule.clashesAfter === 0 && (
-                  <p className="py-3 text-slate-500">
-                    No active statutory blocks, filing defects, or scheduling conflicts.
-                  </p>
-                )}
+                  <div className="text-xs text-slate-600">Scheduled</div>
+                </div>
+                <div className="border-l-2 border-emerald-600 pl-3">
+                  <div className="text-xl font-semibold text-emerald-700">
+                    {hearingSummary.completed}
+                  </div>
+                  <div className="text-xs text-slate-600">Completed</div>
+                </div>
+                <div className="border-l-2 border-amber-500 pl-3">
+                  <div className="text-xl font-semibold text-amber-700">
+                    {hearingSummary.pending}
+                  </div>
+                  <div className="text-xs text-slate-600">Standby / Pending</div>
+                </div>
+                <div className="border-l-2 border-slate-300 pl-3">
+                  <div className="text-xl font-semibold text-slate-700">
+                    {hearingSummary.adjourned}
+                  </div>
+                  <div className="text-xs text-slate-600">Adjourned</div>
+                </div>
               </div>
             </div>
 
-            <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
-              <div className="flex items-center gap-2">
-                <History className="h-4 w-4 text-[#0f4c5c]" />
-                <h3 className="text-sm font-semibold text-slate-900">Recent Activity</h3>
-              </div>
-
+            <div className="lg:col-span-7 space-y-3">
+              <h2 className="text-base font-bold text-slate-950">Recent activity</h2>
               {activities.length === 0 ? (
-                <p className="py-3 text-xs text-slate-500">
+                <p className="text-sm text-slate-500">
                   No docket imports or wave optimizations recorded in this browser session yet.
                 </p>
               ) : (
-                <div className="max-h-48 space-y-2 overflow-y-auto">
-                  {activities.slice(0, 6).map((act) => (
+                <div className="divide-y divide-slate-100">
+                  {activities.slice(0, 4).map((act) => (
                     <div
                       key={act.id}
-                      className="flex items-start justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs"
+                      className="flex items-start justify-between gap-3 py-2.5 text-sm"
                     >
                       <div>
-                        <div className="font-semibold text-slate-900">{act.title}</div>
-                        <div className="text-[11px] text-slate-600">{act.detail}</div>
+                        <div className="font-medium text-slate-900">{act.title}</div>
+                        <div className="text-xs text-slate-500">{act.detail}</div>
                       </div>
-                      <span className="shrink-0 font-mono text-[10px] text-slate-500 tabular-nums">
+                      <span className="shrink-0 font-mono text-xs text-slate-400 tabular-nums">
                         {new Date(act.timestamp).toLocaleTimeString()}
                       </span>
                     </div>

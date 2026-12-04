@@ -100,19 +100,19 @@ export function CourtyardCheckinCard({
       {/* Attendance Summaries */}
       <div className="grid grid-cols-3 gap-3">
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Present / Standby Ready</div>
+          <div className="text-[13px] font-medium text-slate-500">Present / Standby Ready</div>
           <div className="mt-0.5 text-xl font-bold text-emerald-700 tabular-nums">
             {counts.present}
           </div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Awaiting Participants</div>
+          <div className="text-[13px] font-medium text-slate-500">Awaiting Participants</div>
           <div className="mt-0.5 text-xl font-bold text-amber-700 tabular-nums">
             {counts.awaiting}
           </div>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-3">
-          <div className="text-[11px] font-medium text-slate-500">Absent / Adjourned</div>
+          <div className="text-[13px] font-medium text-slate-500">Absent / Adjourned</div>
           <div className="mt-0.5 text-xl font-bold text-slate-700 tabular-nums">
             {counts.absent}
           </div>
@@ -128,7 +128,7 @@ export function CourtyardCheckinCard({
               Courtyard Attendance &amp; Standby Check-In
             </h3>
           </div>
-          <span className="rounded bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-[#0f4c5c] tabular-nums">
+          <span className="rounded bg-teal-50 px-2 py-0.5 text-[13px] font-semibold text-[#0f4c5c] tabular-nums">
             {standbyCnrs.length} Synced to Live Ops
           </span>
         </div>
@@ -226,7 +226,7 @@ export function CourtyardCheckinCard({
             </p>
           ) : (
             <table className="w-full border-collapse text-left text-xs">
-              <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase text-slate-500">
+              <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-[13px] font-semibold uppercase text-slate-500">
                 <tr>
                   <th className="w-8 px-3 py-2" />
                   <th className="px-3 py-2">CNR Number</th>
@@ -263,11 +263,11 @@ export function CourtyardCheckinCard({
                       <td className="px-3 py-2 font-mono text-slate-700">{slot.waveLabel}</td>
                       <td className="px-3 py-2">
                         {alreadyStandby ? (
-                          <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                          <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800">
                             <CheckCircle2 className="h-3 w-3" /> STANDBY ELIGIBLE
                           </span>
                         ) : (
-                          <span className="rounded bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 border border-amber-200">
+                          <span className="rounded bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 border border-amber-200">
                             AWAITING
                           </span>
                         )}
@@ -283,7 +283,7 @@ export function CourtyardCheckinCard({
                               witnessPresent,
                             })
                           }
-                          className="rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
+                          className="rounded border border-slate-300 bg-white px-2.5 py-1 text-[13px] font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-40"
                         >
                           {alreadyStandby ? "Checked In" : "Check In"}
                         </button>
@@ -321,12 +321,12 @@ export function CourtyardCheckinCard({
                   · {item.partyPresent ? "Party" : "No Party"} /{" "}
                   {item.witnessPresent ? "Witness" : "No Witness"}{" "}
                   {item.queuedOffline && (
-                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">
                       QUEUED OFFLINE
                     </span>
                   )}
                 </div>
-                <span className="font-mono text-[10px] text-slate-500 tabular-nums">
+                <span className="font-mono text-xs text-slate-500 tabular-nums">
                   {new Date(item.timestamp).toLocaleTimeString()}
                 </span>
               </div>
