@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import logging
 import os
 import sys
 import time
@@ -41,6 +42,8 @@ from app.solver.generator import (
     count_advocate_clashes,
     count_vc_blocks,
 )
+
+logger = logging.getLogger("nyayataranga.solver")
 
 # 6 arrival waves: 10:30, 11:30, 12:30, 14:00, 15:00, 16:00.
 WAVE_START_TIMES: tuple[str, ...] = (
@@ -351,6 +354,15 @@ def solve_waves(request: SolveWavesRequest) -> SolveWavesResponse:
     )
     milp_metrics = evaluate_milp_metrics(waves, ready_cases, vc_booth_cap=request.vc_booth_cap)
     elapsed_ms = max(0.0, (time.perf_counter() - start) * 1000.0)
+    logger.info(
+        "[MILP] Solved %d ready cases in %.1f ms (clashes: %s -> %s, blocks: %s -> %s)",
+        len(ready_cases),
+        elapsed_ms,
+        static_metrics["clashes"],
+        milp_metrics["clashes"],
+        static_metrics["vc_blocks"],
+        milp_metrics["vc_blocks"],
+    )
     return SolveWavesResponse(
         solve_time_ms=round(elapsed_ms, 3),
         status=solver_status,
@@ -671,7 +683,17 @@ def solve_waves_sidecar(request: SidecarSolveRequest) -> SidecarSolveResponse:
         for item in wave.get("cases", []):
             flat_slots.append(_to_sidecar_slot(item, wave_idx, meta_by_cnr))
 
+    overflow_cases = list(milp_metrics["overflow_cases"])
     elapsed_ms = max(0, int(round((time.perf_counter() - start) * 1000.0)))
+    logger.info(
+        "[MILP] Solved %d sidecar cases in %d ms (clashes: %s -> %s, blocks: %s -> %s)",
+        len(ready_cases),
+        elapsed_ms,
+        static_metrics["clashes"],
+        milp_metrics["clashes"],
+        static_metrics["vc_blocks"],
+        milp_metrics["vc_blocks"],
+    )
 
     return SidecarSolveResponse(
         solveTimeMs=elapsed_ms,
@@ -691,7 +713,7 @@ def solve_waves_sidecar(request: SidecarSolveRequest) -> SidecarSolveResponse:
             "milp": {k: v for k, v in milp_metrics.items() if k != "overflow_cases"},
         },
         waves=flat_slots,
-        overflowCases=list(milp_metrics["overflow_cases"]),
+        overflowCases=overflow_cases,
     )
 
 

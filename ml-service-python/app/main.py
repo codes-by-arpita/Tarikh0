@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import logging
 import os
 import sys
 from contextlib import asynccontextmanager
@@ -46,6 +47,11 @@ from app.speech.asr_service import (
 )
 
 load_dotenv()
+if not logging.getLogger().handlers:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+    )
 
 
 def _get_ram_usage_mb() -> float:

@@ -103,6 +103,7 @@ class AudioAnchor(StrictSchema):
     fact: StrictStr = Field(..., min_length=1)
     start_sec: float = Field(..., ge=0.0)
     end_sec: float = Field(..., ge=0.0)
+    speaker: StrictStr = "SPEAKER_0"
 
     @model_validator(mode="after")
     def validate_time_range(self) -> "AudioAnchor":
@@ -117,6 +118,9 @@ class TranscribeResponse(StrictSchema):
     transcript: StrictStr
     language: StrictStr = Field(..., min_length=1)
     audio_anchors: list[AudioAnchor]
+    segments: list[dict[str, Any]] = Field(default_factory=list)
+    confidence: float = Field(default=0.85, ge=0.0, le=1.0)
+    fallback_to_plv: StrictBool = False
     glyph_warnings: list[StrictStr]
     disclaimer: StrictStr
 
