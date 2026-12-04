@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nyayatarang.odisha.gov.in/contracts/triage_result.schema.json",
+  "title": "IntakeEvaluationResponse",
+  "type": "object",
+  "required": ["ticketId", "channel", "sealedCover", "egressBytes", "egressBlocked", "entitiesMaskedCount", "redactedSummary", "audioAnchors", "glyphWarnings", "gateResults", "ttlExpired", "ruleBundleHash", "sourceMode"],
+  "properties": {
+    "ticketId": { "type": "string" },
+    "channel": { "type": "string", "enum": ["IVR", "FRONT_OFFICE", "ESEWA"] },
+    "sealedCover": { "type": "boolean" },
+    "egressBytes": { "type": "integer", "minimum": 0 },
+    "egressBlocked": { "type": "boolean" },
+    "entitiesMaskedCount": { "type": "integer", "minimum": 0 },
+    "maskedEntities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["entityType", "replacementToken"],
+        "properties": {
+          "entityType": { "type": "string" },
+          "replacementToken": { "type": "string" }
+        }
+      }
+    },
+    "redactedSummary": { "type": "string" },
+    "audioAnchors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["startSec", "endSec", "speaker", "transcriptText", "audioUrl"],
+        "properties": {
+          "startSec": { "type": "number" },
+          "endSec": { "type": "number" },
+          "speaker": { "type": "string" },
+          "transcriptText": { "type": "string" },
+          "audioUrl": { "type": "string" }
+        }
+      }
+    },
+    "glyphWarnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["token", "reason", "disclaimer"],
+        "properties": {
+          "token": { "type": "string" },
+          "reason": { "type": "string" },
+          "disclaimer": { "type": "string" }
+        }
+      }
+    },
+    "gateResults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ruleId", "gateName", "status", "message", "nextStep", "citations"],
+        "properties": {
+          "ruleId": { "type": "string" },
+          "gateName": { "type": "string" },
+          "status": { "type": "string" },
+          "message": { "type": "string" },
+          "nextStep": { "type": "string" },
+          "citations": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "ttlExpired": { "type": "boolean" },
+    "ruleBundleHash": { "type": "string" },
+    "lsmsPacketUrl": { "type": ["string", "null"] },
+    "sourceMode": { "type": "string", "enum": ["LIVE_ENGINE", "SANDBOX_ADAPTER_v2026.12"] }
+  }
+}

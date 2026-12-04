@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: tarikh0-gateway
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 20MB
+  datasource:
+    url: jdbc:sqlite:./data/tarikh0.db?journal_mode=WAL&busy_timeout=5000&foreign_keys=ON
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1
+      pool-name: tarikh0-sqlite-pool
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  sql:
+    init:
+      mode: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+tarikh0:
+  sidecar:
+    base-url: http://localhost:8000
+    connect-timeout-ms: 3000
+    read-timeout-ms: 10000
+  rules:
+    path: ${TARIKH0_RULES_PATH:./config/rules/odisha_rules_v2026_12.yaml}
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173

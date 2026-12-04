@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.35rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45rem;
+  --color-judicial-teal: #0f4c5c;
+  --color-judicial-teal-dark: #0a3642;
+  --color-judicial-navy: #0f172a;
+  --color-judicial-amber: #d97706;
+  --color-judicial-emerald: #059669;
+  --color-judicial-crimson: #dc2626;
+  --font-sans: "Inter", "Noto Sans Oriya", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Georgia", "Cambria", "Times New Roman", Times, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

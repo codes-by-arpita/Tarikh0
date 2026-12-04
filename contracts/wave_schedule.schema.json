@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nyayatarang.odisha.gov.in/contracts/wave_schedule.schema.json",
+  "title": "WaveScheduleResponse",
+  "type": "object",
+  "required": ["docketId", "scheduleDate", "solveTimeMs", "clashesBefore", "clashesAfter", "blocksBefore", "blocksAfter", "waitBeforeMin", "waitAfterMin", "effectiveHearingsBefore", "effectiveHearingsAfter", "vcBoothCap", "sourceMode", "waves", "overflowCases"],
+  "properties": {
+    "docketId": { "type": "string" },
+    "scheduleDate": { "type": "string", "format": "date" },
+    "solveTimeMs": { "type": "integer", "minimum": 0 },
+    "clashesBefore": { "type": "number" },
+    "clashesAfter": { "type": "number" },
+    "blocksBefore": { "type": "integer" },
+    "blocksAfter": { "type": "integer" },
+    "waitBeforeMin": { "type": "number" },
+    "waitAfterMin": { "type": "number" },
+    "effectiveHearingsBefore": { "type": "number" },
+    "effectiveHearingsAfter": { "type": "number" },
+    "vcBoothCap": { "type": "integer", "minimum": 1 },
+    "pulledStandbyCnr": { "type": ["string", "null"] },
+    "sourceMode": { "type": "string", "enum": ["LIVE_ENGINE", "SANDBOX_ADAPTER_v2026.12"] },
+    "pdfUrl": { "type": "string" },
+    "waves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["slotId", "cnr", "courtId", "waveIndex", "waveLabel", "advocateId", "urgencyTier", "estMins", "needsJailVc", "notifiedLocked", "status", "adjournmentsUsed"],
+        "properties": {
+          "slotId": { "type": "string" },
+          "cnr": { "type": "string" },
+          "courtId": { "type": "string" },
+          "waveIndex": { "type": "integer", "minimum": 0, "maximum": 5 },
+          "waveLabel": { "type": "string", "enum": ["10:30", "11:30", "12:30", "14:00", "15:00", "16:00"] },
+          "advocateId": { "type": "string" },
+          "urgencyTier": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "estMins": { "type": "integer", "minimum": 1 },
+          "needsJailVc": { "type": "boolean" },
+          "notifiedLocked": { "type": "boolean" },
+          "status": { "type": "string", "enum": ["SCHEDULED", "STANDBY", "HEARD", "ADJOURNED", "OVERFLOW"] },
+          "adjournmentsUsed": { "type": "integer", "minimum": 0 },
+          "judgePrivateAdjournmentPrompt": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "overflowCases": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

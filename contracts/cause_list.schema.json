@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nyayatarang.odisha.gov.in/contracts/cause_list.schema.json",
+  "title": "DocketUploadResponse",
+  "type": "object",
+  "required": ["docketId", "scheduleDate", "districtName", "sourceFilename", "totalCases", "readyCount", "passoverCount", "sourceMode", "cases"],
+  "properties": {
+    "docketId": { "type": "string" },
+    "scheduleDate": { "type": "string", "format": "date" },
+    "districtName": { "type": "string" },
+    "sourceFilename": { "type": "string" },
+    "totalCases": { "type": "integer", "minimum": 0 },
+    "readyCount": { "type": "integer", "minimum": 0 },
+    "passoverCount": { "type": "integer", "minimum": 0 },
+    "sourceMode": { "type": "string", "enum": ["LIVE_ENGINE", "SANDBOX_ADAPTER_v2026.12"] },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cnr", "courtId", "caseType", "stage", "advocateId", "urgencyTier", "estMins", "needsJailVc", "readinessStatus", "summonsSource", "adjournmentsUsed"],
+        "properties": {
+          "cnr": { "type": "string", "pattern": "^OD[A-Z]{2}\\d{12}$" },
+          "courtId": { "type": "string" },
+          "caseType": { "type": "string" },
+          "stage": { "type": "string", "enum": ["APPEARANCE", "BAIL", "CHARGE", "EVIDENCE", "FINAL_ARGS"] },
+          "advocateId": { "type": "string" },
+          "urgencyTier": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "estMins": { "type": "integer", "minimum": 1 },
+          "needsJailVc": { "type": "boolean" },
+          "readinessStatus": { "type": "string", "enum": ["READY", "UNREADY_SUMMONS", "BLOCKED_BNSS_SEC35", "DEFECTIVE_FILING", "IVR_CONFIRMED", "IVR_UNABLE"] },
+          "summonsSource": { "type": "string" },
+          "passoverReason": { "type": ["string", "null"] },
+          "adjournmentsUsed": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}
