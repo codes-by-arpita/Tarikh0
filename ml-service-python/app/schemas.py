@@ -1,124 +1,110 @@
-from typing import Dict, List, Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field
-from pydantic.alias_generators import to_camel
+"""Strict Pydantic v2 schemas for the NyayaTaranga ML sidecar API."""
+
+from datetime import date
+from typing import Any, Literal, Optional
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    model_validator,
+)
 
 
-class CamelModel(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, alias_generator=to_camel)
+class StrictSchema(BaseModel):
+    """Base schema forbidding unexpected extra fields."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
 
-class CaseInput(CamelModel):
-    cnr: str
-    court_id: str
-    case_type: str
-    stage: Literal["APPEARANCE", "BAIL", "CHARGE", "EVIDENCE", "FINAL_ARGS"]
-    advocate_id: str
-    urgency_tier: int = Field(ge=1, le=3)
-    est_mins: int = Field(ge=1)
-    needs_jail_vc: bool = False
-    readiness_status: str = "READY"
-    adjournments_used: int = 0
+class CaseInput(StrictSchema):
+    """Input representation of a single court case for wave scheduling."""
+
+    cnr: StrictStr = Field(..., min_length=1)
+    court_id: StrictStr = Field(..., min_length=1)
+    case_type: StrictStr = Field(..., min_length=1)
+    stage: StrictStr = Field(..., min_length=1)
+    advocate_id: StrictStr = Field(..., min_length=1)
+    urgency_tier: StrictInt = Field(..., ge=1, le=3)
+    est_minutes: StrictInt = Field(..., ge=1)
+    needs_jail_vc: StrictBool
+    readiness_status: Literal["READY", "UNREADY"]
+    notified_locked: StrictBool = False
+    status: Literal["SCHEDULED", "STANDBY", "HEARD", "ADJOURNED"]
 
 
-class SolveWavesRequest(CamelModel):
-    docket_id: str
-    schedule_date: str
-    vc_booth_cap: int = 3
-    wave_buffer: float = 1.10
-    tier_weights: Dict[str, float] = Field(default_factory=lambda: {"1": 100.0, "2": 30.0, "3": 10.0})
-    cases: List[CaseInput] = Field(default_factory=list)
+class SolveWavesRequest(StrictSchema):
+    """Request payload for initial wave schedule optimization."""
+
+    schedule_date: date
+    tier_weights: dict[str | int, float]
+    vc_booth_cap: StrictInt = Field(default=3, ge=1)
+    cases: list[CaseInput]
 
 
-class WaveSlotOut(CamelModel):
-    slot_id: str
-    cnr: str
-    court_id: str
-    wave_index: int
-    wave_label: str
-    advocate_id: str
-    urgency_tier: int
-    est_mins: int
-    needs_jail_vc: bool
-    notified_locked: bool
-    status: str
-    adjournments_used: int = 0
-    judge_private_adjournment_prompt: Optional[str] = None
+class SolveWavesResponse(StrictSchema):
+    """Response payload containing optimized wave assignments and metrics."""
+
+    solve_time_ms: float = Field(..., ge=0.0)
+    clashes_before: StrictInt = Field(..., ge=0)
+    clashes_after: StrictInt = Field(..., ge=0)
+    blocks_before: StrictInt = Field(..., ge=0)
+    blocks_after: StrictInt = Field(..., ge=0)
+    ready_count: StrictInt = Field(..., ge=0)
+    passover_count: StrictInt = Field(..., ge=0)
+    waves: list[dict[str, Any]]
 
 
-class SolveWavesResponse(CamelModel):
-    docket_id: str
-    schedule_date: str
-    solve_time_ms: int
-    clashes_before: float
-    clashes_after: float
-    blocks_before: int
-    blocks_after: int
-    wait_before_min: float
-    wait_after_min: float
-    effective_hearings_before: float
-    effective_hearings_after: float
-    vc_booth_cap: int
-    pulled_standby_cnr: Optional[str] = None
-    source_mode: str = "LIVE_ENGINE"
-    waves: List[WaveSlotOut]
-    overflow_cases: List[str] = Field(default_factory=list)
+class ReoptimizeRequest(StrictSchema):
+    """Request payload for mid-day disruption re-optimization."""
 
-
-class ReoptimizeRequest(CamelModel):
-    docket_id: str
-    schedule_date: str = "2026-12-03"
     disruption_type: Literal["OVERRUN", "EARLY_FINISH", "HRMS_RESCHEDULE"]
-    court_id: str
-    delta_min: int
-    affected_cnr: Optional[str] = None
-    current_waves: List[WaveSlotOut] = Field(default_factory=list)
-    standby_pool_cnrs: List[str] = Field(default_factory=list)
-    vc_booth_cap: int = 3
+    court_id: StrictStr = Field(..., min_length=1)
+    delta_min: StrictInt
+    current_wave_index: StrictInt = Field(..., ge=0)
+    standby_cnrs: list[StrictStr]
+    current_schedule: list[dict[str, Any]]
 
 
-class RedactRequest(CamelModel):
-    text: str
-    offence_flags: List[str] = Field(default_factory=list)
-    language: str = "or"
+class RedactRequest(StrictSchema):
+    """Request payload for PII redaction via the Nipun privacy proxy."""
+
+    text: StrictStr
+    case_category: Optional[StrictStr] = None
 
 
-class MaskedEntityOut(CamelModel):
-    entity_type: str
-    replacement_token: str
+class RedactResponse(StrictSchema):
+    """Response payload containing redacted text and masking metadata."""
+
+    redacted_text: StrictStr
+    sealed_cover: StrictBool
+    entities_masked_count: StrictInt = Field(..., ge=0)
+    egress_bytes: StrictInt = Field(..., ge=0)
+    masked_entities: list[dict[str, Any]]
 
 
-class RedactResponse(CamelModel):
-    sealed_cover: bool
-    egress_bytes: int
-    egress_blocked: bool
-    entities_masked_count: int
-    masked_entities: List[MaskedEntityOut]
-    redacted_text: str
+class AudioAnchor(StrictSchema):
+    """Time-aligned factual anchor extracted from courtroom audio."""
+
+    fact: StrictStr = Field(..., min_length=1)
+    start_sec: float = Field(..., ge=0.0)
+    end_sec: float = Field(..., ge=0.0)
+
+    @model_validator(mode="after")
+    def validate_time_range(self) -> "AudioAnchor":
+        if self.end_sec < self.start_sec:
+            raise ValueError("end_sec must be greater than or equal to start_sec")
+        return self
 
 
-class TranscribeRequest(CamelModel):
-    audio_path: Optional[str] = None
-    ocr_text: Optional[str] = None
-    sealed_cover: bool
-    language: Literal["or", "sat", "en"] = "or"
+class TranscribeResponse(StrictSchema):
+    """Response payload for ASR transcription and verification metadata."""
 
-
-class AudioAnchorOut(CamelModel):
-    start_sec: float
-    end_sec: float
-    speaker: str
-    transcript_text: str
-    audio_url: str
-
-
-class GlyphWarningOut(CamelModel):
-    token: str
-    reason: str
-    disclaimer: str
-
-
-class TranscribeResponse(CamelModel):
-    source_mode: str = "LIVE_ENGINE"
-    egress_bytes: int
-    audio_anchors: List[AudioAnchorOut]
-    glyph_warnings: List[GlyphWarningOut]
+    transcript: StrictStr
+    language: StrictStr = Field(..., min_length=1)
+    audio_anchors: list[AudioAnchor]
+    glyph_warnings: list[StrictStr]
+    disclaimer: StrictStr

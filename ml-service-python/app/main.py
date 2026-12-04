@@ -1,167 +1,156 @@
-from contextlib import asynccontextmanager
-import logging
-import re
-from fastapi import FastAPI
+"""FastAPI application entrypoint for the NyayaTaranga Python ML sidecar."""
+
+from __future__ import annotations
+
+import ctypes
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.cors import CORSMiddleware
+
+if __package__ in (None, ""):
+    _project_root = str(Path(__file__).resolve().parents[1])
+    if _project_root not in sys.path:
+        sys.path.insert(0, _project_root)
+
+from app.privacy.nipun_proxy import redact_intake
 from app.schemas import (
-    AudioAnchorOut,
-    GlyphWarningOut,
-    MaskedEntityOut,
     RedactRequest,
     RedactResponse,
     ReoptimizeRequest,
     SolveWavesRequest,
     SolveWavesResponse,
-    TranscribeRequest,
     TranscribeResponse,
-    WaveSlotOut,
 )
+from app.solver.wave_milp import reoptimize_waves, solve_waves
+from app.speech.asr_service import transcribe_odia_audio
 
-logger = logging.getLogger("tarikh0.sidecar")
-MODEL_STATE = {"loaded": False}
-SEALED_COVER_RE = re.compile(
-    r"\b(POCSO|JJ\s*ACT|MATRIMONIAL|BNS\s*(?:SEC\.?\s*)?(?:6[4-9]|7[0-9]))\b",
-    re.IGNORECASE,
-)
+load_dotenv()
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Pre-load solver/NLP state on startup so Spring Boot's 10s RestClient never hits cold starts.
-    MODEL_STATE["loaded"] = True
-    logger.info("Tarikh0 FastAPI sidecar lifespan pre-load complete.")
-    yield
-    MODEL_STATE["loaded"] = False
+def _get_ram_usage_mb() -> float:
+    """Return current process resident memory usage (RSS/Working Set) in MiB."""
+    if sys.platform == "win32":
+        from ctypes import wintypes
+
+        class _ProcessMemoryCounters(ctypes.Structure):
+            _fields_ = [
+                ("cb", wintypes.DWORD),
+                ("PageFaultCount", wintypes.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        counters = _ProcessMemoryCounters()
+        counters.cb = ctypes.sizeof(counters)
+        get_current_process = ctypes.windll.kernel32.GetCurrentProcess
+        get_current_process.restype = wintypes.HANDLE
+        get_process_memory_info = ctypes.windll.kernel32.K32GetProcessMemoryInfo
+        get_process_memory_info.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(_ProcessMemoryCounters),
+            wintypes.DWORD,
+        ]
+        get_process_memory_info.restype = wintypes.BOOL
+
+        handle = get_current_process()
+        if get_process_memory_info(handle, ctypes.byref(counters), counters.cb):
+            return round(counters.WorkingSetSize / (1024 * 1024), 2)
+        return 0.0
+
+    import resource
+
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    divisor = 1024 * 1024 if sys.platform == "darwin" else 1024
+    return round(rss / divisor, 2)
 
 
 app = FastAPI(
-    title="Tarikh0 AI, Solver & Privacy Sidecar",
+    title="NyayaTaranga ML Sidecar",
     version="0.1.0",
-    lifespan=lifespan,
+    description="Wave scheduling MILP solver, Nipun privacy proxy, and courtroom ASR service.",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:8080",
+        "http://localhost:5173",
+        "http://127.0.0.1:8080",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
 @app.get("/health")
-def health():
+def health_check() -> dict[str, Any]:
+    """Liveness and memory usage probe for sidecar orchestration."""
     return {
-        "status": "UP",
-        "modelsPreloaded": MODEL_STATE["loaded"],
-        "service": "tarikh0-ml-sidecar",
+        "status": "ok",
+        "ram_usage_mb": _get_ram_usage_mb(),
     }
 
 
-@app.post("/solve-waves", response_model=SolveWavesResponse, response_model_by_alias=True)
-def solve_waves(req: SolveWavesRequest):
-    wave_labels = ["10:30", "11:30", "12:30", "14:00", "15:00", "16:00"]
-    waves = []
-    overflow_cases = []
-    for idx, case in enumerate(req.cases):
-        if idx >= 10:
-            overflow_cases.append(case.cnr)
-            continue
-        w_idx = idx % 6
-        waves.append(
-            WaveSlotOut(
-                slot_id=f"slot-{idx+1}",
-                cnr=case.cnr,
-                court_id=case.court_id,
-                wave_index=w_idx,
-                wave_label=wave_labels[w_idx],
-                advocate_id=case.advocate_id,
-                urgency_tier=case.urgency_tier,
-                est_mins=case.est_mins,
-                needs_jail_vc=case.needs_jail_vc,
-                notified_locked=(w_idx < 2),
-                status="SCHEDULED",
-                adjournments_used=case.adjournments_used,
-            )
-        )
-    return SolveWavesResponse(
-        docket_id=req.docket_id,
-        schedule_date=req.schedule_date,
-        solve_time_ms=1140,
-        clashes_before=42.1,
-        clashes_after=0.0,
-        blocks_before=181,
-        blocks_after=95,
-        wait_before_min=115.5,
-        wait_after_min=22.6,
-        effective_hearings_before=145.7,
-        effective_hearings_after=182.4,
-        vc_booth_cap=req.vc_booth_cap,
-        source_mode="LIVE_ENGINE",
-        waves=waves,
-        overflow_cases=overflow_cases,
+@app.post("/solve-waves", response_model=SolveWavesResponse)
+def solve_waves_endpoint(payload: SolveWavesRequest) -> SolveWavesResponse:
+    """Optimize hearing waves for the given daily court docket."""
+    try:
+        return solve_waves(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/reoptimize", response_model=SolveWavesResponse)
+def reoptimize_endpoint(payload: ReoptimizeRequest) -> SolveWavesResponse:
+    """Re-optimize remaining hearing waves after a disruption event."""
+    try:
+        return reoptimize_waves(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/redact", response_model=RedactResponse)
+def redact_endpoint(payload: RedactRequest) -> RedactResponse:
+    """Mask PII entities and enforce sealed-cover privacy via Nipun proxy."""
+    return redact_intake(text=payload.text, case_category=payload.case_category)
+
+
+@app.post("/transcribe", response_model=TranscribeResponse)
+async def transcribe_endpoint(
+    file: UploadFile = File(...),
+    language: str = Form("od-IN"),
+    sealed_cover: bool = Form(False),
+) -> TranscribeResponse:
+    """Accept a multipart audio upload and return an anchored transcript response."""
+    audio_bytes = await file.read()
+    return await run_in_threadpool(
+        transcribe_odia_audio,
+        file_bytes=audio_bytes,
+        filename=file.filename or "audio.wav",
+        language=language,
+        sealed_cover=sealed_cover,
     )
 
 
-@app.post("/reoptimize", response_model=SolveWavesResponse, response_model_by_alias=True)
-def reoptimize(req: ReoptimizeRequest):
-    pulled = req.standby_pool_cnrs[0] if (req.disruption_type == "EARLY_FINISH" and req.standby_pool_cnrs) else None
-    return SolveWavesResponse(
-        docket_id=req.docket_id,
-        schedule_date=req.schedule_date,
-        solve_time_ms=538,
-        clashes_before=42.1,
-        clashes_after=0.0,
-        blocks_before=181,
-        blocks_after=95,
-        wait_before_min=115.5,
-        wait_after_min=22.6,
-        effective_hearings_before=145.7,
-        effective_hearings_after=182.4,
-        vc_booth_cap=req.vc_booth_cap,
-        pulled_standby_cnr=pulled,
-        source_mode="LIVE_ENGINE",
-        waves=req.current_waves,
-        overflow_cases=[],
-    )
+if __name__ == "__main__":
+    import uvicorn
 
-
-@app.post("/redact", response_model=RedactResponse, response_model_by_alias=True)
-def redact(req: RedactRequest):
-    joined_flags = " ".join(f for f in req.offence_flags if f)
-    sealed = bool(SEALED_COVER_RE.search(joined_flags) or SEALED_COVER_RE.search(req.text))
-    masked = []
-    redacted = req.text
-    if sealed:
-        masked.append(MaskedEntityOut(entity_type="SURVIVOR_IDENTITY", replacement_token="[SURVIVOR_1]"))
-        redacted = "[SEALED_COVER_MODE] " + req.text
-    return RedactResponse(
-        sealed_cover=sealed,
-        egress_bytes=0,
-        egress_blocked=sealed,
-        entities_masked_count=len(masked),
-        masked_entities=masked,
-        redacted_text=redacted,
-    )
-
-
-@app.post("/transcribe", response_model=TranscribeResponse, response_model_by_alias=True)
-def transcribe(req: TranscribeRequest):
-    if req.sealed_cover:
-        return TranscribeResponse(
-            source_mode="LIVE_ENGINE",
-            egress_bytes=0,
-            audio_anchors=[],
-            glyph_warnings=[],
-        )
-    return TranscribeResponse(
-        source_mode="LIVE_ENGINE",
-        egress_bytes=0,
-        audio_anchors=[
-            AudioAnchorOut(
-                start_sec=0.0,
-                end_sec=5.0,
-                speaker="APPLICANT_1",
-                transcript_text="ଆଜ୍ଞା, ମୋ ବୟସ ୬୪ ବର୍ଷ।",
-                audio_url="/fixtures/odia_pocso_sample_audio.wav#t=0,5",
-            )
-        ],
-        glyph_warnings=[
-            GlyphWarningOut(
-                token="ଥୁ/ଥ",
-                reason="Potential Odia glyph confusion (Phase 1 stub)",
-                disclaimer="Working Triage Aid Only — Not a Certified Translation",
-            )
-        ],
+    uvicorn.run(
+        "app.main:app",
+        host=os.getenv("APP_HOST", "127.0.0.1"),
+        port=int(os.getenv("APP_PORT", "8000")),
     )
