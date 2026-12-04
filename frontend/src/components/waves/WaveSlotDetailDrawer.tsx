@@ -1,4 +1,11 @@
 import { EyeOff, Lock, Video, X } from "lucide-react";
+import { useEffect } from "react";
+import {
+  formatAdvocateName,
+  formatCaseStage,
+  formatCaseType,
+  humanizeCode,
+} from "../../lib/formatters";
 import type { CaseRecord, WaveSlot } from "../../types/contracts";
 
 interface WaveSlotDetailDrawerProps {
@@ -12,6 +19,15 @@ export function WaveSlotDetailDrawer({
   caseRecord,
   onClose,
 }: WaveSlotDetailDrawerProps) {
+  useEffect(() => {
+    if (!slot) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [slot, onClose]);
+
   if (!slot) return null;
 
   return (
@@ -20,6 +36,9 @@ export function WaveSlotDetailDrawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby="wave-slot-drawer-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 bg-[#0b3945] px-5 py-4 text-white">
@@ -45,11 +64,15 @@ export function WaveSlotDetailDrawer({
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
               <div className="text-xs font-semibold uppercase text-slate-500">Wave Status</div>
-              <div className="mt-0.5 font-semibold text-[#0f4c5c]">{slot.status}</div>
+              <div className="mt-0.5 font-semibold text-[#0f4c5c]">
+                {humanizeCode(slot.status)}
+              </div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-xs font-semibold uppercase text-slate-500">Advocate ID</div>
-              <div className="mt-0.5 font-mono font-semibold text-slate-900">{slot.advocateId}</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">Advocate</div>
+              <div className="mt-0.5 font-semibold text-slate-900">
+                {formatAdvocateName(slot.advocateId)}
+              </div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
               <div className="text-xs font-semibold uppercase text-slate-500">Priority Tier</div>
@@ -65,11 +88,15 @@ export function WaveSlotDetailDrawer({
               <>
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                   <div className="text-xs font-semibold uppercase text-slate-500">Case Type</div>
-                  <div className="mt-0.5 font-semibold text-slate-900">{caseRecord.caseType}</div>
+                  <div className="mt-0.5 font-semibold text-slate-900">
+                    {formatCaseType(caseRecord.caseType)}
+                  </div>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                   <div className="text-xs font-semibold uppercase text-slate-500">Stage</div>
-                  <div className="mt-0.5 font-semibold text-slate-900">{caseRecord.stage}</div>
+                  <div className="mt-0.5 font-semibold text-slate-900">
+                    {formatCaseStage(caseRecord.stage, caseRecord.caseType)}
+                  </div>
                 </div>
               </>
             )}

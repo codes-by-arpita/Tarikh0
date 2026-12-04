@@ -160,7 +160,7 @@ export interface DefectReportResponse {
   passed: boolean;
   pageCount: number;
   checkedAt: string;
-  sourceMode: "LIVE_ENGINE";
+  sourceMode: SourceMode;
   defects: Array<{
     code: string;
     severity: "ERROR" | "WARNING";

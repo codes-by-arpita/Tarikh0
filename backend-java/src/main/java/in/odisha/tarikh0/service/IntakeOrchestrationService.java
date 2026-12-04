@@ -24,9 +24,12 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +40,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class IntakeOrchestrationService {
+
+    private static final Logger log = LoggerFactory.getLogger(IntakeOrchestrationService.class);
 
     private static final Pattern SEALED_COVER_PATTERN = Pattern.compile(
             "\\b(POCSO|JJ\\s*ACT|MATRIMONIAL|BNS\\s*(?:SEC\\.?\\s*)?(?:6[4-9]|7[0-9]))\\b",
@@ -120,7 +125,7 @@ public class IntakeOrchestrationService {
         // Step 3: Deterministic 5-gate evaluation & persistence
         RuleBundle bundle = ruleLoader.getActiveBundle();
         EvaluationOutcome outcome = statutoryRuleEngine.evaluate(request, LocalDate.now(), List.of(), null);
-        String lsmsPath = "/api/intake/" + ticketId + "/lsms";
+        String lsmsPath = "/api/intake/" + ticketId + "/lsms/pdf";
         persistIntakeTicket(ticketId, channel, sealedCover, outcome, audioAnchors, request, bundle, lsmsPath);
 
         return new IntakeEvaluationResponse(
@@ -143,16 +148,33 @@ public class IntakeOrchestrationService {
 
     @Transactional(readOnly = true)
     public Map<String, Object> getLsmsPacket(String ticketId) {
+        IntakeEvaluationResponse response = buildLsmsEvaluationResponse(ticketId);
+        byte[] pdfBytes = lsmsPacketBuilder.buildPacketPdf(response);
+        return lsmsPacketBuilder.buildPacketMetadata(response, pdfBytes.length);
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] getLsmsPacketPdf(String ticketId) {
+        IntakeEvaluationResponse response = buildLsmsEvaluationResponse(ticketId);
+        return lsmsPacketBuilder.buildPacketPdf(response);
+    }
+
+    private IntakeEvaluationResponse buildLsmsEvaluationResponse(String ticketId) {
         if (ticketId == null || ticketId.isBlank()) {
             throw new IllegalArgumentException("ticketId must not be blank.");
         }
         IntakeTicketEntity entity = intakeTicketRepository.findById(ticketId)
-                .orElseThrow(() -> new IllegalArgumentException("Intake ticket not found: " + ticketId));
+                .orElseThrow(() -> new NoSuchElementException("Intake ticket not found: " + ticketId));
 
         List<GateResultDto> gates = readJsonList(entity.getGatesJson(), new TypeReference<>() {});
         List<AudioAnchorDto> anchors = readJsonList(entity.getAudioAnchorsJson(), new TypeReference<>() {});
+        boolean ttlExpired = gates.stream()
+                .anyMatch(g -> ("SYS_TTL_GROUNDING".equals(g.ruleId())
+                        || "GATE_5_SYS_TTL_GROUNDING".equals(g.ruleId()))
+                        && ("STALENESS_WARNING_ACTIVE".equalsIgnoreCase(g.status())
+                        || "FAIL".equalsIgnoreCase(g.status())));
 
-        IntakeEvaluationResponse response = new IntakeEvaluationResponse(
+        return new IntakeEvaluationResponse(
                 entity.getTicketId(),
                 entity.getChannel(),
                 entity.isSealedCover(),
@@ -164,13 +186,10 @@ public class IntakeOrchestrationService {
                 anchors,
                 List.of(),
                 gates,
-                false,
+                ttlExpired,
                 entity.getRuleBundleHash(),
                 entity.getLsmsPacketPath(),
-                "LIVE_ENGINE");
-
-        byte[] pdfBytes = lsmsPacketBuilder.buildPacketPdf(response);
-        return lsmsPacketBuilder.buildPacketMetadata(response, pdfBytes.length);
+                entity.isSealedCover() ? "ZERO_EGRESS_LOCAL" : "LIVE_ENGINE");
     }
 
     private void persistIntakeTicket(
@@ -225,6 +244,7 @@ public class IntakeOrchestrationService {
         try {
             return objectMapper.readValue(json, typeRef);
         } catch (JsonProcessingException ex) {
+            log.warn("Failed to parse persisted intake JSON list; returning empty list.", ex);
             return List.of();
         }
     }

@@ -1,98 +1,155 @@
-import { Cpu } from "lucide-react";
+import { useState } from "react";
 import type { WaveScheduleResponse } from "../../types/contracts";
 
 interface ImpactMetricStripProps {
   schedule: WaveScheduleResponse;
+  totalImported: number;
+  unscheduledReadyCount: number;
+  passoverCount: number;
+  advocateClashCount: number;
+  advocateCourtShifts: number;
+  isOffline: boolean;
 }
 
-export function ImpactMetricStrip({ schedule }: ImpactMetricStripProps) {
+export function ImpactMetricStrip({
+  schedule,
+  totalImported,
+  unscheduledReadyCount,
+  passoverCount,
+  advocateClashCount,
+  advocateCourtShifts,
+  isOffline,
+}: ImpactMetricStripProps) {
+  const [showBenchmarks, setShowBenchmarks] = useState(false);
+
+  const scheduledCount = schedule.waves.length;
+  const displayedClashes = Math.round(
+    schedule.sourceMode === "LIVE_ENGINE" ? schedule.clashesAfter : advocateClashCount
+  );
+  const displayedShifts = Math.round(
+    schedule.sourceMode === "LIVE_ENGINE" ? schedule.blocksAfter : advocateCourtShifts
+  );
+  const displayedThroughput = Math.round(
+    schedule.sourceMode === "LIVE_ENGINE" ? schedule.effectiveHearingsAfter : scheduledCount
+  );
+
   const blockReduction =
     schedule.blocksBefore > 0
-      ? Math.round(((schedule.blocksBefore - schedule.blocksAfter) / schedule.blocksBefore) * 1000) / 10
+      ? Math.round(((schedule.blocksBefore - displayedShifts) / schedule.blocksBefore) * 1000) / 10
       : 0;
   const hearingGain =
     schedule.effectiveHearingsBefore > 0
       ? Math.round(
-          ((schedule.effectiveHearingsAfter - schedule.effectiveHearingsBefore) /
+          ((displayedThroughput - schedule.effectiveHearingsBefore) /
             schedule.effectiveHearingsBefore) *
             1000
         ) / 10
       : 0;
   const waitReduction =
     schedule.waitBeforeMin > 0
-      ? Math.round(((schedule.waitBeforeMin - schedule.waitAfterMin) / schedule.waitBeforeMin) * 1000) / 10
+      ? Math.round(((schedule.waitBeforeMin - schedule.waitAfterMin) / schedule.waitBeforeMin) * 1000) /
+        10
       : 0;
 
+  const isSandbox = isOffline || schedule.sourceMode !== "LIVE_ENGINE";
+
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-        <div className="flex items-center justify-between text-[13px] font-medium text-slate-500">
-          <span>Advocate Clashes / Day</span>
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600">
-            Greedy: 63.7
-          </span>
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between px-0.5">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Schedule Summary
+        </span>
+        <button
+          type="button"
+          onClick={() => setShowBenchmarks((p) => !p)}
+          className="text-xs font-medium text-[#0f4c5c] hover:underline"
+        >
+          {showBenchmarks ? "Hide baseline comparison" : "Compare vs static baseline"}
+        </button>
+      </div>
+
+      {/* Clean Unified Statistics Strip */}
+      <div className="grid grid-cols-2 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
+        <div className="px-3.5 py-2.5">
+          <div className="text-xs font-medium text-slate-500 whitespace-nowrap">Scheduled</div>
+          <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+            <span className="text-xl font-semibold text-slate-950">{scheduledCount}</span>
+            <span className="text-xs text-slate-500 whitespace-nowrap">of {totalImported} cases</span>
+          </div>
         </div>
-        <div className="mt-1 flex items-baseline gap-2 tabular-nums">
-          <span className="text-sm font-medium text-slate-400 line-through">
-            {schedule.clashesBefore.toFixed(1)}
-          </span>
-          <span className="text-xl font-bold text-emerald-700">
-            {schedule.clashesAfter.toFixed(1)}
-          </span>
-          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">
-            ZERO CLASH
-          </span>
+
+        <div className="px-3.5 py-2.5">
+          <div className="text-xs font-medium text-slate-500 whitespace-nowrap">Not Scheduled</div>
+          <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+            <span className="text-xl font-semibold text-amber-700">{unscheduledReadyCount}</span>
+            <span className="text-xs text-slate-500 whitespace-nowrap">
+              unplaced · {passoverCount} held
+            </span>
+          </div>
+        </div>
+
+        <div className="px-3.5 py-2.5">
+          <div className="text-xs font-medium text-slate-500 whitespace-nowrap">Advocate Clashes</div>
+          <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+            <span
+              className={`text-xl font-semibold ${
+                displayedClashes === 0 ? "text-emerald-700" : "text-rose-700"
+              }`}
+            >
+              {displayedClashes}
+            </span>
+            <span className="text-xs text-slate-500 whitespace-nowrap">
+              {displayedClashes === 0 ? "none detected" : "clashes remain"}
+            </span>
+          </div>
+        </div>
+
+        <div className="px-3.5 py-2.5">
+          <div className="text-xs font-medium text-slate-500 whitespace-nowrap">Avg Wait Time</div>
+          <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+            <span className="text-xl font-semibold text-slate-950">
+              {schedule.waitAfterMin.toFixed(1)}m
+            </span>
+            <span className="text-xs text-slate-500 whitespace-nowrap">
+              vs {schedule.waitBeforeMin.toFixed(1)}m static
+            </span>
+          </div>
+        </div>
+
+        <div className="col-span-2 px-3.5 py-2.5 sm:col-span-1">
+          <div className="text-xs font-medium text-slate-500 whitespace-nowrap">Court Shifts</div>
+          <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+            <span className="text-xl font-semibold text-slate-950">{displayedShifts}</span>
+            <span className="text-xs text-slate-500 whitespace-nowrap">
+              {isSandbox ? "advocate moves" : `${schedule.solveTimeMs}ms solve`}
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-        <div className="text-[13px] font-medium text-slate-500">Advocate Hopping Blocks</div>
-        <div className="mt-1 flex items-baseline gap-2 tabular-nums">
-          <span className="text-sm font-medium text-slate-400 line-through">
-            {schedule.blocksBefore}
+      {showBenchmarks && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-600 tabular-nums">
+          <span className="font-medium text-slate-700">
+            Pre-Optimization Baseline ({isSandbox ? "Static Reference" : "Docket Baseline"}):
           </span>
-          <span className="text-xl font-bold text-slate-900">{schedule.blocksAfter}</span>
-          <span className="rounded bg-teal-50 px-1.5 py-0.5 text-xs font-semibold text-[#0f4c5c]">
-            −{blockReduction}%
-          </span>
+          <div className="flex flex-wrap gap-x-5 gap-y-1">
+            <span>
+              Clashes: {schedule.clashesBefore.toFixed(1)} → {displayedClashes}
+            </span>
+            <span>
+              Shifts: {schedule.blocksBefore} → {displayedShifts} (−{blockReduction}%)
+            </span>
+            <span>
+              Throughput: {schedule.effectiveHearingsBefore.toFixed(1)} → {displayedThroughput} (+
+              {hearingGain}%)
+            </span>
+            <span>
+              Wait: {schedule.waitBeforeMin.toFixed(1)}m → {schedule.waitAfterMin.toFixed(1)}m (−
+              {waitReduction}%)
+            </span>
+          </div>
         </div>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-        <div className="text-[13px] font-medium text-slate-500">Effective Hearings / Day</div>
-        <div className="mt-1 flex items-baseline gap-2 tabular-nums">
-          <span className="text-sm font-medium text-slate-400 line-through">
-            {schedule.effectiveHearingsBefore.toFixed(1)}
-          </span>
-          <span className="text-xl font-bold text-emerald-700">
-            {schedule.effectiveHearingsAfter.toFixed(1)}
-          </span>
-          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">
-            +{hearingGain}%
-          </span>
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-        <div className="flex items-center justify-between text-[13px] font-medium text-slate-500">
-          <span>Avg Litigant Wait</span>
-          <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-700 tabular-nums">
-            <Cpu className="h-3 w-3 text-[#0f4c5c]" />
-            {schedule.solveTimeMs.toLocaleString()} ms
-          </span>
-        </div>
-        <div className="mt-1 flex items-baseline gap-2 tabular-nums">
-          <span className="text-sm font-medium text-slate-400 line-through">
-            {schedule.waitBeforeMin.toFixed(1)}m
-          </span>
-          <span className="text-xl font-bold text-emerald-700">
-            {schedule.waitAfterMin.toFixed(1)}m
-          </span>
-          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">
-            −{waitReduction}%
-          </span>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

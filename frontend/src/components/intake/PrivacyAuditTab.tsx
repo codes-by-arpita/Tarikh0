@@ -6,6 +6,7 @@ export interface PrivacyAuditEvent {
   id: string;
   applicationId: string;
   timestamp: string;
+  action?: string;
   sealedCover: boolean;
   egressBytes: number;
   egressBlocked: boolean;
@@ -141,6 +142,7 @@ export function PrivacyAuditTab({
                   <span className="font-mono font-semibold text-slate-900">
                     {ev.applicationId}
                   </span>{" "}
+                  {ev.action ? `· ${ev.action} ` : ""}
                   · {ev.entitiesMaskedCount} masked ·{" "}
                   <span className="font-mono">{ev.egressBytes}B</span>{" "}
                   {ev.egressBlocked ? "(Blocked)" : "(Permitted)"}

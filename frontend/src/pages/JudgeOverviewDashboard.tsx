@@ -11,6 +11,7 @@ import { HonestyLedgerBadge } from "../components/layout/HonestyLedgerBadge";
 import { StatusBanners } from "../components/layout/StatusBanners";
 import { OverviewKpiStrip } from "../components/overview/OverviewKpiStrip";
 import { loadCourtActivity, type CourtActivityItem } from "../lib/courtActivity";
+import { formatReadinessStatus } from "../lib/formatters";
 import { loadCachedDocketUpload, loadCachedWaveSchedule } from "../lib/indexedDb";
 import {
   generateKhordha300CsvFile,
@@ -377,7 +378,7 @@ export function JudgeOverviewDashboard() {
                                 : "font-medium text-amber-700"
                             }
                           >
-                            {c.readinessStatus === "READY" ? "Ready" : c.readinessStatus}
+                            {formatReadinessStatus(c.readinessStatus)}
                           </span>
                         </td>
                       </tr>

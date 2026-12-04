@@ -2,46 +2,43 @@ import {
   AlertTriangle,
   CheckCircle2,
   Download,
+  Eye,
+  EyeOff,
   FileText,
   Lock,
+  Play,
   Save,
-  Scale,
-  Search,
   ShieldCheck,
   UserCheck,
+  Volume2,
   VolumeX,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { AudioAnchorPlayer } from "../components/intake/AudioAnchorPlayer";
+import { IntakeQueueSidebar } from "../components/intake/IntakeQueueSidebar";
+import { IntakeStatutoryTab } from "../components/intake/IntakeStatutoryTab";
 import { PlaConsentModal } from "../components/intake/PlaConsentModal";
 import {
   PrivacyAuditTab,
   type PrivacyAuditEvent,
 } from "../components/intake/PrivacyAuditTab";
-import { StatutoryRuleInspectorTab } from "../components/intake/StatutoryRuleInspectorTab";
 import { HonestyLedgerBadge } from "../components/layout/HonestyLedgerBadge";
 import { StatusBanners } from "../components/layout/StatusBanners";
+import { formatChannel } from "../lib/formatters";
 import {
   LEGAL_AID_APPLICATIONS,
   MOCK_INTAKE_EVAL,
   type LegalAidApplication,
 } from "../mocks/contractMocks";
 import { evaluateIntake, reloadRules } from "../services/apiClient";
-import type { IntakeEvaluationResponse } from "../types/contracts";
+import type { IntakeEvaluationResponse, SourceMode } from "../types/contracts";
 
-type ReviewTab = "review" | "rules" | "privacy";
+type DetailTab = "details" | "voice" | "statutory" | "privacy";
 
 const LANG_LABEL: Record<"or" | "sat" | "en", string> = {
   or: "ଓଡ଼ିଆ · Odia",
   sat: "ᱥᱟᱱᱛᱟᱲᱤ · Santali",
   en: "English",
-};
-
-const APP_STATUS_BADGE: Record<LegalAidApplication["status"], string> = {
-  NEW: "bg-amber-50 text-amber-900 border-amber-200",
-  PENDING_VERIFICATION: "bg-slate-100 text-slate-800 border-slate-300",
-  VERIFIED: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  REFERRED_TO_COUNSEL: "bg-teal-50 text-[#0f4c5c] border-teal-200",
 };
 
 export function LegalAidIntakePage() {
@@ -54,8 +51,11 @@ export function LegalAidIntakePage() {
   const [priorityFilter, setPriorityFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
 
-  const [activeTab, setActiveTab] = useState<ReviewTab>("review");
+  const [detailTab, setDetailTab] = useState<DetailTab>("details");
   const [plaModalOpen, setPlaModalOpen] = useState(false);
+  const [showUnredacted, setShowUnredacted] = useState(false);
+  const [pendingUnlockAuth, setPendingUnlockAuth] = useState(false);
+  const [expandedGateIds, setExpandedGateIds] = useState<Record<string, boolean>>({});
   const [lastVerifiedDate, setLastVerifiedDate] = useState<string | null>(null);
   const [privacyAuditLog, setPrivacyAuditLog] = useState<PrivacyAuditEvent[]>([]);
   const [evalResult, setEvalResult] = useState<IntakeEvaluationResponse>(MOCK_INTAKE_EVAL);
@@ -83,6 +83,9 @@ export function LegalAidIntakePage() {
     setDraftAge(selectedApp.request.age);
     setDraftIncome(selectedApp.request.annualIncome);
     setDraftCustody(Boolean(selectedApp.request.inCustody));
+    setShowUnredacted(false);
+    setPendingUnlockAuth(false);
+    setExpandedGateIds({});
     setSuccessMsg(null);
     setErrorMsg(null);
 
@@ -98,11 +101,12 @@ export function LegalAidIntakePage() {
             id: crypto.randomUUID(),
             applicationId: selectedApp.id,
             timestamp: new Date().toISOString(),
+            action: res.offlineFallback ? "Offline snapshot evaluated" : "Live engine evaluated",
             sealedCover: res.data.sealedCover,
             egressBytes: res.data.egressBytes,
             egressBlocked: res.data.egressBlocked,
             entitiesMaskedCount: res.data.entitiesMaskedCount,
-            sourceMode: res.data.sourceMode,
+            sourceMode: res.offlineFallback ? "SANDBOX_ADAPTER_v2026.12" : res.data.sourceMode,
           },
           ...prev,
         ].slice(0, 20));
@@ -130,7 +134,11 @@ export function LegalAidIntakePage() {
         ttlExpired: res.data.ttlExpired,
         ruleBundleHash: res.data.bundleHash,
       }));
-      setSuccessMsg(`Signed YAML rule bundle verified (${res.data.bundleHash.slice(0, 12)}...).`);
+      setSuccessMsg(
+        res.offlineFallback
+          ? `Offline snapshot rule bundle (${res.data.bundleHash.slice(0, 12)}...) — gateway unreachable.`
+          : `Signed YAML rule bundle verified (${res.data.bundleHash.slice(0, 12)}...).`
+      );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to reload signed YAML bundle");
     } finally {
@@ -186,7 +194,13 @@ export function LegalAidIntakePage() {
       const res = await evaluateIntake(updatedReq);
       setEvalResult(res.data);
       setOfflineFallback(res.offlineFallback);
-      setSuccessMsg(`Saved transcript/field corrections for ${selectedApp.id} and re-evaluated.`);
+      setShowUnredacted(false);
+      setPendingUnlockAuth(false);
+      setSuccessMsg(
+        res.offlineFallback
+          ? `Corrections saved locally for ${selectedApp.id} (gateway offline — live re-evaluation pending).`
+          : `Saved corrections for ${selectedApp.id} and re-evaluated via live engine.`
+      );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to save & re-evaluate");
     } finally {
@@ -202,60 +216,54 @@ export function LegalAidIntakePage() {
     setApplications((prev) =>
       prev.map((a) => (a.id === selectedApp.id ? { ...a, status, humanVerified } : a))
     );
-    setSuccessMsg(message);
+    setSuccessMsg(
+      offlineFallback ? `${message} (recorded locally — gateway offline)` : message
+    );
   }
 
-  return (
-    <section className="space-y-4">
-      {/* Header & Inspector Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-bold text-slate-950">DLSA Legal Aid Intake</h2>
-            <HonestyLedgerBadge mode={evalResult.sourceMode} label="Presidio + YAML" />
-          </div>
-          <p className="mt-0.5 text-xs text-slate-600">
-            Verify rural citizen applications, correct ASR/OCR extractions &amp; route to duty
-            counsel (AI output is advisory only — never auto-rejected)
-          </p>
-        </div>
+  function toggleGateExpanded(ruleId: string) {
+    setExpandedGateIds((prev) => ({ ...prev, [ruleId]: !prev[ruleId] }));
+  }
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab("review")}
-            className={
-              activeTab === "review"
-                ? "rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-semibold text-white"
-                : "rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-            }
-          >
-            Application Review
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("rules")}
-            className={
-              activeTab === "rules"
-                ? "inline-flex items-center gap-1.5 rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-semibold text-white"
-                : "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-            }
-          >
-            <Scale className="h-3.5 w-3.5" />
-            Statutory Rule Inspector
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("privacy")}
-            className={
-              activeTab === "privacy"
-                ? "inline-flex items-center gap-1.5 rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-semibold text-white"
-                : "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-            }
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Privacy Audit
-          </button>
+  function authorizeUnredactedView() {
+    setShowUnredacted(true);
+    setPendingUnlockAuth(false);
+    setPrivacyAuditLog((prev) => [
+      {
+        id: crypto.randomUUID(),
+        applicationId: selectedApp.id,
+        timestamp: new Date().toISOString(),
+        action: "Unredacted local view authorized",
+        sealedCover: true,
+        egressBytes: 0,
+        egressBlocked: true,
+        entitiesMaskedCount: evalResult.entitiesMaskedCount,
+        sourceMode: offlineFallback ? "SANDBOX_ADAPTER_v2026.12" : evalResult.sourceMode,
+      },
+      ...prev,
+    ].slice(0, 20));
+  }
+
+  const isSealedCover = Boolean(selectedApp.sealedCover || evalResult.sealedCover);
+  const effectiveSourceMode: SourceMode = offlineFallback
+    ? "SANDBOX_ADAPTER_v2026.12"
+    : evalResult.sourceMode;
+
+  return (
+    <section className="space-y-5">
+      {/* Clean Editorial Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
+              DLSA Legal Aid Intake
+            </h2>
+            <HonestyLedgerBadge mode={effectiveSourceMode} label="Presidio + YAML" />
+          </div>
+          <p className="mt-1 text-sm text-slate-600">
+            Review rural citizen applications, verify audio &amp; privacy redactions, and route to
+            duty counsel.
+          </p>
         </div>
       </div>
 
@@ -266,300 +274,382 @@ export function LegalAidIntakePage() {
         errorMessage={errorMsg}
       />
 
-      {/* Summary Metrics */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
+      {/* Summary Metrics (Single Horizontal Strip) */}
+      <div className="grid grid-cols-2 divide-y divide-slate-200 border-y border-slate-200 py-3 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="px-3 py-1 first:pl-0">
           <div className="text-[13px] font-medium text-slate-500">New Applications</div>
-          <div className="mt-0.5 text-xl font-bold text-amber-700 tabular-nums">
+          <div className="mt-0.5 text-2xl font-bold text-amber-700 tabular-nums">
             {metrics.newCount}
           </div>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
+        <div className="px-3 py-1 sm:px-5">
           <div className="text-[13px] font-medium text-slate-500">Pending Verification</div>
-          <div className="mt-0.5 text-xl font-bold text-slate-900 tabular-nums">
+          <div className="mt-0.5 text-2xl font-bold text-slate-900 tabular-nums">
             {metrics.pendingCount}
           </div>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
+        <div className="px-3 py-1 sm:px-5">
           <div className="text-[13px] font-medium text-slate-500">Verified / Referred</div>
-          <div className="mt-0.5 text-xl font-bold text-emerald-700 tabular-nums">
+          <div className="mt-0.5 text-2xl font-bold text-emerald-700 tabular-nums">
             {metrics.verifiedCount}
           </div>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-3">
+        <div className="px-3 py-1 sm:px-5">
           <div className="text-[13px] font-medium text-slate-500">Urgent Custody Matters</div>
-          <div className="mt-0.5 text-xl font-bold text-rose-700 tabular-nums">
+          <div className="mt-0.5 text-2xl font-bold text-rose-700 tabular-nums">
             {metrics.urgentCustodyCount}
           </div>
         </div>
       </div>
 
       {/* Split-Panel Layout: Queue (Left) + Detailed Review (Right) */}
-      <div className="grid gap-4 lg:grid-cols-12">
-        {/* Left Panel: Searchable Application Queue */}
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col">
-          <div className="border-b border-slate-200 p-3 space-y-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search ID, applicant, or district..."
-                className="w-full rounded-lg border border-slate-300 py-1.5 pl-8 pr-3 text-xs focus:border-[#0f4c5c] focus:outline-none"
-              />
-            </div>
+      <div className="grid gap-6 lg:grid-cols-12">
+        <IntakeQueueSidebar
+          applications={filteredApps}
+          selectedId={selectedApp.id}
+          searchQuery={searchQuery}
+          statusFilter={statusFilter}
+          langFilter={langFilter}
+          channelFilter={channelFilter}
+          priorityFilter={priorityFilter}
+          langLabels={LANG_LABEL}
+          onSelect={setSelectedId}
+          onSearchChange={setSearchQuery}
+          onStatusChange={setStatusFilter}
+          onLangChange={setLangFilter}
+          onChannelChange={setChannelFilter}
+          onPriorityChange={setPriorityFilter}
+        />
 
-            <div className="grid grid-cols-2 gap-1.5 text-[13px]">
-              <select
-                value={langFilter}
-                onChange={(e) => setLangFilter(e.target.value)}
-                aria-label="Filter by Language"
-                className="rounded border border-slate-300 bg-white px-2 py-1"
-              >
-                <option value="ALL">All Languages</option>
-                <option value="or">Odia (or)</option>
-                <option value="sat">Santali (sat)</option>
-                <option value="en">English (en)</option>
-              </select>
+        {/* Right Panel: Focused Master-Detail Workstation */}
+        <div className="lg:col-span-8">
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+            {/* Simplified Selected Application Header */}
+            <div className="px-6 pt-5 pb-4 space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight text-slate-950">
+                    {selectedApp.applicantName}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    <span className="font-mono text-slate-800">{selectedApp.id}</span> ·{" "}
+                    {selectedApp.district} · {LANG_LABEL[selectedApp.language]} ·{" "}
+                    {formatChannel(selectedApp.channel)} · {selectedApp.submittedAt}
+                  </p>
+                </div>
 
-              <select
-                value={channelFilter}
-                onChange={(e) => setChannelFilter(e.target.value)}
-                aria-label="Filter by Channel"
-                className="rounded border border-slate-300 bg-white px-2 py-1"
-              >
-                <option value="ALL">All Channels</option>
-                <option value="FRONT_OFFICE">Front Office</option>
-                <option value="IVR">Feature-Phone IVR</option>
-                <option value="ESEWA">e-Sewa Kendra</option>
-              </select>
-
-              <select
-                value={priorityFilter}
-                onChange={(e) => setPriorityFilter(e.target.value)}
-                aria-label="Filter by Priority"
-                className="rounded border border-slate-300 bg-white px-2 py-1"
-              >
-                <option value="ALL">All Priorities</option>
-                <option value="URGENT_CUSTODY">Urgent Custody</option>
-                <option value="HIGH">High Priority</option>
-                <option value="STANDARD">Standard</option>
-              </select>
-
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                aria-label="Filter by Status"
-                className="rounded border border-slate-300 bg-white px-2 py-1"
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="NEW">New</option>
-                <option value="PENDING_VERIFICATION">Pending Verification</option>
-                <option value="VERIFIED">Verified</option>
-                <option value="REFERRED_TO_COUNSEL">Referred to Counsel</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="max-h-[640px] divide-y divide-slate-100 overflow-y-auto">
-            {filteredApps.length === 0 ? (
-              <p className="p-6 text-center text-xs text-slate-500">
-                No applications match the selected filters.
-              </p>
-            ) : (
-              filteredApps.map((app) => {
-                const active = app.id === selectedApp.id;
-                return (
-                  <button
-                    key={app.id}
-                    type="button"
-                    onClick={() => setSelectedId(app.id)}
-                    className={
-                      active
-                        ? "w-full border-l-4 border-l-[#0f4c5c] bg-teal-50/50 p-3 text-left"
-                        : "w-full p-3 text-left hover:bg-slate-50"
-                    }
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-slate-900">{app.id}</span>
-                      <span
-                        className={`rounded border px-1.5 py-0.5 text-xs font-bold ${APP_STATUS_BADGE[app.status]}`}
-                      >
-                        {app.status.replaceAll("_", " ")}
-                      </span>
-                    </div>
-                    <div className="mt-1 text-xs font-semibold text-slate-800">
-                      {app.applicantName}
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-slate-600">
-                      <span>{app.district}</span>
-                      <span>· {LANG_LABEL[app.language]}</span>
-                      <span>· {app.channel}</span>
-                      {app.sealedCover && (
-                        <span className="inline-flex items-center gap-0.5 rounded bg-rose-100 px-1.5 py-0.5 text-xs font-bold text-rose-800">
-                          <Lock className="h-2.5 w-2.5" /> SEALED
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </div>
-
-        {/* Right Panel: Tabbed Review, Statutory Rule Inspector & Privacy Audit */}
-        <div className="lg:col-span-7 space-y-4">
-          {activeTab === "rules" ? (
-            <StatutoryRuleInspectorTab
-              key={selectedApp.id}
-              application={selectedApp}
-              evalResult={evalResult}
-              busy={busy}
-              lastVerifiedDate={lastVerifiedDate}
-              onReloadRules={() => void handleReloadRules()}
-              onOpenPlaConsent={() => setPlaModalOpen(true)}
-              onFlagForScrutiny={(ruleId) =>
-                updateApplicationStatus(
-                  "PENDING_VERIFICATION",
-                  true,
-                  `${selectedApp.id} flagged for Scrutiny Committee review (${ruleId}).`
-                )
-              }
-            />
-          ) : activeTab === "privacy" ? (
-            <PrivacyAuditTab
-              application={selectedApp}
-              evalResult={evalResult}
-              auditLog={privacyAuditLog}
-            />
-          ) : (
-            <>
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
-            {/* Applicant Header */}
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-sm font-bold text-[#0f4c5c]">
-                    {selectedApp.id}
-                  </span>
-                  <span className="rounded bg-slate-100 px-2 py-0.5 text-[13px] font-semibold text-slate-800">
-                    {LANG_LABEL[selectedApp.language]}
-                  </span>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   {selectedApp.humanVerified ? (
-                    <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                      <CheckCircle2 className="h-3 w-3" />
-                      Human-Verified by Officer
+                    <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Human-Verified
                     </span>
                   ) : (
-                    <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900">
-                      AI-Extracted (Requires Officer Verification)
+                    <span className="inline-flex items-center gap-1 font-medium text-amber-800">
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      Needs Officer Verification
+                    </span>
+                  )}
+
+                  {isSealedCover && (
+                    <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-2 py-0.5 font-semibold text-rose-800">
+                      <Lock className="h-3 w-3" />
+                      Sealed Cover ({evalResult.egressBytes}B Egress)
                     </span>
                   )}
                 </div>
-                <h3 className="mt-1 text-base font-bold text-slate-950">
-                  {selectedApp.applicantName}
-                </h3>
-                <p className="text-xs text-slate-600">
-                  {selectedApp.district} · Channel: {selectedApp.channel} · Submitted{" "}
-                  {selectedApp.submittedAt}
-                </p>
               </div>
 
-              {(selectedApp.sealedCover || evalResult.sealedCover) && (
-                <span className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-[13px] font-bold text-rose-800">
-                  <Lock className="h-3.5 w-3.5" />
-                  SENSITIVE / SEALED COVER ({evalResult.egressBytes}B Egress)
-                </span>
+              {/* Contextual Workstation Tabs */}
+              <div
+                className="flex flex-wrap items-center gap-6 border-b border-slate-200 pt-1"
+                role="tablist"
+                aria-label="Application review sections"
+              >
+                {(
+                  [
+                    { id: "details", label: "Applicant Details" },
+                    { id: "voice", label: "Voice Verification" },
+                    { id: "statutory", label: "Statutory Review" },
+                    { id: "privacy", label: "Privacy" },
+                  ] as const
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={detailTab === t.id}
+                    onClick={() => setDetailTab(t.id)}
+                    className={
+                      detailTab === t.id
+                        ? "border-b-2 border-[#0f4c5c] pb-2.5 text-sm font-semibold text-[#0f4c5c]"
+                        : "border-b-2 border-transparent pb-2.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+                    }
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Active Tab Body */}
+            <div className="px-6 py-5">
+              {detailTab === "details" && (
+                <div className="space-y-5">
+                  {/* Extracted Fields with Direct Audio Anchor Association */}
+                  <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-3">
+                    <div>
+                      <div className="flex items-center justify-between gap-1 mb-1">
+                        <label className="font-medium text-slate-700" htmlFor="la-age">
+                          Extracted Age
+                        </label>
+                        {selectedApp.hasAudioRecording && evalResult.audioAnchors[0] && (
+                          <button
+                            type="button"
+                            onClick={() => setDetailTab("voice")}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#0f4c5c] hover:underline"
+                          >
+                            <Play className="h-3 w-3" />
+                            {evalResult.audioAnchors[0].startSec}s–{evalResult.audioAnchors[0].endSec}s
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        id="la-age"
+                        type="number"
+                        value={draftAge ?? ""}
+                        onChange={(e) => {
+                        const raw = e.target.value;
+                        const num = raw === "" ? undefined : Number(raw);
+                        setDraftAge(num !== undefined && !Number.isNaN(num) ? num : undefined);
+                      }}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-[#0f4c5c] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between gap-1 mb-1">
+                        <label className="font-medium text-slate-700" htmlFor="la-income">
+                          Annual Income (₹)
+                        </label>
+                        {selectedApp.hasAudioRecording &&
+                          (evalResult.audioAnchors[1] ?? evalResult.audioAnchors[0]) && (
+                            <button
+                              type="button"
+                              onClick={() => setDetailTab("voice")}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#0f4c5c] hover:underline"
+                            >
+                              <Play className="h-3 w-3" />
+                              {(evalResult.audioAnchors[1] ?? evalResult.audioAnchors[0]).startSec}s–
+                              {(evalResult.audioAnchors[1] ?? evalResult.audioAnchors[0]).endSec}s
+                            </button>
+                          )}
+                      </div>
+                      <input
+                        id="la-income"
+                        type="number"
+                        value={draftIncome ?? ""}
+                        onChange={(e) => {
+                        const raw = e.target.value;
+                        const num = raw === "" ? undefined : Number(raw);
+                        setDraftIncome(num !== undefined && !Number.isNaN(num) ? num : undefined);
+                      }}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-[#0f4c5c] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="flex items-end">
+                      <label className="inline-flex w-full items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2 text-sm font-medium text-slate-800 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={draftCustody}
+                          onChange={(e) => setDraftCustody(e.target.checked)}
+                          className="h-4 w-4 accent-[#0f4c5c]"
+                        />
+                        In Judicial Custody
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Transcript / Privacy-Protected Case Description */}
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <label className="text-sm font-medium text-slate-800" htmlFor="la-text">
+                          Transcript / Case Description
+                        </label>
+                        {selectedApp.hasAudioRecording && (
+                          <button
+                            type="button"
+                            onClick={() => setDetailTab("voice")}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#0f4c5c] hover:underline"
+                          >
+                            <Volume2 className="h-3.5 w-3.5" />
+                            Verify against audio
+                          </button>
+                        )}
+                      </div>
+
+                      {isSealedCover && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (showUnredacted) {
+                              setShowUnredacted(false);
+                              setPendingUnlockAuth(false);
+                            } else {
+                              setPendingUnlockAuth((prev) => !prev);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f4c5c] hover:underline"
+                        >
+                          {showUnredacted ? (
+                            <>
+                              <EyeOff className="h-3.5 w-3.5" />
+                              Re-lock Sealed View
+                            </>
+                          ) : (
+                            <>
+                              <Eye className="h-3.5 w-3.5" />
+                              Request Unredacted Access
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+
+                    {isSealedCover && pendingUnlockAuth && !showUnredacted && (
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950">
+                        <span>
+                          Confirm authorized DLSA/Judicial Officer review to view unredacted
+                          sealed-cover text locally. Access is audit-logged.
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setPendingUnlockAuth(false)}
+                            className="rounded border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={authorizeUnredactedView}
+                            className="rounded bg-[#0f4c5c] px-2.5 py-1 font-semibold text-white hover:bg-[#0a3642]"
+                          >
+                            Authorize &amp; Unlock
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {isSealedCover && !showUnredacted ? (
+                      <div className="rounded-lg border border-rose-200 bg-rose-50/35 p-3.5 space-y-1.5">
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-rose-900">
+                          <Lock className="h-3.5 w-3.5" />
+                          Redacted View ({evalResult.entitiesMaskedCount} identifiers masked
+                          locally · {evalResult.egressBytes}B egress)
+                        </div>
+                        <p className="text-sm leading-relaxed text-slate-900">
+                          {evalResult.redactedSummary}
+                        </p>
+                      </div>
+                    ) : (
+                      <textarea
+                        id="la-text"
+                        rows={3}
+                        value={draftText}
+                        onChange={(e) => setDraftText(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 p-3 text-sm leading-relaxed focus:border-[#0f4c5c] focus:outline-none"
+                      />
+                    )}
+                  </div>
+
+                  {/* Supporting Documents */}
+                  <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 text-xs">
+                    <span className="font-medium text-slate-600">Supporting Documents:</span>
+                    {selectedApp.supportingDocuments.length === 0 ? (
+                      <span className="text-amber-800">
+                        None attached yet (request citizen upload or front-office scan).
+                      </span>
+                    ) : (
+                      selectedApp.supportingDocuments.map((doc) => (
+                        <span
+                          key={doc}
+                          className="inline-flex items-center gap-1.5 rounded bg-slate-100 px-2.5 py-1 font-mono text-xs text-slate-800"
+                        >
+                          <FileText className="h-3.5 w-3.5 text-[#0f4c5c]" />
+                          {doc}
+                        </span>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {detailTab === "voice" && (
+                <div className="space-y-4">
+                  {selectedApp.hasAudioRecording ? (
+                    <AudioAnchorPlayer
+                      audioAnchors={evalResult.audioAnchors}
+                      glyphWarnings={evalResult.glyphWarnings}
+                      embedded
+                      sealedCover={isSealedCover}
+                    />
+                  ) : (
+                    <div className="flex items-center gap-2.5 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
+                      <VolumeX className="h-4 w-4 text-slate-400" />
+                      <span>
+                        No voice recording attached to this application (submitted as text / paper
+                        scan).
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {detailTab === "statutory" && (
+                <IntakeStatutoryTab
+                  evalResult={evalResult}
+                  busy={busy}
+                  lastVerifiedDate={lastVerifiedDate}
+                  offlineFallback={offlineFallback}
+                  plaConsentLogged={Boolean(selectedApp.request.plaConsentLogged)}
+                  expandedGateIds={expandedGateIds}
+                  onToggleGate={toggleGateExpanded}
+                  onReloadRules={() => void handleReloadRules()}
+                  onOpenPlaConsent={() => setPlaModalOpen(true)}
+                  onFlagForScrutiny={(ruleId) =>
+                    updateApplicationStatus(
+                      "PENDING_VERIFICATION",
+                      true,
+                      `${selectedApp.id} flagged for Scrutiny Committee review (${ruleId}).`
+                    )
+                  }
+                />
+              )}
+
+              {detailTab === "privacy" && (
+                <PrivacyAuditTab
+                  application={selectedApp}
+                  evalResult={
+                    offlineFallback
+                      ? { ...evalResult, sourceMode: "SANDBOX_ADAPTER_v2026.12" }
+                      : evalResult
+                  }
+                  auditLog={privacyAuditLog}
+                />
               )}
             </div>
 
-            {/* Editable Extracted Fields */}
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
-                <div>
-                  <label className="block font-medium text-slate-700 mb-1" htmlFor="la-age">
-                    Extracted Age
-                  </label>
-                  <input
-                    id="la-age"
-                    type="number"
-                    value={draftAge ?? ""}
-                    onChange={(e) => setDraftAge(Number(e.target.value) || undefined)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block font-medium text-slate-700 mb-1" htmlFor="la-income">
-                    Extracted Income (₹)
-                  </label>
-                  <input
-                    id="la-income"
-                    type="number"
-                    value={draftIncome ?? ""}
-                    onChange={(e) => setDraftIncome(Number(e.target.value) || undefined)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 tabular-nums"
-                  />
-                </div>
-                <div className="col-span-2 sm:col-span-1 flex items-end">
-                  <label className="inline-flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={draftCustody}
-                      onChange={(e) => setDraftCustody(e.target.checked)}
-                      className="h-4 w-4 accent-[#0f4c5c]"
-                    />
-                    In Judicial Custody
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="la-text">
-                  Transcript / Case Description (Editable for ASR/OCR Corrections)
-                </label>
-                <textarea
-                  id="la-text"
-                  rows={3}
-                  value={draftText}
-                  onChange={(e) => setDraftText(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 p-2.5 text-xs leading-relaxed focus:border-[#0f4c5c] focus:outline-none"
-                />
-              </div>
-
-              {/* Supporting Documents */}
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
-                <div className="font-semibold text-slate-800">Supporting Documents</div>
-                {selectedApp.supportingDocuments.length === 0 ? (
-                  <p className="mt-1 text-[13px] text-amber-800">
-                    No supporting documents attached yet (application incomplete — request citizen
-                    upload or front-office scan).
-                  </p>
-                ) : (
-                  <div className="mt-1.5 flex flex-wrap gap-2">
-                    {selectedApp.supportingDocuments.map((doc) => (
-                      <span
-                        key={doc}
-                        className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 font-mono text-[13px] text-slate-700"
-                      >
-                        <FileText className="h-3 w-3 text-[#0f4c5c]" />
-                        {doc}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Officer Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
-              <div className="flex flex-wrap gap-2">
+            {/* Persistent Bottom Action Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-6 py-4">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void handleSaveCorrections()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
                 >
                   <Save className="h-3.5 w-3.5 text-[#0f4c5c]" />
                   Save Corrections
@@ -574,92 +664,46 @@ export function LegalAidIntakePage() {
                       `${selectedApp.id} marked as Human-Verified.`
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
                   Mark Verified
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateApplicationStatus(
-                      "REFERRED_TO_COUNSEL",
-                      true,
-                      `${selectedApp.id} referred to Duty Legal Counsel.`
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f4c5c] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0a3642]"
-                >
-                  <UserCheck className="h-3.5 w-3.5" />
-                  Refer to Legal Counsel
-                </button>
-              </div>
-
-              {evalResult.lsmsPacketUrl && (
-                <a
-                  href={evalResult.lsmsPacketUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                >
-                  <Download className="h-3.5 w-3.5 text-[#0f4c5c]" />
-                  NALSA LSMS Packet
-                </a>
-              )}
-            </div>
-          </div>
-
-          {/* Audio Player with 5-sec Anchors OR Missing Recording Notice */}
-          {selectedApp.hasAudioRecording ? (
-            <AudioAnchorPlayer
-              audioAnchors={evalResult.audioAnchors}
-              glyphWarnings={evalResult.glyphWarnings}
-            />
-          ) : (
-            <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600 shadow-sm">
-              <VolumeX className="h-4 w-4 text-slate-400" />
-              <span>
-                No voice recording attached to this application (submitted as text / paper scan).
-              </span>
-            </div>
-          )}
-
-          {/* Preliminary Backend Statutory Eligibility & Warnings */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
-                Preliminary Rule Engine Advisories (Human Decision Required)
-              </div>
-              <span className="font-mono text-xs text-slate-500">
-                Bundle {evalResult.ruleBundleHash.slice(0, 10)}...
-              </span>
-            </div>
-
-            {busy ? (
-              <p className="text-xs text-slate-500">Evaluating statutory gates...</p>
-            ) : (
-              <div className="grid gap-2 sm:grid-cols-2">
-                {evalResult.gateResults.map((g) => (
-                  <div
-                    key={g.ruleId}
-                    className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 text-xs"
+                {!offlineFallback && evalResult.lsmsPacketUrl ? (
+                  <a
+                    href={evalResult.lsmsPacketUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-[#0f4c5c] hover:underline"
                   >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-semibold text-slate-900">{g.gateName}</span>
-                      <span className="rounded bg-white px-1.5 py-0.5 font-mono text-xs font-bold text-[#0f4c5c] border border-teal-200">
-                        {g.status}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-[13px] text-slate-700">{g.message}</p>
-                  </div>
-                ))}
+                    <Download className="h-3.5 w-3.5" />
+                    NALSA LSMS Packet
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs text-slate-400">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    LSMS Packet requires live gateway
+                  </span>
+                )}
               </div>
-            )}
+
+              <button
+                type="button"
+                onClick={() =>
+                  updateApplicationStatus(
+                    "REFERRED_TO_COUNSEL",
+                    true,
+                    `${selectedApp.id} referred to Duty Legal Counsel.`
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f4c5c] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0a3642]"
+              >
+                <UserCheck className="h-3.5 w-3.5" />
+                Refer to Legal Counsel
+              </button>
+            </div>
           </div>
-            </>
-          )}
         </div>
       </div>
 
@@ -672,6 +716,10 @@ export function LegalAidIntakePage() {
             prev.map((a) => (a.id === selectedApp.id ? { ...a, request: updatedReq } : a))
           );
           setSuccessMsg(`PLA Sec 22E informed consent logged for ${selectedApp.id}.`);
+          void evaluateIntake(updatedReq).then((res) => {
+            setEvalResult(res.data);
+            setOfflineFallback(res.offlineFallback);
+          }).catch(() => undefined);
         }}
       />
     </section>

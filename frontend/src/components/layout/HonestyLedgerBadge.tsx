@@ -3,9 +3,16 @@ import type { SourceMode } from "../../types/contracts";
 interface HonestyLedgerBadgeProps {
   mode: SourceMode;
   label?: string;
+  liveText?: string;
+  sandboxText?: string;
 }
 
-export function HonestyLedgerBadge({ mode, label }: HonestyLedgerBadgeProps) {
+export function HonestyLedgerBadge({
+  mode,
+  label,
+  liveText = "LIVE ENGINE",
+  sandboxText = "Sandbox Schema v2026.12",
+}: HonestyLedgerBadgeProps) {
   const isLive = mode === "LIVE_ENGINE";
   return (
     <span
@@ -21,7 +28,7 @@ export function HonestyLedgerBadge({ mode, label }: HonestyLedgerBadgeProps) {
         }
       />
       {label ? `${label}: ` : ""}
-      {isLive ? "LIVE ENGINE" : "SANDBOX ADAPTER — SCHEMA v2026.12"}
+      {isLive ? liveText : sandboxText}
     </span>
   );
 }

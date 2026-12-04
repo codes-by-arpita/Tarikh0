@@ -54,10 +54,58 @@ function getDb() {
   return dbPromise;
 }
 
+const CORRIDOR_SYNC_CHANNEL = "tarikh0-corridor-sync";
+
+function notifyCorridorTabs(kind: "schedule" | "docket") {
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      const channel = new BroadcastChannel(CORRIDOR_SYNC_CHANNEL);
+      channel.postMessage({ kind, updatedAt: Date.now() });
+      channel.close();
+    } catch {
+      // Ignore if BroadcastChannel is unavailable
+    }
+  }
+  if (typeof localStorage !== "undefined") {
+    try {
+      localStorage.setItem(CORRIDOR_SYNC_CHANNEL, `${kind}:${Date.now()}`);
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+}
+
+export function subscribeCorridorSync(onUpdate: () => void): () => void {
+  let channel: BroadcastChannel | null = null;
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      channel = new BroadcastChannel(CORRIDOR_SYNC_CHANNEL);
+      channel.onmessage = () => onUpdate();
+    } catch {
+      channel = null;
+    }
+  }
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === CORRIDOR_SYNC_CHANNEL) {
+      onUpdate();
+    }
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", onStorage);
+  }
+  return () => {
+    channel?.close();
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", onStorage);
+    }
+  };
+}
+
 export async function cacheWaveSchedule(schedule: WaveScheduleResponse): Promise<void> {
   const db = await getDb();
   await db.put("schedules", schedule, schedule.docketId);
   await db.put("schedules", schedule, "latest");
+  notifyCorridorTabs("schedule");
 }
 
 export async function loadCachedWaveSchedule(docketId?: string): Promise<WaveScheduleResponse | undefined> {
@@ -73,6 +121,7 @@ export async function cacheDocketUpload(docket: DocketUploadResponse): Promise<v
   const db = await getDb();
   await db.put("dockets", docket, docket.docketId);
   await db.put("dockets", docket, "latest");
+  notifyCorridorTabs("docket");
 }
 
 export async function loadCachedDocketUpload(): Promise<DocketUploadResponse | undefined> {

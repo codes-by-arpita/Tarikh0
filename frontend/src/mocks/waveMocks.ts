@@ -43,16 +43,24 @@ function resolveReadinessForIndex(i: number): {
   };
 }
 
+function resolveStageForCaseType(caseType: string, rawStage: CaseRecord["stage"]): CaseRecord["stage"] {
+  if (caseType === "CIV_SUIT" && rawStage === "CHARGE") return "APPEARANCE";
+  if (caseType === "EXECUTION" && rawStage === "FINAL_ARGS") return "EVIDENCE";
+  return rawStage;
+}
+
 function buildKhordhaCases(): CaseRecord[] {
   return Array.from({ length: 300 }, (_, idx) => {
     const i = idx + 1;
+    const caseType = CASE_TYPES[i % CASE_TYPES.length];
+    const stage = resolveStageForCaseType(caseType, STAGES[i % STAGES.length]);
     const urgencyTier = (i % 7 === 0 ? 1 : i % 3 === 0 ? 2 : 3) as 1 | 2 | 3;
     const { readinessStatus, summonsSource, passoverReason } = resolveReadinessForIndex(i);
     return {
       cnr: `ODKH01${String(i).padStart(4, "0")}2026`,
       courtId: `COURT_${String(((i - 1) % 10) + 1).padStart(2, "0")}`,
-      caseType: CASE_TYPES[i % CASE_TYPES.length],
-      stage: STAGES[i % STAGES.length],
+      caseType,
+      stage,
       advocateId: `ADV_${String(((i - 1) % 36) + 1).padStart(2, "0")}`,
       urgencyTier,
       estMins: urgencyTier === 1 ? 15 : urgencyTier === 2 ? 20 : 12,
@@ -104,19 +112,66 @@ export const MOCK_DOCKET_UPLOAD: DocketUploadResponse = {
   cases: KHORDHA_CASES,
 };
 
-function buildMockWaveSlots(): WaveSlot[] {
+function buildMockWaveSlots(): { slots: WaveSlot[]; overflow: string[]; blocksAfter: number } {
   const slots: WaveSlot[] = [];
+  const overflow: string[] = [];
   const courtWaveLoad: Record<string, number[]> = {};
-  for (let i = 0; i < READY_CASES.length && slots.length < 180; i++) {
-    const c = READY_CASES[i];
+  const waveVcUsed = [0, 0, 0, 0, 0, 0];
+  const advocateWaveCourt: Record<string, string> = {};
+  const advocatePreferredWave: Record<string, number> = {};
+
+  // Prioritize Tier-1 Criminal Bail first, then cluster same-court advocate cases
+  const prioritized = [...READY_CASES].sort((a, b) => {
+    if (a.urgencyTier !== b.urgencyTier) return a.urgencyTier - b.urgencyTier;
+    const aBail = a.caseType === "CR_BAIL" ? 0 : 1;
+    const bBail = b.caseType === "CR_BAIL" ? 0 : 1;
+    if (aBail !== bBail) return aBail - bBail;
+    if (a.courtId !== b.courtId) return a.courtId.localeCompare(b.courtId);
+    return a.advocateId.localeCompare(b.advocateId);
+  });
+
+  for (let i = 0; i < prioritized.length; i++) {
+    const c = prioritized[i];
+    if (slots.length >= 180) {
+      overflow.push(c.cnr);
+      continue;
+    }
     if (!courtWaveLoad[c.courtId]) {
       courtWaveLoad[c.courtId] = [0, 0, 0, 0, 0, 0];
     }
-    const waveIndex = i % 6;
-    if (courtWaveLoad[c.courtId][waveIndex] + c.estMins > 66) {
+
+    const prefKey = `${c.courtId}::${c.advocateId}`;
+    const preferred = advocatePreferredWave[prefKey];
+    const candidateWaves =
+      preferred !== undefined
+        ? [preferred, ...[0, 1, 2, 3, 4, 5].filter((w) => w !== preferred)]
+        : c.urgencyTier === 1
+          ? [0, 1, 2, 3, 4, 5]
+          : [1, 2, 3, 4, 5, 0];
+
+    let chosenWave = -1;
+    for (const w of candidateWaves) {
+      if (courtWaveLoad[c.courtId][w] + c.estMins > 66) continue;
+      if (c.needsJailVc && waveVcUsed[w] >= 3) continue;
+      const advKey = `${w}::${c.advocateId}`;
+      const existingCourt = advocateWaveCourt[advKey];
+      if (existingCourt && existingCourt !== c.courtId) continue;
+      chosenWave = w;
+      break;
+    }
+
+    if (chosenWave === -1) {
+      overflow.push(c.cnr);
       continue;
     }
-    courtWaveLoad[c.courtId][waveIndex] += c.estMins;
+
+    courtWaveLoad[c.courtId][chosenWave] += c.estMins;
+    if (c.needsJailVc) waveVcUsed[chosenWave]++;
+    advocateWaveCourt[`${chosenWave}::${c.advocateId}`] = c.courtId;
+    if (advocatePreferredWave[prefKey] === undefined) {
+      advocatePreferredWave[prefKey] = chosenWave;
+    }
+
     const prompt =
       c.adjournmentsUsed >= 3
         ? "CPC Order XVII Rule 1 cap reached (3/3 adjournments) — impose costs or proceed."
@@ -125,40 +180,45 @@ function buildMockWaveSlots(): WaveSlot[] {
           : null;
 
     slots.push({
-      slotId: `slot-${i + 1}`,
+      slotId: `slot-${slots.length + 1}`,
       cnr: c.cnr,
       courtId: c.courtId,
-      waveIndex,
-      waveLabel: WAVE_LABELS[waveIndex],
+      waveIndex: chosenWave,
+      waveLabel: WAVE_LABELS[chosenWave],
       advocateId: c.advocateId,
       urgencyTier: c.urgencyTier,
       estMins: c.estMins,
       needsJailVc: c.needsJailVc,
-      notifiedLocked: waveIndex < 3 && i % 2 === 0,
-      status: waveIndex >= 4 && i % 11 === 0 ? "STANDBY" : "SCHEDULED",
+      notifiedLocked: chosenWave < 3 && slots.length % 2 === 0,
+      status: chosenWave >= 4 && slots.length % 11 === 0 ? "STANDBY" : "SCHEDULED",
       adjournmentsUsed: c.adjournmentsUsed,
       judgePrivateAdjournmentPrompt: prompt,
     });
   }
-  return slots;
+
+  // Count distinct (advocate, wave) blocks
+  const advBlocks = new Set(slots.map((s) => `${s.advocateId}::${s.waveIndex}`)).size;
+  return { slots, overflow, blocksAfter: advBlocks };
 }
+
+const SOLVED_MOCK = buildMockWaveSlots();
 
 export const MOCK_WAVE_SCHEDULE: WaveScheduleResponse = {
   docketId: "dkt-khordha-300",
   scheduleDate: "2026-12-03",
   solveTimeMs: 1140,
   clashesBefore: 42.1,
-  clashesAfter: 0.0,
+  clashesAfter: 0,
   blocksBefore: 181,
-  blocksAfter: 95,
+  blocksAfter: SOLVED_MOCK.blocksAfter,
   waitBeforeMin: 115.5,
   waitAfterMin: 22.6,
   effectiveHearingsBefore: 145.7,
-  effectiveHearingsAfter: 182.4,
+  effectiveHearingsAfter: SOLVED_MOCK.slots.length,
   vcBoothCap: 3,
   pulledStandbyCnr: null,
-  sourceMode: "LIVE_ENGINE",
+  sourceMode: "SANDBOX_ADAPTER_v2026.12",
   pdfUrl: "/api/dockets/dkt-khordha-300/pdf",
-  waves: buildMockWaveSlots(),
-  overflowCases: [],
+  waves: SOLVED_MOCK.slots,
+  overflowCases: SOLVED_MOCK.overflow,
 };

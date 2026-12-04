@@ -61,7 +61,7 @@ export function WorkspaceAccessPage() {
             <Scale className="h-5 w-5 text-[#104B55]" aria-hidden="true" />
             <div className="leading-tight">
               <span className="block font-serif text-lg font-bold tracking-tight text-[#1A262B]">
-                Tarikh0
+                Tarikh&apos;0&apos;
               </span>
               <span className="block text-xs font-semibold uppercase tracking-wider text-[#4A5961]">
                 Odisha District Courts
@@ -83,14 +83,13 @@ export function WorkspaceAccessPage() {
       <main className="mx-auto flex w-full max-w-[980px] flex-1 flex-col justify-center px-5 py-12 sm:px-8">
         <div className="max-w-2xl space-y-2.5">
           <p className="text-sm font-semibold tracking-wide text-[#8A6528]">
-            Demo Workspace Selector
+            Workspace Selector
           </p>
           <h1 className="font-serif text-3xl font-bold tracking-tight text-[#1A262B] sm:text-4xl">
             Select a Courtroom or Legal Aid Workspace
           </h1>
           <p className="text-[15px] leading-relaxed text-[#334155] sm:text-base">
-            Choose an operational role below to open the corresponding Tarikh0 console. No
-            credentials are required in this demonstration environment.
+            Choose an operational role below to open the corresponding Tarikh&apos;0&apos; console.
           </p>
         </div>
 
@@ -132,8 +131,8 @@ export function WorkspaceAccessPage() {
       {/* Discreet Footer */}
       <footer className="border-t border-[#D6D3CD] bg-[#FAF9F6]">
         <div className="mx-auto flex max-w-[980px] flex-wrap items-center justify-between gap-3 px-5 py-4 text-xs font-medium text-[#4A5961] sm:px-8">
-          <span>Tarikh0 · Zero-Write Judicial Sidecar</span>
-          <span>Odisha District Courts · Demonstration Access</span>
+          <span>Tarikh&apos;0&apos; · Zero-Write Judicial Sidecar</span>
+          <span>Odisha District Courts · Local Sandbox Access</span>
         </div>
       </footer>
     </div>

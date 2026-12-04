@@ -152,7 +152,11 @@ class SidecarCaseInput(StrictSchema):
             urgency_tier=min(3, max(1, self.urgencyTier)),
             est_minutes=max(1, self.estMins),
             needs_jail_vc=self.needsJailVc,
-            readiness_status="READY" if self.readinessStatus.upper() == "READY" else "UNREADY",
+            readiness_status=(
+                "READY"
+                if self.readinessStatus.upper() in {"READY", "IVR_CONFIRMED"}
+                else "UNREADY"
+            ),
             notified_locked=False,
             status="SCHEDULED",
         )

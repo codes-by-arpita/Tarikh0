@@ -479,8 +479,16 @@ def transcribe_odia_audio(
     segments = [
         {
             "speaker": str(e.get("speaker_id", e.get("speaker", "SPEAKER_0"))),
-            "start_sec": float(e.get("start_time_seconds", e.get("start_sec", 0.0))),
-            "end_sec": float(e.get("end_time_seconds", e.get("end_sec", 0.0))),
+            "start_sec": float(
+                e["start_time_seconds"]
+                if e.get("start_time_seconds") is not None
+                else (e["start_sec"] if e.get("start_sec") is not None else 0.0)
+            ),
+            "end_sec": float(
+                e["end_time_seconds"]
+                if e.get("end_time_seconds") is not None
+                else (e["end_sec"] if e.get("end_sec") is not None else 0.0)
+            ),
             "transcript": str(e.get("transcript", "")),
         }
         for e in (entries or [])

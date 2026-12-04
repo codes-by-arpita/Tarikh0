@@ -25,9 +25,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +40,9 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class WaveScheduleService {
+
+    private static final Logger log = LoggerFactory.getLogger(WaveScheduleService.class);
+    private static final String[] WAVE_LABELS = {"10:30", "11:30", "12:30", "14:00", "15:00", "16:00"};
 
     private static final Map<String, Double> DEFAULT_TIER_WEIGHTS = Map.of(
             "1", 10.0, "2", 5.0, "3", 2.0, "4", 1.0);
@@ -174,7 +180,7 @@ public class WaveScheduleService {
             List<CaseRecordEntity> caseEntities,
             List<WaveSlotEntity> currentSlotEntities) {
         Set<String> completedCnrs = currentSlotEntities.stream()
-                .filter(s -> "COMPLETED".equalsIgnoreCase(s.getStatus()))
+                .filter(s -> "HEARD".equalsIgnoreCase(s.getStatus()) || "COMPLETED".equalsIgnoreCase(s.getStatus()))
                 .map(WaveSlotEntity::getCnr)
                 .collect(Collectors.toSet());
 
@@ -202,7 +208,7 @@ public class WaveScheduleService {
             throw new IllegalArgumentException("docketId must not be blank.");
         }
         return docketRepository.findById(docketId)
-                .orElseThrow(() -> new IllegalArgumentException("Docket not found: " + docketId));
+                .orElseThrow(() -> new NoSuchElementException("Docket not found: " + docketId));
     }
 
     private void persistSchedule(
@@ -373,7 +379,10 @@ public class WaveScheduleService {
     }
 
     private static String formatWaveLabel(int waveIndex) {
-        int startMin = 10 * 60 + 30 + (waveIndex * 60);
+        if (waveIndex >= 0 && waveIndex < WAVE_LABELS.length) {
+            return WAVE_LABELS[waveIndex];
+        }
+        int startMin = 10 * 60 + 30 + (waveIndex * 60) + (waveIndex >= 3 ? 30 : 0);
         return String.format("%02d:%02d", startMin / 60, startMin % 60);
     }
 
@@ -397,6 +406,7 @@ public class WaveScheduleService {
         try {
             return objectMapper.readValue(json, PersistedMetrics.class);
         } catch (JsonProcessingException ex) {
+            log.warn("Failed to parse persisted docket metrics JSON; falling back to defaults.", ex);
             return DEFAULT_METRICS;
         }
     }

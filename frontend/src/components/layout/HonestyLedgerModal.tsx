@@ -1,4 +1,5 @@
 import { CheckCircle2, ShieldCheck, TriangleAlert, X } from "lucide-react";
+import { useEffect } from "react";
 
 interface HonestyLedgerModalProps {
   open: boolean;
@@ -45,6 +46,15 @@ const LEDGER_ROWS = [
 ] as const;
 
 export function HonestyLedgerModal({ open, onClose }: HonestyLedgerModalProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
@@ -53,6 +63,9 @@ export function HonestyLedgerModal({ open, onClose }: HonestyLedgerModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="honesty-ledger-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="w-full max-w-3xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 bg-[#0f4c5c] px-5 py-3.5 text-white">
@@ -60,7 +73,7 @@ export function HonestyLedgerModal({ open, onClose }: HonestyLedgerModalProps) {
             <ShieldCheck className="h-5 w-5 text-teal-200" />
             <div>
               <h2 id="honesty-ledger-title" className="text-sm font-semibold tracking-wide">
-                Tarikh0 Honesty Ledger — Live Engines vs. Sandbox Adapters
+                Tarikh&apos;0&apos; Honesty Ledger — Live Engines vs. Sandbox Adapters
               </h2>
               <p className="text-[13px] text-teal-100">
                 Single-Gateway (:8080) Institutional Provenance &amp; Zero-Write Transparency

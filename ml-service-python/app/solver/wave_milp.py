@@ -108,22 +108,34 @@ def _greedy_fallback(
     wave_indices: Sequence[int],
     court_wave_caps: dict[tuple[str, int], int],
     min_wave_by_cnr: dict[str, int],
+    pinned_cnr_wave: dict[str, int] | None = None,
 ) -> dict[int, list[dict[str, Any]]]:
     """Constraint-aware greedy fallback if HiGHS terminates without an integer point."""
     buckets: dict[int, list[dict[str, Any]]] = {w: [] for w in wave_indices}
     adv_court_in_wave: dict[tuple[str, int], str] = {}
     vc_in_wave: dict[int, int] = {w: 0 for w in wave_indices}
     court_mins: dict[tuple[str, int], int] = defaultdict(int)
+    pins = pinned_cnr_wave or {}
 
     ordered = sorted(
         cases,
         key=lambda c: (
+            0 if c.cnr in pins else 1,
             0 if c.notified_locked else 1,
             -_priority_weight(c, tier_weights),
             c.est_minutes,
         ),
     )
     for case in ordered:
+        if case.cnr in pins:
+            pinned_w = pins[case.cnr]
+            if pinned_w in buckets:
+                buckets[pinned_w].append(case.model_dump())
+                adv_court_in_wave[(case.advocate_id, pinned_w)] = case.court_id
+                if case.needs_jail_vc:
+                    vc_in_wave[pinned_w] += 1
+                court_mins[(case.court_id, pinned_w)] += case.est_minutes
+            continue
         min_w = min_wave_by_cnr.get(case.cnr, wave_indices[0])
         for w in wave_indices:
             if w < min_w:
@@ -299,7 +311,11 @@ def _run_bailey_welch_milp(
 
     solver_status = int(getattr(result, "status", 0))
     raw_gap = getattr(result, "mip_gap", None)
-    mip_gap = round(max(0.0, float(raw_gap)), 6) if raw_gap is not None else 0.0
+    if raw_gap is not None:
+        gap_val = float(raw_gap)
+        mip_gap = round(max(0.0, gap_val), 6) if np.isfinite(gap_val) else 0.0
+    else:
+        mip_gap = 0.0
 
     if result.x is not None:
         sol = np.rint(result.x[:n_x]).astype(int)
@@ -317,6 +333,7 @@ def _run_bailey_welch_milp(
             wave_indices=wave_indices,
             court_wave_caps=caps,
             min_wave_by_cnr=min_waves,
+            pinned_cnr_wave=pins,
         )
 
     waves: list[dict[str, Any]] = []
@@ -338,7 +355,11 @@ def solve_waves(request: SolveWavesRequest) -> SolveWavesResponse:
     """Solve 6-wave Bailey-Welch court schedule allocation using HiGHS MILP."""
     start = time.perf_counter()
 
-    ready_cases = [c for c in request.cases if c.readiness_status == "READY"]
+    ready_cases = [
+        c
+        for c in request.cases
+        if c.readiness_status == "READY" and c.status not in {"HEARD", "ADJOURNED"}
+    ]
     passover_count = len(request.cases) - len(ready_cases)
 
     static_metrics = evaluate_static_1030(ready_cases, vc_booth_cap=request.vc_booth_cap)
@@ -567,7 +588,8 @@ def reoptimize_waves(
     clashes_after = count_advocate_clashes(waves)
     blocks_after = count_vc_blocks(waves, effective_vc_cap)
     scheduled_count = sum(len(w["cases"]) for w in waves)
-    unscheduled_standby = max(0, len(standby_set) - len(pinned_cnr_wave))
+    pulled_into_schedule = 1 if (pulled_cnr and pulled_cnr in final_wave_by_cnr) else 0
+    unscheduled_standby = max(0, len(standby_set) - pulled_into_schedule)
     elapsed_ms = max(0.0, (time.perf_counter() - start) * 1000.0)
 
     return SolveWavesResponse(
@@ -654,7 +676,11 @@ def solve_waves_sidecar(request: SidecarSolveRequest) -> SidecarSolveResponse:
     unique_inputs = list(deduped_map.values())
     meta_by_cnr: dict[str, SidecarCaseInput | SidecarWaveSlotDto] = deduped_map  # type: ignore[assignment]
     solver_cases = [c.to_solver_case() for c in unique_inputs]
-    ready_cases = [c for c in solver_cases if c.readiness_status == "READY"]
+    ready_cases = [
+        c
+        for c in solver_cases
+        if c.readiness_status == "READY" and c.status not in {"HEARD", "ADJOURNED"}
+    ]
     wave_cap_min = max(1, int(round(60.0 * request.waveBuffer)))
     tier_weights: dict[str | int, float] = (
         dict(request.tierWeights) if request.tierWeights else dict(DEFAULT_TIER_WEIGHTS)
@@ -750,15 +776,16 @@ def reoptimize_sidecar(request: SidecarReoptimizeRequest) -> SidecarSolveRespons
     affected_overflow: list[str] = []
 
     def _slot_to_case(slot: SidecarWaveSlotDto) -> CaseInput:
+        upper_status = slot.status.upper()
         readiness = (
             "UNREADY"
-            if slot.status.upper() == "STANDBY" or slot.cnr in request.standbyPoolCnrs
+            if upper_status in {"STANDBY", "ADJOURNED", "OVERFLOW"} or slot.cnr in request.standbyPoolCnrs
             else "READY"
         )
         status_val: Any = (
-            slot.status
-            if slot.status in {"SCHEDULED", "STANDBY", "HEARD", "ADJOURNED"}
-            else "SCHEDULED"
+            upper_status
+            if upper_status in {"SCHEDULED", "STANDBY", "HEARD", "ADJOURNED"}
+            else "ADJOURNED"
         )
         return CaseInput(
             cnr=slot.cnr,

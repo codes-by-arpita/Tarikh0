@@ -94,12 +94,19 @@ public class WaveCauseListExporter {
         }
     }
 
+    private static final String[] WAVE_BUCKETS = {
+        "10:30-11:30", "11:30-12:30", "12:30-13:30", "14:00-15:00", "15:00-16:00", "16:00-17:00"
+    };
+
     private static String formatWaveBucket(int waveIndex, String waveLabel) {
         if (waveLabel != null && !waveLabel.isBlank()) {
             return waveIndex + " (" + waveLabel + ")";
         }
-        int startMin = 10 * 60 + 30 + (waveIndex * 60);
-        int endMin = Math.min(16 * 60, startMin + 60);
+        if (waveIndex >= 0 && waveIndex < WAVE_BUCKETS.length) {
+            return WAVE_BUCKETS[waveIndex];
+        }
+        int startMin = 10 * 60 + 30 + (waveIndex * 60) + (waveIndex >= 3 ? 30 : 0);
+        int endMin = startMin + 60;
         return String.format("%02d:%02d-%02d:%02d", startMin / 60, startMin % 60, endMin / 60, endMin % 60);
     }
 

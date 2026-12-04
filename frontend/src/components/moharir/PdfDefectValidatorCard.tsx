@@ -6,7 +6,7 @@ import {
   RefreshCw,
   XCircle,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DefectReportResponse } from "../../types/contracts";
 
 interface PdfDefectValidatorCardProps {
@@ -42,6 +42,10 @@ export function PdfDefectValidatorCard({
   const [dragging, setDragging] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setFilename(report.filename);
+  }, [report.filename]);
 
   const defectCodes = new Set(report.defects.map((d) => d.code));
 

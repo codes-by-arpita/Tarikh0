@@ -12,6 +12,13 @@ import { CaseDetailDrawer } from "../components/causelist/CaseDetailDrawer";
 import { HonestyLedgerBadge } from "../components/layout/HonestyLedgerBadge";
 import { StatusBanners } from "../components/layout/StatusBanners";
 import { loadCachedDocketUpload } from "../lib/indexedDb";
+import {
+  formatAdvocateName,
+  formatCaseStage,
+  formatCaseType,
+  formatReadinessStatus,
+  formatSummonsSource,
+} from "../lib/formatters";
 import { generateKhordha300CsvFile, MOCK_DOCKET_UPLOAD } from "../mocks/contractMocks";
 import { uploadDocket } from "../services/apiClient";
 import type { CaseRecord, DocketUploadResponse } from "../types/contracts";
@@ -206,7 +213,7 @@ export function CauseListManagementPage() {
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,.pdf,.xlsx,.xls"
+              accept=".csv,.pdf"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -374,9 +381,15 @@ export function CauseListManagementPage() {
                           <td className="px-3 py-2 text-slate-700">
                             {c.courtId.replace("_", " ")}
                           </td>
-                          <td className="px-3 py-2 text-slate-700">{c.caseType}</td>
-                          <td className="px-3 py-2 font-mono text-slate-700">{c.advocateId}</td>
-                          <td className="px-3 py-2 text-slate-700">{c.stage}</td>
+                          <td className="px-3 py-2 text-slate-700">
+                            {formatCaseType(c.caseType)}
+                          </td>
+                          <td className="px-3 py-2 text-slate-700">
+                            {formatAdvocateName(c.advocateId)}
+                          </td>
+                          <td className="px-3 py-2 text-slate-700">
+                            {formatCaseStage(c.stage, c.caseType)}
+                          </td>
                           <td className="px-3 py-2 font-mono tabular-nums text-slate-600">
                             {c.estMins}m
                           </td>
@@ -401,7 +414,7 @@ export function CauseListManagementPage() {
                                   : "rounded bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900 border border-amber-200"
                               }
                             >
-                              {c.readinessStatus}
+                              {formatReadinessStatus(c.readinessStatus)}
                             </span>
                           </td>
                         </tr>
@@ -438,11 +451,11 @@ export function CauseListManagementPage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono font-semibold text-slate-900">{c.cnr}</span>
                       <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">
-                        {c.readinessStatus}
+                        {formatReadinessStatus(c.readinessStatus)}
                       </span>
                     </div>
                     <p className="mt-1 text-[13px] text-slate-700">
-                      {c.passoverReason ?? c.summonsSource}
+                      {c.passoverReason ?? formatSummonsSource(c.summonsSource)}
                     </p>
                   </button>
                 ))}

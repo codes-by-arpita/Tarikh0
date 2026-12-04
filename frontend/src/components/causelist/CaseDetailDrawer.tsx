@@ -1,4 +1,12 @@
 import { AlertTriangle, Lock, Video, X } from "lucide-react";
+import { useEffect } from "react";
+import {
+  formatAdvocateName,
+  formatCaseStage,
+  formatCaseType,
+  formatReadinessStatus,
+  formatSummonsSource,
+} from "../../lib/formatters";
 import type { CaseRecord } from "../../types/contracts";
 
 interface CaseDetailDrawerProps {
@@ -7,6 +15,15 @@ interface CaseDetailDrawerProps {
 }
 
 export function CaseDetailDrawer({ record, onClose }: CaseDetailDrawerProps) {
+  useEffect(() => {
+    if (!record) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [record, onClose]);
+
   if (!record) return null;
 
   const isReady = record.readinessStatus === "READY" || record.readinessStatus === "IVR_CONFIRMED";
@@ -17,6 +34,9 @@ export function CaseDetailDrawer({ record, onClose }: CaseDetailDrawerProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="case-drawer-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 bg-[#0b3945] px-5 py-4 text-white">
@@ -48,16 +68,20 @@ export function CaseDetailDrawer({ record, onClose }: CaseDetailDrawerProps) {
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
               <div className="text-xs font-semibold uppercase text-slate-500">Case Type</div>
-              <div className="mt-0.5 font-semibold text-slate-900">{record.caseType}</div>
+              <div className="mt-0.5 font-semibold text-slate-900">
+                {formatCaseType(record.caseType)}
+              </div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
               <div className="text-xs font-semibold uppercase text-slate-500">Hearing Stage</div>
-              <div className="mt-0.5 font-semibold text-slate-900">{record.stage}</div>
+              <div className="mt-0.5 font-semibold text-slate-900">
+                {formatCaseStage(record.stage, record.caseType)}
+              </div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-xs font-semibold uppercase text-slate-500">Advocate ID</div>
-              <div className="mt-0.5 font-mono font-semibold text-slate-900">
-                {record.advocateId}
+              <div className="text-xs font-semibold uppercase text-slate-500">Advocate</div>
+              <div className="mt-0.5 font-semibold text-slate-900">
+                {formatAdvocateName(record.advocateId)}
               </div>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -84,13 +108,13 @@ export function CaseDetailDrawer({ record, onClose }: CaseDetailDrawerProps) {
                     : "rounded bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900 border border-amber-200"
                 }
               >
-                {record.readinessStatus}
+                {formatReadinessStatus(record.readinessStatus)}
               </span>
             </div>
             <div className="text-slate-700">
               Summons / Source:{" "}
-              <span className="font-mono font-semibold text-slate-900">
-                {record.summonsSource}
+              <span className="font-semibold text-slate-900">
+                {formatSummonsSource(record.summonsSource)}
               </span>
             </div>
             {record.passoverReason && (

@@ -192,6 +192,7 @@ public class OrissaEFilingValidator {
 
     private static void inspectPageFontSize(PDDocument document, int pageNum, List<DefectDto> defects) throws IOException {
         List<Float> non12PtSizes = new ArrayList<>();
+        int[] glyphCounts = new int[2]; // [0] = total non-blank, [1] = non-12pt
         PDFTextStripper sizeStripper = new PDFTextStripper() {
             @Override
             protected void writeString(String text, List<TextPosition> textPositions) throws IOException {
@@ -200,8 +201,10 @@ public class OrissaEFilingValidator {
                     if (unicode == null || unicode.isBlank()) {
                         continue;
                     }
+                    glyphCounts[0]++;
                     float pt = tp.getFontSizeInPt();
                     if (pt > 0.0f && Math.abs(pt - REQUIRED_FONT_SIZE_PT) > FONT_SIZE_TOLERANCE_PT) {
+                        glyphCounts[1]++;
                         if (!non12PtSizes.contains(pt)) {
                             non12PtSizes.add(pt);
                         }
@@ -214,12 +217,13 @@ public class OrissaEFilingValidator {
         sizeStripper.setEndPage(pageNum);
         sizeStripper.getText(document);
 
-        if (!non12PtSizes.isEmpty()) {
+        // Allow minor headers/footers/page numbers; flag when non-12pt text is substantial (>25% or >=15 glyphs).
+        if (!non12PtSizes.isEmpty() && (glyphCounts[1] >= 15 || (glyphCounts[0] > 0 && (glyphCounts[1] * 1.0 / glyphCounts[0]) > 0.25))) {
             defects.add(new DefectDto(
                     "FONT_SIZE_NOT_12PT",
                     "ERROR",
                     pageNum,
-                    "Page " + pageNum + " contains text at non-12pt size(s): " + non12PtSizes + ".",
+                    "Page " + pageNum + " contains substantial text at non-12pt size(s): " + non12PtSizes + ".",
                     "Orissa District Court e-Filing Rules 2024 Rule 5(1)"));
         }
     }

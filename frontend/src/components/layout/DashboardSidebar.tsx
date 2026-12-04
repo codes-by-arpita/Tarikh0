@@ -16,6 +16,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 
 interface DashboardSidebarProps {
   isOnline: boolean;
+  gatewayStatusLabel?: string;
   pendingSyncCount: number;
   onSyncPending: () => void;
   onOpenLedger: () => void;
@@ -42,11 +43,12 @@ export function getBreadcrumbForPath(pathname: string): string {
   if (pathname === "/legal-aid") return "Legal assistance / Legal aid";
   if (pathname === "/court/intake") return "Legal assistance / Rule inspector";
   if (pathname === "/moharir") return "Legal assistance / Moharir";
-  return "Tarikh0 Workspace";
+  return "Tarikh'0' Workspace";
 }
 
 export function DashboardSidebar({
   isOnline,
+  gatewayStatusLabel,
   pendingSyncCount,
   onSyncPending,
   onOpenLedger,
@@ -63,8 +65,13 @@ export function DashboardSidebar({
           onClick={() => setMobileOpen(false)}
           className="flex items-center gap-2.5 text-white hover:opacity-90"
         >
-          <Scale className="h-5 w-5 text-amber-300" aria-hidden="true" />
-          <span className="font-serif text-lg font-bold tracking-tight">Tarikh0</span>
+          <Scale className="h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
+          <div className="leading-tight">
+            <span className="block font-serif text-lg font-bold tracking-tight">Tarikh'0'</span>
+            <span className="block text-xs font-medium text-teal-200/80">
+              Odisha District Courts
+            </span>
+          </div>
         </Link>
         <button
           type="button"
@@ -159,7 +166,7 @@ export function DashboardSidebar({
               isOnline ? "h-2 w-2 rounded-full bg-emerald-400" : "h-2 w-2 rounded-full bg-amber-400"
             }
           />
-          <span>{isOnline ? "Gateway connected" : "Offline snapshot"}</span>
+          <span>{gatewayStatusLabel ?? (isOnline ? "Gateway connected" : "Offline snapshot")}</span>
         </div>
 
         <button
@@ -179,7 +186,7 @@ export function DashboardSidebar({
       <div className="flex items-center justify-between border-b border-slate-200 bg-[#0D3B44] px-4 py-3 text-white lg:hidden">
         <Link to="/" className="flex items-center gap-2">
           <Scale className="h-5 w-5 text-amber-300" />
-          <span className="font-serif text-lg font-bold">Tarikh0</span>
+          <span className="font-serif text-lg font-bold">Tarikh'0'</span>
         </Link>
         <button
           type="button"
@@ -191,8 +198,10 @@ export function DashboardSidebar({
         </button>
       </div>
 
-      {/* Desktop Fixed Sidebar */}
-      <aside className="hidden w-60 shrink-0 lg:block">{navContent}</aside>
+      {/* Desktop Static Sidebar */}
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-60 lg:overflow-y-auto">
+        {navContent}
+      </aside>
 
       {/* Mobile Drawer */}
       {mobileOpen && (

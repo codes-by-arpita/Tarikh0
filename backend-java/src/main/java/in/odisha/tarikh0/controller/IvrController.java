@@ -1,5 +1,6 @@
 package in.odisha.tarikh0.controller;
 
+import in.odisha.tarikh0.client.MlSidecarClient.SidecarTranscribeResponse;
 import in.odisha.tarikh0.domain.dto.ContractsDto.IvrStatusResponse;
 import in.odisha.tarikh0.domain.dto.ContractsDto.IvrTriggerRequest;
 import in.odisha.tarikh0.domain.dto.ContractsDto.IvrTriggerResponse;
@@ -29,6 +30,21 @@ public class IvrController {
         return ivrCallbackService.trigger(request);
     }
 
+    @PostMapping("/missed-call")
+    public IvrTriggerResponse missedCallWebhook(
+            @RequestParam(value = "From", defaultValue = "+919437000000") String fromNumber,
+            @RequestParam(value = "language", defaultValue = "or") String language) {
+        return ivrCallbackService.handleMissedCall(fromNumber, language);
+    }
+
+    @PostMapping(
+            value = "/twiml",
+            produces = MediaType.APPLICATION_XML_VALUE)
+    public String outboundTwiml(
+            @RequestParam(value = "language", defaultValue = "or") String language) {
+        return ivrCallbackService.buildOutboundTwiml(language);
+    }
+
     @PostMapping(
             value = "/dtmf",
             consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE,
@@ -37,6 +53,15 @@ public class IvrController {
             @RequestParam("CallSid") String callSid,
             @RequestParam(value = "Digits", defaultValue = "") String digits) {
         return ivrCallbackService.handleDtmf(callSid, digits);
+    }
+
+    @PostMapping("/recording")
+    public SidecarTranscribeResponse recordingWebhook(
+            @RequestParam("CallSid") String callSid,
+            @RequestParam("RecordingUrl") String recordingUrl,
+            @RequestParam(value = "language", defaultValue = "or") String language,
+            @RequestParam(value = "sealedCover", defaultValue = "false") boolean sealedCover) {
+        return ivrCallbackService.handleRecording(callSid, recordingUrl, language, sealedCover);
     }
 
     @GetMapping("/{callSid}")
