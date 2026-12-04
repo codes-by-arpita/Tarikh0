@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 import socket
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import date
 from pathlib import Path
 

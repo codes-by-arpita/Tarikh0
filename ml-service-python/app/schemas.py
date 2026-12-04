@@ -11,6 +11,7 @@ from pydantic import (
     StrictBool,
     StrictInt,
     StrictStr,
+    field_validator,
     model_validator,
 )
 
@@ -172,6 +173,16 @@ class SidecarSolveRequest(StrictSchema):
     tierWeights: dict[str, float] = Field(default_factory=dict)
     cases: list[SidecarCaseInput] = Field(default_factory=list)
 
+    @field_validator("tierWeights", mode="before")
+    @classmethod
+    def _none_to_empty_dict(cls, v: Any) -> Any:
+        return {} if v is None else v
+
+    @field_validator("cases", mode="before")
+    @classmethod
+    def _none_to_empty_list(cls, v: Any) -> Any:
+        return [] if v is None else v
+
 
 class SidecarReoptimizeRequest(StrictSchema):
     """Java SidecarReoptimizeRequest matching /contracts/sidecar_internal.schema.json."""
@@ -184,6 +195,11 @@ class SidecarReoptimizeRequest(StrictSchema):
     currentWaves: list[SidecarWaveSlotDto] = Field(default_factory=list)
     standbyPoolCnrs: list[StrictStr] = Field(default_factory=list)
     vcBoothCap: StrictInt = Field(default=3, ge=1)
+
+    @field_validator("currentWaves", "standbyPoolCnrs", mode="before")
+    @classmethod
+    def _none_to_empty_list(cls, v: Any) -> Any:
+        return [] if v is None else v
 
 
 class SidecarSolveResponse(StrictSchema):
@@ -210,6 +226,16 @@ class SidecarRedactRequest(StrictSchema):
     text: StrictStr
     offenceFlags: list[StrictStr] = Field(default_factory=list)
     language: StrictStr = "or"
+
+    @field_validator("offenceFlags", mode="before")
+    @classmethod
+    def _none_flags_to_empty(cls, v: Any) -> Any:
+        return [] if v is None else v
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def _none_lang_to_default(cls, v: Any) -> Any:
+        return "or" if v is None else v
 
 
 class SidecarMaskedEntityDto(StrictSchema):

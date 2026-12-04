@@ -152,7 +152,6 @@ def _solve_bailey_welch_milp(
 
     n_cases = len(cases)
     n_waves = len(wave_indices)
-    wave_pos = {w: idx for idx, w in enumerate(wave_indices)}
     caps = court_wave_caps or {}
     min_waves = min_wave_by_cnr or {}
     pinned = pinned_cnr_wave or {}
@@ -331,10 +330,15 @@ def solve_waves(request: SolveWavesRequest) -> SolveWavesResponse:
     )
 
 
-def reoptimize_waves(request: ReoptimizeRequest) -> SolveWavesResponse:
+def reoptimize_waves(
+    request: ReoptimizeRequest,
+    vc_booth_cap: int | None = None,
+) -> SolveWavesResponse:
     """Re-optimize remaining waves after OVERRUN, EARLY_FINISH, or HRMS_RESCHEDULE."""
     start = time.perf_counter()
-    vc_booth_cap = _get_default_vc_booth_cap()
+    effective_vc_cap = (
+        max(1, vc_booth_cap) if vc_booth_cap is not None else _get_default_vc_booth_cap()
+    )
 
     if request.current_wave_index >= NUM_WAVES:
         raise ValueError(
@@ -376,10 +380,13 @@ def reoptimize_waves(request: ReoptimizeRequest) -> SolveWavesResponse:
             if case.notified_locked:
                 # Trust Guarantee: notified_locked cases MUST NEVER move to an earlier wave.
                 min_wave_by_cnr[case.cnr] = max(wave_idx, request.current_wave_index)
+            if case.status == "HEARD":
+                # Completed hearings remain pinned to their recorded wave.
+                pinned_cnr_wave[case.cnr] = wave_idx
             remaining_cases.append(case)
 
     clashes_before = count_advocate_clashes(remaining_input_waves)
-    blocks_before = count_vc_blocks(remaining_input_waves, vc_booth_cap)
+    blocks_before = count_vc_blocks(remaining_input_waves, effective_vc_cap)
 
     court_wave_caps: dict[tuple[str, int], int] = {}
     current_w = request.current_wave_index
@@ -431,7 +438,7 @@ def reoptimize_waves(request: ReoptimizeRequest) -> SolveWavesResponse:
             existing_courts = current_w_adv_courts.get(cand.advocate_id, set())
             if any(c_id != cand.court_id for c_id in existing_courts):
                 continue
-            if cand.needs_jail_vc and current_w_vc >= vc_booth_cap:
+            if cand.needs_jail_vc and current_w_vc >= effective_vc_cap:
                 continue
 
             promoted = cand.model_copy(
@@ -458,7 +465,7 @@ def reoptimize_waves(request: ReoptimizeRequest) -> SolveWavesResponse:
     waves = _solve_bailey_welch_milp(
         cases=remaining_cases,
         tier_weights=DEFAULT_TIER_WEIGHTS,
-        vc_booth_cap=vc_booth_cap,
+        vc_booth_cap=effective_vc_cap,
         wave_indices=remaining_wave_indices,
         time_limit_sec=remaining_budget_sec,
         court_wave_caps=court_wave_caps,
@@ -467,7 +474,7 @@ def reoptimize_waves(request: ReoptimizeRequest) -> SolveWavesResponse:
     )
 
     clashes_after = count_advocate_clashes(waves)
-    blocks_after = count_vc_blocks(waves, vc_booth_cap)
+    blocks_after = count_vc_blocks(waves, effective_vc_cap)
     scheduled_count = sum(len(w["cases"]) for w in waves)
     unscheduled_standby = max(0, len(standby_set) - len(pinned_cnr_wave))
     elapsed_ms = max(0.0, (time.perf_counter() - start) * 1000.0)
@@ -487,6 +494,7 @@ def reoptimize_waves(request: ReoptimizeRequest) -> SolveWavesResponse:
 def _compute_wait_and_hearings(
     ready_cases: Sequence[CaseInput],
     waves: Sequence[dict[str, Any]],
+    wave_cap_min: int = BAILEY_WELCH_WAVE_MINUTES,
 ) -> tuple[float, float, float, float]:
     """Compute Static 10:30 AM vs. Wave-MILP average wait time and effective hearings."""
     if not ready_cases:
@@ -498,7 +506,7 @@ def _compute_wait_and_hearings(
 
     static_wait_total = 0.0
     fit_in_day = 0
-    day_limit_min = NUM_WAVES * BAILEY_WELCH_WAVE_MINUTES
+    day_limit_min = NUM_WAVES * wave_cap_min
     for durations in court_queues.values():
         elapsed = 0
         for mins in durations:
@@ -591,10 +599,10 @@ def solve_waves_sidecar(request: SidecarSolveRequest) -> SidecarSolveResponse:
             overflowCases=[],
         )
 
-    meta_by_cnr: dict[str, SidecarCaseInput | SidecarWaveSlotDto] = {
-        c.cnr: c for c in request.cases
-    }
-    solver_cases = [c.to_solver_case() for c in request.cases]
+    deduped_map = {c.cnr: c for c in request.cases}
+    unique_inputs = list(deduped_map.values())
+    meta_by_cnr: dict[str, SidecarCaseInput | SidecarWaveSlotDto] = deduped_map  # type: ignore[assignment]
+    solver_cases = [c.to_solver_case() for c in unique_inputs]
     ready_cases = [c for c in solver_cases if c.readiness_status == "READY"]
     clashes_before, blocks_before = compute_baseline_metrics(
         ready_cases, request.vcBoothCap
@@ -615,7 +623,7 @@ def solve_waves_sidecar(request: SidecarSolveRequest) -> SidecarSolveResponse:
     clashes_after = count_advocate_clashes(waves)
     blocks_after = count_vc_blocks(waves, request.vcBoothCap)
     wait_before, wait_after, eff_before, eff_after = _compute_wait_and_hearings(
-        ready_cases, waves
+        ready_cases, waves, wave_cap_min=wave_cap_min
     )
 
     flat_slots: list[SidecarWaveSlotDto] = []
@@ -766,7 +774,8 @@ def reoptimize_sidecar(request: SidecarReoptimizeRequest) -> SidecarSolveRespons
             current_wave_index=current_wave_index,
             standby_cnrs=request.standbyPoolCnrs,
             current_schedule=current_schedule,
-        )
+        ),
+        vc_booth_cap=request.vcBoothCap,
     )
 
     output_slots: list[SidecarWaveSlotDto] = list(past_slots)

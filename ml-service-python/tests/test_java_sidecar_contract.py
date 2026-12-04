@@ -324,3 +324,149 @@ class TestJavaSidecarContracts:
             camel_body = camel_res.json()
             assert camel_body["flaggedCount"] >= 1
             assert camel_body["disclaimer"] == MANDATORY_DISCLAIMER
+
+    @pytest.mark.anyio
+    async def test_edge_cases_vc_cap_heard_pinning_nullable_json_and_fail_closed(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from app.privacy import nipun_proxy
+
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            # 1. Nullable JSON collections/strings and empty case lists do not 422.
+            null_solve = await client.post(
+                "/solve-waves",
+                json={
+                    "docketId": "dkt-nulls",
+                    "scheduleDate": "2026-12-03",
+                    "vcBoothCap": 2,
+                    "waveBuffer": 1.1,
+                    "tierWeights": None,
+                    "cases": None,
+                },
+            )
+            assert null_solve.status_code == 200
+            assert null_solve.json()["waves"] == []
+
+            # 2. vcBoothCap=1 enforced during /reoptimize and status=HEARD stays pinned.
+            reopt_res = await client.post(
+                "/reoptimize",
+                json={
+                    "docketId": "dkt-vc",
+                    "disruptionType": "OVERRUN",
+                    "courtId": "COURT_01",
+                    "deltaMin": 5,
+                    "affectedCnr": None,
+                    "currentWaves": [
+                        {
+                            "slotId": "s-heard",
+                            "cnr": "CNR-HEARD-0",
+                            "courtId": "COURT_01",
+                            "waveIndex": 0,
+                            "waveLabel": "10:30",
+                            "advocateId": "ADV_1",
+                            "urgencyTier": 2,
+                            "estMins": 10,
+                            "needsJailVc": False,
+                            "notifiedLocked": False,
+                            "status": "HEARD",
+                            "adjournmentsUsed": 0,
+                            "judgePrivateAdjournmentPrompt": None,
+                        },
+                        {
+                            "slotId": "s-vc-1",
+                            "cnr": "CNR-VC-1",
+                            "courtId": "COURT_02",
+                            "waveIndex": 0,
+                            "waveLabel": "10:30",
+                            "advocateId": "ADV_2",
+                            "urgencyTier": 1,
+                            "estMins": 15,
+                            "needsJailVc": True,
+                            "notifiedLocked": False,
+                            "status": "SCHEDULED",
+                            "adjournmentsUsed": 0,
+                            "judgePrivateAdjournmentPrompt": None,
+                        },
+                        {
+                            "slotId": "s-vc-2",
+                            "cnr": "CNR-VC-2",
+                            "courtId": "COURT_03",
+                            "waveIndex": 0,
+                            "waveLabel": "10:30",
+                            "advocateId": "ADV_3",
+                            "urgencyTier": 1,
+                            "estMins": 15,
+                            "needsJailVc": True,
+                            "notifiedLocked": False,
+                            "status": "SCHEDULED",
+                            "adjournmentsUsed": 0,
+                            "judgePrivateAdjournmentPrompt": None,
+                        },
+                    ],
+                    "standbyPoolCnrs": None,
+                    "vcBoothCap": 1,
+                },
+            )
+            assert reopt_res.status_code == 200
+            reopt_body = reopt_res.json()
+            assert reopt_body["blocksAfter"] == 0
+            vc_by_wave: dict[int, int] = {}
+            for slot in reopt_body["waves"]:
+                if slot["needsJailVc"]:
+                    vc_by_wave[slot["waveIndex"]] = vc_by_wave.get(slot["waveIndex"], 0) + 1
+            assert all(count <= 1 for count in vc_by_wave.values())
+            heard_slots = [s for s in reopt_body["waves"] if s["cnr"] == "CNR-HEARD-0"]
+            assert len(heard_slots) == 1 and heard_slots[0]["waveIndex"] == 0
+
+            # 3. Multiline IPC 376 note does not bleed across newlines & preserves true [SURVIVOR_1] token.
+            redact_res = await client.post(
+                "/redact",
+                json={
+                    "text": "IPC 376 complaint: Victim Meera Jena of PS Pipili\nWitness Suresh Das attended.",
+                    "offenceFlags": None,
+                    "language": None,
+                },
+            )
+            assert redact_res.status_code == 200
+            redact_body = redact_res.json()
+            assert redact_body["sealedCover"] is True
+            assert redact_body["egressBytes"] == 0
+            assert "Witness" in redact_body["redactedSummary"]
+            assert "Meera" not in redact_body["redactedSummary"]
+            tokens = [m["replacementToken"] for m in redact_body["maskedEntities"]]
+            assert any(t.startswith("[SURVIVOR_") for t in tokens)
+
+            # 4. Path traversal in audioPath safely ignored without failing.
+            tr_res = await client.post(
+                "/transcribe",
+                json={
+                    "audioPath": "../../Windows/System32/drivers/etc/hosts",
+                    "ocrText": None,
+                    "sealedCover": False,
+                    "language": "sat",
+                },
+            )
+            assert tr_res.status_code == 200
+            assert tr_res.json()["sourceMode"] == "SANDBOX_ADAPTER_v2026.12"
+
+            # 5. Fail-closed circuit breaker if Presidio raises an unexpected exception.
+            def _boom():
+                raise RuntimeError("Simulated spaCy failure")
+
+            monkeypatch.setattr(nipun_proxy, "get_presidio_engines", _boom)
+            fail_closed = await client.post(
+                "/redact",
+                json={
+                    "text": "Sensitive raw text that must never leak",
+                    "offenceFlags": [],
+                    "language": "en",
+                },
+            )
+            assert fail_closed.status_code == 200
+            fail_body = fail_closed.json()
+            assert fail_body["sealedCover"] is True
+            assert fail_body["egressBlocked"] is True
+            assert fail_body["egressBytes"] == 0
+            assert "never leak" not in fail_body["redactedSummary"]

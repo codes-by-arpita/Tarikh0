@@ -37,7 +37,6 @@ def normalize_asr_language(language: str | None) -> str:
 load_dotenv()
 
 MANDATORY_DISCLAIMER = "Working Triage Aid Only - Not a Certified Translation"
-DEFAULT_DISCLAIMER = MANDATORY_DISCLAIMER
 
 SARVAM_STT_URL = "https://api.sarvam.ai/speech-to-text"
 SARVAM_TRANSLATE_URL = "https://api.sarvam.ai/speech-to-text-translate"
@@ -307,7 +306,7 @@ def _call_sarvam_stt(
         model = "saarika:v2"
 
     endpoint = SARVAM_TRANSLATE_URL if model == "saaras:v2" else SARVAM_STT_URL
-    sarvam_lang = "en-IN" if language.lower() == "en" else language
+    sarvam_lang = normalize_asr_language(language)
     timeout_sec = float(os.getenv("ASR_TIMEOUT_SECONDS", "30"))
 
     content_type = "audio/wav" if filename.lower().endswith(".wav") else "application/octet-stream"
@@ -433,8 +432,12 @@ def transcribe_sidecar_json(
     audio_bytes = b""
     audio_name = "odia_pocso_sample_audio.wav"
     if request.audioPath:
-        candidate = Path(request.audioPath)
-        resolved = candidate if candidate.is_absolute() else (_WORKSPACE_ROOT / candidate)
+        raw_audio_path = request.audioPath.strip()
+        candidate = Path(raw_audio_path)
+        if candidate.is_absolute() and candidate.drive:
+            resolved = candidate
+        else:
+            resolved = _WORKSPACE_ROOT / raw_audio_path.lstrip("/\\")
         try:
             resolved_real = resolved.resolve()
             if resolved_real.is_file() and (
@@ -498,19 +501,4 @@ def transcribe_sidecar_json(
         glyphWarnings=glyph_warnings,
         transcriptText=asr_res.transcript,
         sourceMode=source_mode,
-    )
-
-
-def transcribe_audio(
-    audio_bytes: bytes,
-    filename: str,
-    language: str = "od-IN",
-    sealed_cover: bool = False,
-) -> TranscribeResponse:
-    """Backward-compatible wrapper delegating to `transcribe_odia_audio`."""
-    return transcribe_odia_audio(
-        file_bytes=audio_bytes,
-        filename=filename,
-        language=language,
-        sealed_cover=sealed_cover,
     )
