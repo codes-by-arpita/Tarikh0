@@ -23,6 +23,11 @@ if __package__ in (None, ""):
 from app.schemas import (
     CaseInput,
     ReoptimizeRequest,
+    SidecarCaseInput,
+    SidecarReoptimizeRequest,
+    SidecarSolveRequest,
+    SidecarSolveResponse,
+    SidecarWaveSlotDto,
     SolveWavesRequest,
     SolveWavesResponse,
 )
@@ -126,6 +131,7 @@ def _solve_bailey_welch_milp(
     court_wave_caps: dict[tuple[str, int], int] | None = None,
     min_wave_by_cnr: dict[str, int] | None = None,
     pinned_cnr_wave: dict[str, int] | None = None,
+    default_wave_cap: int = BAILEY_WELCH_WAVE_MINUTES,
 ) -> list[dict[str, Any]]:
     """Solve Bailey-Welch wave assignment MILP over the requested wave indices."""
     wave_indices = list(wave_indices)
@@ -218,7 +224,7 @@ def _solve_bailey_welch_milp(
     for court_id in sorted(cases_by_court.keys()):
         c_indices = cases_by_court[court_id]
         for p_idx, w in enumerate(wave_indices):
-            cap = float(caps.get((court_id, w), BAILEY_WELCH_WAVE_MINUTES))
+            cap = float(caps.get((court_id, w), default_wave_cap))
             entries = [(i * n_waves + p_idx, float(cases[i].est_minutes)) for i in c_indices]
             add_row(entries, -np.inf, max(0.0, cap))
 
@@ -475,6 +481,331 @@ def reoptimize_waves(request: ReoptimizeRequest) -> SolveWavesResponse:
         ready_count=scheduled_count,
         passover_count=unscheduled_standby,
         waves=waves,
+    )
+
+
+def _compute_wait_and_hearings(
+    ready_cases: Sequence[CaseInput],
+    waves: Sequence[dict[str, Any]],
+) -> tuple[float, float, float, float]:
+    """Compute Static 10:30 AM vs. Wave-MILP average wait time and effective hearings."""
+    if not ready_cases:
+        return 0.0, 0.0, 0.0, 0.0
+
+    court_queues: dict[str, list[int]] = defaultdict(list)
+    for case in ready_cases:
+        court_queues[case.court_id].append(case.est_minutes)
+
+    static_wait_total = 0.0
+    fit_in_day = 0
+    day_limit_min = NUM_WAVES * BAILEY_WELCH_WAVE_MINUTES
+    for durations in court_queues.values():
+        elapsed = 0
+        for mins in durations:
+            static_wait_total += elapsed
+            elapsed += mins
+            if elapsed <= day_limit_min:
+                fit_in_day += 1
+
+    wait_before = round(static_wait_total / len(ready_cases), 1)
+    clashes_before, _ = compute_baseline_metrics(ready_cases, vc_booth_cap=3)
+    eff_before = float(max(0, fit_in_day - clashes_before))
+
+    scheduled_wait_total = 0.0
+    scheduled_count = 0
+    for wave in waves:
+        per_court_elapsed: dict[str, int] = defaultdict(int)
+        for item in wave.get("cases", []):
+            cid = str(item.get("court_id", ""))
+            mins = int(item.get("est_minutes", 0))
+            scheduled_wait_total += per_court_elapsed[cid]
+            per_court_elapsed[cid] += mins
+            scheduled_count += 1
+
+    wait_after = round(scheduled_wait_total / scheduled_count, 1) if scheduled_count else 0.0
+    eff_after = float(max(0, scheduled_count - count_advocate_clashes(waves)))
+    return wait_before, wait_after, eff_before, eff_after
+
+
+def _to_sidecar_slot(
+    item: dict[str, Any],
+    wave_idx: int,
+    meta_by_cnr: dict[str, SidecarCaseInput | SidecarWaveSlotDto],
+) -> SidecarWaveSlotDto:
+    """Convert an internal wave case dictionary into a Java WaveSlotDto."""
+    cnr = str(item["cnr"])
+    meta = meta_by_cnr.get(cnr)
+    if isinstance(meta, SidecarCaseInput):
+        orig_tier = meta.urgencyTier
+        orig_mins = meta.estMins
+        adj_used = meta.adjournmentsUsed
+        slot_id = f"slot-{cnr}-w{wave_idx}"
+        prompt = None
+    elif isinstance(meta, SidecarWaveSlotDto):
+        orig_tier = meta.urgencyTier
+        orig_mins = meta.estMins
+        adj_used = meta.adjournmentsUsed
+        slot_id = meta.slotId or f"slot-{cnr}-w{wave_idx}"
+        prompt = meta.judgePrivateAdjournmentPrompt
+    else:
+        orig_tier = int(item.get("urgency_tier", 1))
+        orig_mins = int(item.get("est_minutes", 15))
+        adj_used = 0
+        slot_id = f"slot-{cnr}-w{wave_idx}"
+        prompt = None
+
+    return SidecarWaveSlotDto(
+        slotId=slot_id,
+        cnr=cnr,
+        courtId=str(item["court_id"]),
+        waveIndex=wave_idx,
+        waveLabel=WAVE_START_TIMES[wave_idx],
+        advocateId=str(item["advocate_id"]),
+        urgencyTier=orig_tier,
+        estMins=orig_mins,
+        needsJailVc=bool(item.get("needs_jail_vc", False)),
+        notifiedLocked=bool(item.get("notified_locked", False)),
+        status=str(item.get("status", "SCHEDULED")),
+        adjournmentsUsed=adj_used,
+        judgePrivateAdjournmentPrompt=prompt,
+    )
+
+
+def solve_waves_sidecar(request: SidecarSolveRequest) -> SidecarSolveResponse:
+    """Java MlSidecarClient adapter running Bailey-Welch MILP for /solve-waves."""
+    start = time.perf_counter()
+    if not request.cases:
+        return SidecarSolveResponse(
+            solveTimeMs=0,
+            clashesBefore=0.0,
+            clashesAfter=0.0,
+            blocksBefore=0,
+            blocksAfter=0,
+            waitBeforeMin=0.0,
+            waitAfterMin=0.0,
+            effectiveHearingsBefore=0.0,
+            effectiveHearingsAfter=0.0,
+            pulledStandbyCnr=None,
+            sourceMode="LIVE_ENGINE",
+            waves=[],
+            overflowCases=[],
+        )
+
+    meta_by_cnr: dict[str, SidecarCaseInput | SidecarWaveSlotDto] = {
+        c.cnr: c for c in request.cases
+    }
+    solver_cases = [c.to_solver_case() for c in request.cases]
+    ready_cases = [c for c in solver_cases if c.readiness_status == "READY"]
+    clashes_before, blocks_before = compute_baseline_metrics(
+        ready_cases, request.vcBoothCap
+    )
+    wave_cap_min = max(1, int(round(60.0 * request.waveBuffer)))
+    tier_weights: dict[str | int, float] = (
+        dict(request.tierWeights) if request.tierWeights else dict(DEFAULT_TIER_WEIGHTS)
+    )
+
+    waves = _solve_bailey_welch_milp(
+        cases=ready_cases,
+        tier_weights=tier_weights,
+        vc_booth_cap=request.vcBoothCap,
+        wave_indices=range(NUM_WAVES),
+        time_limit_sec=SOLVE_TIME_LIMIT_SEC,
+        default_wave_cap=wave_cap_min,
+    )
+    clashes_after = count_advocate_clashes(waves)
+    blocks_after = count_vc_blocks(waves, request.vcBoothCap)
+    wait_before, wait_after, eff_before, eff_after = _compute_wait_and_hearings(
+        ready_cases, waves
+    )
+
+    flat_slots: list[SidecarWaveSlotDto] = []
+    scheduled_cnrs: set[str] = set()
+    for wave in waves:
+        wave_idx = int(wave["wave_index"])
+        for item in wave.get("cases", []):
+            scheduled_cnrs.add(str(item["cnr"]))
+            flat_slots.append(_to_sidecar_slot(item, wave_idx, meta_by_cnr))
+
+    overflow_cases = [c.cnr for c in ready_cases if c.cnr not in scheduled_cnrs]
+    elapsed_ms = max(0, int(round((time.perf_counter() - start) * 1000.0)))
+
+    return SidecarSolveResponse(
+        solveTimeMs=elapsed_ms,
+        clashesBefore=float(clashes_before),
+        clashesAfter=float(clashes_after),
+        blocksBefore=blocks_before,
+        blocksAfter=blocks_after,
+        waitBeforeMin=wait_before,
+        waitAfterMin=wait_after,
+        effectiveHearingsBefore=eff_before,
+        effectiveHearingsAfter=eff_after,
+        pulledStandbyCnr=None,
+        sourceMode="LIVE_ENGINE",
+        waves=flat_slots,
+        overflowCases=overflow_cases,
+    )
+
+
+def reoptimize_sidecar(request: SidecarReoptimizeRequest) -> SidecarSolveResponse:
+    """Java MlSidecarClient adapter running intra-day re-optimization for /reoptimize."""
+    start = time.perf_counter()
+    if not request.currentWaves and not request.standbyPoolCnrs:
+        return SidecarSolveResponse(
+            solveTimeMs=0,
+            clashesBefore=0.0,
+            clashesAfter=0.0,
+            blocksBefore=0,
+            blocksAfter=0,
+            waitBeforeMin=0.0,
+            waitAfterMin=0.0,
+            effectiveHearingsBefore=0.0,
+            effectiveHearingsAfter=0.0,
+            pulledStandbyCnr=None,
+            sourceMode="LIVE_ENGINE",
+            waves=[],
+            overflowCases=[],
+        )
+
+    meta_by_cnr: dict[str, SidecarCaseInput | SidecarWaveSlotDto] = {
+        s.cnr: s for s in request.currentWaves
+    }
+    non_heard_waves = [
+        s.waveIndex for s in request.currentWaves if s.status.upper() != "HEARD"
+    ]
+    current_wave_index = min(non_heard_waves) if non_heard_waves else 0
+
+    past_slots = [s for s in request.currentWaves if s.waveIndex < current_wave_index]
+    active_slots = [s for s in request.currentWaves if s.waveIndex >= current_wave_index]
+    affected_overflow: list[str] = []
+
+    def _slot_to_case(slot: SidecarWaveSlotDto) -> CaseInput:
+        readiness = (
+            "UNREADY"
+            if slot.status.upper() == "STANDBY" or slot.cnr in request.standbyPoolCnrs
+            else "READY"
+        )
+        status_val: Any = (
+            slot.status
+            if slot.status in {"SCHEDULED", "STANDBY", "HEARD", "ADJOURNED"}
+            else "SCHEDULED"
+        )
+        return CaseInput(
+            cnr=slot.cnr,
+            court_id=slot.courtId,
+            case_type="CR_TRIAL",
+            stage="Hearing",
+            advocate_id=slot.advocateId,
+            urgency_tier=min(3, max(1, slot.urgencyTier)),
+            est_minutes=max(1, slot.estMins),
+            needs_jail_vc=slot.needsJailVc,
+            readiness_status=readiness,  # type: ignore[arg-type]
+            notified_locked=slot.notifiedLocked,
+            status=status_val,
+        )
+
+    buckets_by_wave: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    active_cases: list[CaseInput] = []
+    seen_cnrs: set[str] = set()
+    for slot in active_slots:
+        if (
+            request.disruptionType == "HRMS_RESCHEDULE"
+            and request.affectedCnr
+            and slot.cnr == request.affectedCnr
+        ):
+            affected_overflow.append(slot.cnr)
+            continue
+        case_obj = _slot_to_case(slot)
+        active_cases.append(case_obj)
+        buckets_by_wave[slot.waveIndex].append(case_obj.model_dump())
+        seen_cnrs.add(slot.cnr)
+
+    # Synthesize standby candidates if Java passed CNRs from moharir_checkins not yet in currentWaves.
+    standby_wave = min(NUM_WAVES - 1, current_wave_index + 1)
+    default_stby_mins = min(15, max(1, abs(request.deltaMin) or 15))
+    for idx, cnr in enumerate(request.standbyPoolCnrs):
+        if cnr not in seen_cnrs:
+            stby_case = CaseInput(
+                cnr=cnr,
+                court_id=request.courtId,
+                case_type="CR_MISC",
+                stage="Urgent",
+                advocate_id=f"ADV-STBY-{idx + 1}",
+                urgency_tier=1,
+                est_minutes=default_stby_mins,
+                needs_jail_vc=False,
+                readiness_status="UNREADY",
+                notified_locked=False,
+                status="STANDBY",
+            )
+            buckets_by_wave[standby_wave].append(stby_case.model_dump())
+            meta_by_cnr[cnr] = SidecarWaveSlotDto(
+                slotId=f"slot-{cnr}-w{current_wave_index}",
+                cnr=cnr,
+                courtId=request.courtId,
+                waveIndex=current_wave_index,
+                waveLabel=WAVE_START_TIMES[current_wave_index],
+                advocateId=stby_case.advocate_id,
+                urgencyTier=1,
+                estMins=default_stby_mins,
+                needsJailVc=False,
+                notifiedLocked=False,
+                status="SCHEDULED",
+                adjournmentsUsed=0,
+                judgePrivateAdjournmentPrompt=None,
+            )
+
+    current_schedule = [
+        {"wave_index": w, "cases": cases}
+        for w, cases in sorted(buckets_by_wave.items())
+    ]
+    reopt_res = reoptimize_waves(
+        ReoptimizeRequest(
+            disruption_type=request.disruptionType,
+            court_id=request.courtId,
+            delta_min=request.deltaMin,
+            current_wave_index=current_wave_index,
+            standby_cnrs=request.standbyPoolCnrs,
+            current_schedule=current_schedule,
+        )
+    )
+
+    output_slots: list[SidecarWaveSlotDto] = list(past_slots)
+    scheduled_cnrs: set[str] = {s.cnr for s in past_slots}
+    pulled_standby: str | None = None
+    standby_set = set(request.standbyPoolCnrs)
+
+    for wave in reopt_res.waves:
+        wave_idx = int(wave["wave_index"])
+        for item in wave.get("cases", []):
+            cnr = str(item["cnr"])
+            scheduled_cnrs.add(cnr)
+            if cnr in standby_set and pulled_standby is None:
+                pulled_standby = cnr
+            output_slots.append(_to_sidecar_slot(item, wave_idx, meta_by_cnr))
+
+    overflow = list(affected_overflow)
+    for c in active_cases:
+        if c.cnr not in scheduled_cnrs and c.cnr not in standby_set:
+            overflow.append(c.cnr)
+
+    wait_before, wait_after, eff_before, eff_after = _compute_wait_and_hearings(
+        active_cases, reopt_res.waves
+    )
+    elapsed_ms = max(0, int(round((time.perf_counter() - start) * 1000.0)))
+    return SidecarSolveResponse(
+        solveTimeMs=elapsed_ms,
+        clashesBefore=float(reopt_res.clashes_before),
+        clashesAfter=float(reopt_res.clashes_after),
+        blocksBefore=reopt_res.blocks_before,
+        blocksAfter=reopt_res.blocks_after,
+        waitBeforeMin=wait_before,
+        waitAfterMin=wait_after,
+        effectiveHearingsBefore=eff_before,
+        effectiveHearingsAfter=eff_after,
+        pulledStandbyCnr=pulled_standby,
+        sourceMode="LIVE_ENGINE",
+        waves=output_slots,
+        overflowCases=overflow,
     )
 
 

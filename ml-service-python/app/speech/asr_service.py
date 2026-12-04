@@ -4,12 +4,35 @@ from __future__ import annotations
 
 import os
 import re
+import unicodedata
+from pathlib import Path
 from typing import Any
 
 import httpx
 from dotenv import load_dotenv
 
-from app.schemas import AudioAnchor, TranscribeResponse
+from app.schemas import (
+    AudioAnchor,
+    SidecarAudioAnchorDto,
+    SidecarGlyphWarningDto,
+    SidecarTranscribeRequest,
+    SidecarTranscribeResponse,
+    TranscribeResponse,
+)
+
+_WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
+_LANGUAGE_ALIASES: dict[str, str] = {
+    "or": "od-IN",
+    "od": "od-IN",
+    "sat": "sat-IN",
+    "en": "en-IN",
+}
+
+
+def normalize_asr_language(language: str | None) -> str:
+    """Normalize short ISO codes ('or', 'sat', 'en') to BCP-47 locale tags."""
+    raw = (language or "").strip() or os.getenv("ASR_DEFAULT_LANGUAGE", "od-IN")
+    return _LANGUAGE_ALIASES.get(raw.lower(), raw)
 
 load_dotenv()
 
@@ -85,6 +108,7 @@ def highlight_odia_glyph_confusions(text: str) -> dict[str, Any]:
     if not text:
         return {
             "text": "",
+            "normalized_nfc": "",
             "has_odia": False,
             "flagged_spans": [],
             "warnings": [],
@@ -92,6 +116,7 @@ def highlight_odia_glyph_confusions(text: str) -> dict[str, Any]:
             "disclaimer": MANDATORY_DISCLAIMER,
         }
 
+    text = unicodedata.normalize("NFC", text)
     has_odia = bool(_ODIA_CHAR_RE.search(text))
     flagged_spans: list[dict[str, Any]] = []
     warnings: list[str] = []
@@ -167,6 +192,7 @@ def highlight_odia_glyph_confusions(text: str) -> dict[str, Any]:
     flagged_spans.sort(key=lambda item: (item["start"], item["end"], item["category"]))
     return {
         "text": text,
+        "normalized_nfc": text,
         "has_odia": has_odia,
         "flagged_spans": flagged_spans,
         "warnings": warnings,
@@ -315,7 +341,7 @@ def transcribe_odia_audio(
     http_client: httpx.Client | None = None,
 ) -> TranscribeResponse:
     """Transcribe Odia/English legal-aid audio with fail-closed sealed-cover protection."""
-    normalized_lang = (language or "").strip() or os.getenv("ASR_DEFAULT_LANGUAGE", "od-IN")
+    normalized_lang = normalize_asr_language(language)
     normalized_name = (filename or "").strip() or "audio.wav"
     byte_count = len(file_bytes)
 
@@ -377,6 +403,101 @@ def transcribe_odia_audio(
         audio_anchors=anchors,
         glyph_warnings=glyph_report["warnings"],
         disclaimer=MANDATORY_DISCLAIMER,
+    )
+
+
+def transcribe_sidecar_json(
+    request: SidecarTranscribeRequest,
+    http_client: httpx.Client | None = None,
+) -> SidecarTranscribeResponse:
+    """Java MlSidecarClient JSON adapter for POST /transcribe."""
+    normalized_lang = normalize_asr_language(request.language)
+
+    if request.sealedCover:
+        return SidecarTranscribeResponse(
+            audioAnchors=[],
+            glyphWarnings=[
+                SidecarGlyphWarningDto(
+                    token="SEALED_COVER",
+                    reason="External ASR refused under sealed_cover policy (0 bytes egress).",
+                    disclaimer=MANDATORY_DISCLAIMER,
+                )
+            ],
+            transcriptText=(
+                "[LOCAL-ONLY PLACEHOLDER: External ASR refused under sealed_cover policy "
+                "(0 bytes egress). Perform manual local courtroom review.]"
+            ),
+            sourceMode="LIVE_ENGINE",
+        )
+
+    audio_bytes = b""
+    audio_name = "odia_pocso_sample_audio.wav"
+    if request.audioPath:
+        candidate = Path(request.audioPath)
+        resolved = candidate if candidate.is_absolute() else (_WORKSPACE_ROOT / candidate)
+        try:
+            resolved_real = resolved.resolve()
+            if resolved_real.is_file() and (
+                resolved_real.is_relative_to(_WORKSPACE_ROOT.resolve())
+            ):
+                audio_bytes = resolved_real.read_bytes()
+                audio_name = resolved_real.name
+        except OSError:
+            audio_bytes = b""
+
+    if audio_bytes:
+        asr_res = transcribe_odia_audio(
+            file_bytes=audio_bytes,
+            filename=audio_name,
+            language=normalized_lang,
+            sealed_cover=False,
+            http_client=http_client,
+        )
+    else:
+        asr_res = _build_sandbox_fallback(
+            filename=audio_name,
+            byte_count=0,
+            language=normalized_lang,
+            reason_warning="SANDBOX ADAPTER: No audio file provided; using cached legal-aid transcript.",
+        )
+    used_sandbox = (not audio_bytes) or ("SANDBOX ADAPTER" in asr_res.transcript)
+    source_mode: Any = "SANDBOX_ADAPTER_v2026.12" if used_sandbox else "LIVE_ENGINE"
+
+    anchors = [
+        SidecarAudioAnchorDto(
+            startSec=a.start_sec,
+            endSec=a.end_sec,
+            speaker="APPLICANT_1" if idx % 2 == 0 else "PLV_1",
+            transcriptText=a.fact,
+            audioUrl=f"/fixtures/{audio_name}#t={int(a.start_sec)},{int(a.end_sec)}",
+        )
+        for idx, a in enumerate(asr_res.audio_anchors)
+    ]
+
+    ocr_source = request.ocrText if request.ocrText is not None else asr_res.transcript
+    glyph_report = highlight_odia_glyph_confusions(ocr_source)
+    seen_glyphs: set[tuple[str, str]] = set()
+    glyph_warnings: list[SidecarGlyphWarningDto] = []
+    for span in glyph_report["flagged_spans"]:
+        key = (str(span["token"]), str(span["reason"]))
+        if key in seen_glyphs:
+            continue
+        seen_glyphs.add(key)
+        glyph_warnings.append(
+            SidecarGlyphWarningDto(
+                token=key[0],
+                reason=key[1],
+                disclaimer=MANDATORY_DISCLAIMER,
+            )
+        )
+        if len(glyph_warnings) >= 25:
+            break
+
+    return SidecarTranscribeResponse(
+        audioAnchors=anchors,
+        glyphWarnings=glyph_warnings,
+        transcriptText=asr_res.transcript,
+        sourceMode=source_mode,
     )
 
 

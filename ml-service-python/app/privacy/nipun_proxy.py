@@ -15,7 +15,13 @@ from presidio_analyzer.nlp_engine import NlpEngineProvider
 from presidio_anonymizer import AnonymizerEngine
 from presidio_anonymizer.entities import OperatorConfig
 
-from app.schemas import RedactRequest, RedactResponse
+from app.schemas import (
+    RedactRequest,
+    RedactResponse,
+    SidecarMaskedEntityDto,
+    SidecarRedactRequest,
+    SidecarRedactResponse,
+)
 
 DEFAULT_SEALED_CATEGORIES = frozenset(
     {"POCSO", "JUVENILE", "JJ ACT", "SEXUAL_OFFENCE", "SEXUAL_ASSAULT", "RAPE", "MATRIMONIAL", "DOMESTIC_VIOLENCE"}
@@ -223,8 +229,10 @@ class OdishaLocationCueRecognizer(PatternRecognizer):
                     regex=(
                         r"(?i)\b(?:(?-i:[A-Z][A-Za-z0-9\.\-]+(?:\s+[A-Z][A-Za-z0-9\.\-]+){0,3})\s+"
                         r"(?:high\s+school|public\s+school|primary\s+school|"
-                        r"upper\s+primary\s+school|govt\.?\s+school|school|vidyalaya|bidyalaya|pathashala|anganwadi)|"
-                        r"(?:school|vidyalaya|bidyalaya|pathashala|anganwadi)\s*[:\-]?\s*[A-Za-z0-9\s\-]{2,35})"
+                        r"upper\s+primary\s+school|govt\.?\s+school|ashram\s+school|residential\s+school|"
+                        r"shishu\s+mandir|school|vidyalaya|bidyalaya|pathashala|anganwadi|madrasa)|"
+                        r"(?:shishu\s+mandir|school|vidyalaya|bidyalaya|pathashala|anganwadi|madrasa)"
+                        r"\s*[:\-]?\s*[A-Za-z0-9\s\-]{2,35})"
                     ),
                     score=0.85,
                 ),
@@ -498,3 +506,24 @@ def redact_intake(text: str, case_category: str | None = None) -> RedactResponse
 def redact_text(request: RedactRequest) -> RedactResponse:
     """FastAPI adapter invoking `redact_intake` on a validated RedactRequest."""
     return redact_intake(text=request.text, case_category=request.case_category)
+
+
+def redact_sidecar(request: SidecarRedactRequest) -> SidecarRedactResponse:
+    """Java MlSidecarClient adapter mapping RedactResponse to SidecarRedactResponse."""
+    category = ", ".join(request.offenceFlags) if request.offenceFlags else None
+    result = redact_intake(text=request.text, case_category=category)
+    masked_dtos = [
+        SidecarMaskedEntityDto(
+            entityType=str(item.get("entity_type", "REDACTED")),
+            replacementToken=f"[{item.get('entity_type', 'REDACTED')}_REDACTED]",
+        )
+        for item in result.masked_entities
+    ]
+    return SidecarRedactResponse(
+        sealedCover=result.sealed_cover,
+        egressBytes=0 if result.sealed_cover else result.egress_bytes,
+        egressBlocked=bool(result.sealed_cover),
+        entitiesMaskedCount=result.entities_masked_count,
+        maskedEntities=masked_dtos,
+        redactedSummary=result.redacted_text,
+    )

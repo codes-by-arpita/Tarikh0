@@ -4,6 +4,7 @@ from datetime import date
 from typing import Any, Literal, Optional
 
 from pydantic import (
+    AliasChoices,
     BaseModel,
     ConfigDict,
     Field,
@@ -107,4 +108,181 @@ class TranscribeResponse(StrictSchema):
     language: StrictStr = Field(..., min_length=1)
     audio_anchors: list[AudioAnchor]
     glyph_warnings: list[StrictStr]
+    disclaimer: StrictStr
+
+
+class SidecarCaseInput(StrictSchema):
+    """Java CaseRecordDto wire model matching /contracts/sidecar_internal.schema.json."""
+
+    cnr: StrictStr = Field(..., min_length=1)
+    courtId: StrictStr = Field(..., min_length=1)
+    caseType: StrictStr = Field(..., min_length=1)
+    stage: StrictStr = Field(..., min_length=1)
+    advocateId: StrictStr = Field(..., min_length=1)
+    urgencyTier: StrictInt = Field(..., ge=1, le=4)
+    estMins: StrictInt = Field(..., ge=0)
+    needsJailVc: StrictBool
+    readinessStatus: StrictStr = Field(..., min_length=1)
+    summonsSource: Optional[StrictStr] = None
+    passoverReason: Optional[StrictStr] = None
+    adjournmentsUsed: StrictInt = Field(default=0, ge=0)
+
+    def to_solver_case(self) -> CaseInput:
+        """Convert Java CaseRecordDto into internal MILP CaseInput."""
+        return CaseInput(
+            cnr=self.cnr,
+            court_id=self.courtId,
+            case_type=self.caseType,
+            stage=self.stage,
+            advocate_id=self.advocateId,
+            urgency_tier=min(3, max(1, self.urgencyTier)),
+            est_minutes=max(1, self.estMins),
+            needs_jail_vc=self.needsJailVc,
+            readiness_status="READY" if self.readinessStatus.upper() == "READY" else "UNREADY",
+            notified_locked=False,
+            status="SCHEDULED",
+        )
+
+
+class SidecarWaveSlotDto(StrictSchema):
+    """Flat WaveSlotDto wire model shared with Spring Boot WaveScheduleService."""
+
+    slotId: Optional[StrictStr] = None
+    cnr: StrictStr = Field(..., min_length=1)
+    courtId: StrictStr = Field(..., min_length=1)
+    waveIndex: StrictInt = Field(..., ge=0, le=5)
+    waveLabel: Optional[StrictStr] = None
+    advocateId: StrictStr = Field(..., min_length=1)
+    urgencyTier: StrictInt = Field(..., ge=1, le=4)
+    estMins: StrictInt = Field(..., ge=0)
+    needsJailVc: StrictBool = False
+    notifiedLocked: StrictBool = False
+    status: StrictStr = "SCHEDULED"
+    adjournmentsUsed: StrictInt = Field(default=0, ge=0)
+    judgePrivateAdjournmentPrompt: Optional[StrictStr] = None
+
+
+class SidecarSolveRequest(StrictSchema):
+    """Java SidecarSolveRequest matching /contracts/sidecar_internal.schema.json."""
+
+    docketId: StrictStr = Field(..., min_length=1)
+    scheduleDate: StrictStr = Field(..., min_length=1)
+    vcBoothCap: StrictInt = Field(default=3, ge=1)
+    waveBuffer: float = Field(default=1.1, gt=0.0)
+    tierWeights: dict[str, float] = Field(default_factory=dict)
+    cases: list[SidecarCaseInput] = Field(default_factory=list)
+
+
+class SidecarReoptimizeRequest(StrictSchema):
+    """Java SidecarReoptimizeRequest matching /contracts/sidecar_internal.schema.json."""
+
+    docketId: StrictStr = Field(..., min_length=1)
+    disruptionType: Literal["OVERRUN", "EARLY_FINISH", "HRMS_RESCHEDULE"]
+    courtId: StrictStr = Field(..., min_length=1)
+    deltaMin: StrictInt
+    affectedCnr: Optional[StrictStr] = None
+    currentWaves: list[SidecarWaveSlotDto] = Field(default_factory=list)
+    standbyPoolCnrs: list[StrictStr] = Field(default_factory=list)
+    vcBoothCap: StrictInt = Field(default=3, ge=1)
+
+
+class SidecarSolveResponse(StrictSchema):
+    """Java SidecarSolveResponse returned to MlSidecarClient."""
+
+    solveTimeMs: StrictInt = Field(..., ge=0)
+    clashesBefore: float = Field(..., ge=0.0)
+    clashesAfter: float = Field(..., ge=0.0)
+    blocksBefore: StrictInt = Field(..., ge=0)
+    blocksAfter: StrictInt = Field(..., ge=0)
+    waitBeforeMin: float = Field(..., ge=0.0)
+    waitAfterMin: float = Field(..., ge=0.0)
+    effectiveHearingsBefore: float = Field(..., ge=0.0)
+    effectiveHearingsAfter: float = Field(..., ge=0.0)
+    pulledStandbyCnr: Optional[StrictStr] = None
+    sourceMode: Literal["LIVE_ENGINE", "SANDBOX_ADAPTER_v2026.12"] = "LIVE_ENGINE"
+    waves: list[SidecarWaveSlotDto] = Field(default_factory=list)
+    overflowCases: list[StrictStr] = Field(default_factory=list)
+
+
+class SidecarRedactRequest(StrictSchema):
+    """Java SidecarRedactRequest matching /contracts/sidecar_internal.schema.json."""
+
+    text: StrictStr
+    offenceFlags: list[StrictStr] = Field(default_factory=list)
+    language: StrictStr = "or"
+
+
+class SidecarMaskedEntityDto(StrictSchema):
+    """Structured entity mask summary containing no raw PII."""
+
+    entityType: StrictStr
+    replacementToken: StrictStr
+
+
+class SidecarRedactResponse(StrictSchema):
+    """Java SidecarRedactResponse returned to MlSidecarClient."""
+
+    sealedCover: StrictBool
+    egressBytes: StrictInt = Field(..., ge=0)
+    egressBlocked: StrictBool
+    entitiesMaskedCount: StrictInt = Field(..., ge=0)
+    maskedEntities: list[SidecarMaskedEntityDto] = Field(default_factory=list)
+    redactedSummary: StrictStr
+
+
+class SidecarTranscribeRequest(StrictSchema):
+    """Java SidecarTranscribeRequest matching /contracts/sidecar_internal.schema.json."""
+
+    audioPath: Optional[StrictStr] = None
+    ocrText: Optional[StrictStr] = None
+    sealedCover: StrictBool
+    language: Literal["or", "sat", "en", "od-IN", "sat-IN", "en-IN"] = "or"
+
+
+class SidecarAudioAnchorDto(StrictSchema):
+    """Java AudioAnchorDto matching /contracts/triage_result.schema.json."""
+
+    startSec: float = Field(..., ge=0.0)
+    endSec: float = Field(..., ge=0.0)
+    speaker: StrictStr
+    transcriptText: StrictStr
+    audioUrl: StrictStr
+
+
+class SidecarGlyphWarningDto(StrictSchema):
+    """Java GlyphWarningDto matching /contracts/triage_result.schema.json."""
+
+    token: StrictStr
+    reason: StrictStr
+    disclaimer: StrictStr
+
+
+class SidecarTranscribeResponse(StrictSchema):
+    """Java SidecarTranscribeResponse returned to MlSidecarClient."""
+
+    audioAnchors: list[SidecarAudioAnchorDto] = Field(default_factory=list)
+    glyphWarnings: list[SidecarGlyphWarningDto] = Field(default_factory=list)
+    transcriptText: StrictStr
+    sourceMode: Literal["LIVE_ENGINE", "SANDBOX_ADAPTER_v2026.12"]
+
+
+class OcrCheckRequest(StrictSchema):
+    """Request payload for Odia OCR glyph confusion verification."""
+
+    ocr_text: StrictStr = Field(
+        ...,
+        validation_alias=AliasChoices("ocr_text", "ocrText"),
+    )
+
+
+class OcrCheckResponse(StrictSchema):
+    """Response payload for Odia OCR glyph confusion verification."""
+
+    text: StrictStr
+    normalized_nfc: StrictStr
+    has_odia: StrictBool
+    flagged_spans: list[dict[str, Any]]
+    warnings: list[StrictStr]
+    flagged_count: StrictInt = Field(..., ge=0)
+    flaggedCount: StrictInt = Field(..., ge=0)
     disclaimer: StrictStr
