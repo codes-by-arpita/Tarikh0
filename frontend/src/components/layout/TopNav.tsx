@@ -46,7 +46,7 @@ export function TopNav({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold tracking-tight text-white">NyayaTarang</h1>
+              <h1 className="text-base font-bold tracking-tight text-white">Tarikh0</h1>
               <span className="rounded bg-teal-950/70 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-teal-200 border border-teal-700/60">
                 SIDECAR v2026.12
               </span>

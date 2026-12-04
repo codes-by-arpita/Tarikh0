@@ -9,7 +9,7 @@ export interface CourtActivityItem {
   sourceMode: SourceMode;
 }
 
-const STORAGE_KEY = "nyayatarang_court_activity_v1";
+const STORAGE_KEY = "tarikh0_court_activity_v1";
 const MAX_ITEMS = 12;
 
 export function loadCourtActivity(): CourtActivityItem[] {

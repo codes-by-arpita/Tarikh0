@@ -202,9 +202,9 @@ export function CorridorDisplayBoard() {
             <div>
               <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
                 {lang === "OR"
-                  ? `${docket.districtName} ଜିଲ୍ଲା ଅଦାଲତ · ନ୍ୟାୟତରଙ୍ଗ`
+                  ? `${docket.districtName} ଜିଲ୍ଲା ଅଦାଲତ · Tarikh0`
                   : lang === "EN"
-                    ? `${docket.districtName} District Court Complex · NyayaTarang`
+                    ? `${docket.districtName} District Court Complex · Tarikh0`
                     : `${docket.districtName} District Court · ଓଡ଼ିଶା ଅଦାଲତ ପ୍ରଦର୍ଶନ ବୋର୍ଡ`}
               </h1>
               <p className="text-xs text-teal-100/80">
@@ -404,7 +404,7 @@ export function CorridorDisplayBoard() {
       <footer className="border-t border-teal-900 bg-[#09242b] px-6 py-3 text-xs text-teal-200/75">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
           <span>
-            NyayaTarang Public Corridor Display · Confidential &amp; juvenile matters excluded
+            Tarikh0 Public Corridor Display · Confidential &amp; juvenile matters excluded
           </span>
           <div className="flex items-center gap-4">
             <span className="font-mono tabular-nums">

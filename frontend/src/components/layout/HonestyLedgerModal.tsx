@@ -60,7 +60,7 @@ export function HonestyLedgerModal({ open, onClose }: HonestyLedgerModalProps) {
             <ShieldCheck className="h-5 w-5 text-teal-200" />
             <div>
               <h2 id="honesty-ledger-title" className="text-sm font-semibold tracking-wide">
-                NyayaTarang Honesty Ledger — Live Engines vs. Sandbox Adapters
+                Tarikh0 Honesty Ledger — Live Engines vs. Sandbox Adapters
               </h2>
               <p className="text-[11px] text-teal-100">
                 Single-Gateway (:8080) Institutional Provenance &amp; Zero-Write Transparency

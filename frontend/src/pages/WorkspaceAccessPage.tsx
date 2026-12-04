@@ -60,7 +60,7 @@ export function WorkspaceAccessPage() {
             </span>
             <div className="leading-tight">
               <span className="block text-base font-bold tracking-tight text-slate-950">
-                NyayaTarang
+                Tarikh0
               </span>
               <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-500">
                 Odisha District Courts
@@ -88,7 +88,7 @@ export function WorkspaceAccessPage() {
             Select a Courtroom or Legal Aid Workspace
           </h1>
           <p className="text-sm leading-relaxed text-slate-600">
-            Choose an operational role below to open the corresponding NyayaTarang console. No
+            Choose an operational role below to open the corresponding Tarikh0 console. No
             credentials are required in this demonstration environment.
           </p>
         </div>
@@ -130,7 +130,7 @@ export function WorkspaceAccessPage() {
       {/* Discreet Footer */}
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4 text-xs text-slate-500">
-          <span>NyayaTarang · Zero-Write Judicial Sidecar</span>
+          <span>Tarikh0 · Zero-Write Judicial Sidecar</span>
           <span>Odisha District Courts · Demonstration Access</span>
         </div>
       </footer>
