@@ -11,6 +11,7 @@ from typing import Any
 import httpx
 from dotenv import load_dotenv
 
+from app.privacy.egress_guard import FailClosedEgressGuard
 from app.schemas import (
     AudioAnchor,
     SidecarAudioAnchorDto,
@@ -320,16 +321,17 @@ def _call_sarvam_stt(
         data["language_code"] = sarvam_lang
 
     headers = {"api-subscription-key": api_key}
-
-    if http_client is not None:
-        resp = http_client.post(endpoint, headers=headers, files=files, data=data, timeout=timeout_sec)
-        resp.raise_for_status()
-        return dict(resp.json())
-
-    with httpx.Client(timeout=timeout_sec) as client:
-        resp = client.post(endpoint, headers=headers, files=files, data=data)
-        resp.raise_for_status()
-        return dict(resp.json())
+    guard = FailClosedEgressGuard(client=http_client)
+    resp = guard.post(
+        endpoint,
+        sealed_cover=False,
+        timeout=timeout_sec,
+        headers=headers,
+        files=files,
+        data=data,
+    )
+    resp.raise_for_status()
+    return dict(resp.json())
 
 
 def transcribe_odia_audio(

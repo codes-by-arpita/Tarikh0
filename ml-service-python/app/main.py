@@ -5,8 +5,9 @@ from __future__ import annotations
 import ctypes
 import os
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, AsyncIterator
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
@@ -20,7 +21,7 @@ if __package__ in (None, ""):
     if _project_root not in sys.path:
         sys.path.insert(0, _project_root)
 
-from app.privacy.nipun_proxy import redact_intake, redact_sidecar
+from app.privacy.nipun_proxy import get_presidio_engines, redact_intake, redact_sidecar
 from app.schemas import (
     OcrCheckRequest,
     OcrCheckResponse,
@@ -90,10 +91,18 @@ def _get_ram_usage_mb() -> float:
     return round(rss / divisor, 2)
 
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Pre-warm local Presidio and spaCy models once during ASGI/server startup."""
+    await run_in_threadpool(get_presidio_engines)
+    yield
+
+
 app = FastAPI(
     title="NyayaTaranga ML Sidecar",
     version="0.1.0",
     description="Wave scheduling MILP solver, Nipun privacy proxy, and courtroom ASR service.",
+    lifespan=_lifespan,
 )
 
 app.add_middleware(

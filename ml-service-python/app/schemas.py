@@ -51,12 +51,17 @@ class SolveWavesResponse(StrictSchema):
     """Response payload containing optimized wave assignments and metrics."""
 
     solve_time_ms: float = Field(..., ge=0.0)
+    status: StrictInt = 0
+    mip_gap: float = Field(default=0.0, ge=0.0)
     clashes_before: StrictInt = Field(..., ge=0)
     clashes_after: StrictInt = Field(..., ge=0)
     blocks_before: StrictInt = Field(..., ge=0)
     blocks_after: StrictInt = Field(..., ge=0)
     ready_count: StrictInt = Field(..., ge=0)
     passover_count: StrictInt = Field(..., ge=0)
+    pulled_standby_cnr: Optional[StrictStr] = None
+    baselines: Optional[dict[str, dict[str, Any]]] = None
+    change_log: list[dict[str, Any]] = Field(default_factory=list)
     waves: list[dict[str, Any]]
 
 
@@ -67,7 +72,9 @@ class ReoptimizeRequest(StrictSchema):
     court_id: StrictStr = Field(..., min_length=1)
     delta_min: StrictInt
     current_wave_index: StrictInt = Field(..., ge=0)
+    affected_cnr: Optional[StrictStr] = None
     standby_cnrs: list[StrictStr]
+    locked_cnrs: list[StrictStr] = Field(default_factory=list)
     current_schedule: list[dict[str, Any]]
 
 
@@ -83,6 +90,8 @@ class RedactResponse(StrictSchema):
 
     redacted_text: StrictStr
     sealed_cover: StrictBool
+    egress_blocked: StrictBool = False
+    route: StrictStr = "STANDARD"
     entities_masked_count: StrictInt = Field(..., ge=0)
     egress_bytes: StrictInt = Field(..., ge=0)
     masked_entities: list[dict[str, Any]]
@@ -216,6 +225,7 @@ class SidecarSolveResponse(StrictSchema):
     effectiveHearingsAfter: float = Field(..., ge=0.0)
     pulledStandbyCnr: Optional[StrictStr] = None
     sourceMode: Literal["LIVE_ENGINE", "SANDBOX_ADAPTER_v2026.12"] = "LIVE_ENGINE"
+    baselines: Optional[dict[str, dict[str, Any]]] = None
     waves: list[SidecarWaveSlotDto] = Field(default_factory=list)
     overflowCases: list[StrictStr] = Field(default_factory=list)
 
