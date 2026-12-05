@@ -30,7 +30,7 @@ import {
   MOCK_INTAKE_EVAL,
   type LegalAidApplication,
 } from "../mocks/contractMocks";
-import { evaluateIntake, reloadRules } from "../services/apiClient";
+import { evaluateIntake, reloadRules, resolveApiUrl } from "../services/apiClient";
 import type { IntakeEvaluationResponse, SourceMode } from "../types/contracts";
 
 type DetailTab = "details" | "voice" | "statutory" | "privacy";
@@ -672,7 +672,7 @@ export function LegalAidIntakePage() {
 
                 {!offlineFallback && evalResult.lsmsPacketUrl ? (
                   <a
-                    href={evalResult.lsmsPacketUrl}
+                    href={resolveApiUrl(evalResult.lsmsPacketUrl)}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-[#0f4c5c] hover:underline"

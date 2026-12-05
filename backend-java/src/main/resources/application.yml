@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${PORT:${SERVER_PORT:8080}}
 
 spring:
   application:
@@ -9,7 +9,7 @@ spring:
       max-file-size: 15MB
       max-request-size: 20MB
   datasource:
-    url: jdbc:sqlite:./data/tarikh0.db?journal_mode=WAL&busy_timeout=5000&foreign_keys=ON
+    url: jdbc:sqlite:${TARIKH0_DB_PATH:./data/tarikh0.db}?journal_mode=WAL&busy_timeout=5000&foreign_keys=ON
     driver-class-name: org.sqlite.JDBC
     hikari:
       maximum-pool-size: 1
@@ -34,9 +34,9 @@ management:
 
 tarikh0:
   sidecar:
-    base-url: http://localhost:8000
-    connect-timeout-ms: 3000
-    read-timeout-ms: 10000
+    base-url: ${TARIKH0_SIDECAR_BASE_URL:http://localhost:8000}
+    connect-timeout-ms: ${TARIKH0_SIDECAR_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${TARIKH0_SIDECAR_READ_TIMEOUT_MS:45000}
   rules:
     path: ${TARIKH0_RULES_PATH:../config/rules/odisha_rules_v2026_12.yaml}
   cors:

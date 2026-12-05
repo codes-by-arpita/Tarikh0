@@ -22,8 +22,18 @@ public class RestClientConfig {
         factory.setConnectTimeout(Duration.ofMillis(connectTimeoutMs));
         factory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
 
+        String normalizedBaseUrl = baseUrl == null ? "" : baseUrl.trim();
+        while (normalizedBaseUrl.endsWith("/")) {
+            normalizedBaseUrl = normalizedBaseUrl.substring(0, normalizedBaseUrl.length() - 1);
+        }
+        if (!normalizedBaseUrl.isEmpty()
+                && !normalizedBaseUrl.startsWith("http://")
+                && !normalizedBaseUrl.startsWith("https://")) {
+            normalizedBaseUrl = "http://" + normalizedBaseUrl;
+        }
+
         return RestClient.builder()
-                .baseUrl(baseUrl)
+                .baseUrl(normalizedBaseUrl)
                 .requestFactory(factory)
                 .build();
     }

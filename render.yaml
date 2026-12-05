@@ -1,0 +1,86 @@
+# Render Blueprint for Tarikh'0
+# Deploy directly from Render Dashboard -> Blueprints -> New Blueprint Instance.
+# Default plans use Render Free tier so the full 3-service stack deploys with $0 cost.
+# For production persistence & private networking, see the inline comments on `ml-service` and `backend`.
+
+services:
+  # 1. Python FastAPI ML & Nipun Privacy Sidecar
+  # Production upgrade note: change `type: web` + `plan: free` to `type: pserv` + `plan: starter`
+  # to isolate the sidecar on Render's private network, and switch `backend` to `property: hostport`.
+  - type: web
+    name: tarikh0-ml
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: ml-service-python
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_HOST
+        value: 0.0.0.0
+      - key: SPACY_MODEL
+        value: en_core_web_sm
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DEFAULT_VC_BOOTH_CAP
+        value: "3"
+      - key: SOLVER_TIME_LIMIT_MS
+        value: "5000"
+      - key: ASR_DEFAULT_LANGUAGE
+        value: od-IN
+      - key: ASR_TIMEOUT_SECONDS
+        value: "30"
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: SARVAM_ASR_MODEL
+        value: saarika:v2
+
+  # 2. Spring Boot Single-Gateway & SQLite WAL Persistence
+  # Production upgrade note: on `starter`+, add a persistent disk mounted at `/app/data`:
+  #   disk:
+  #     name: tarikh0-sqlite
+  #     mountPath: /app/data
+  #     sizeGB: 1
+  - type: web
+    name: tarikh0-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend-java
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: TARIKH0_SIDECAR_BASE_URL
+        fromService:
+          type: web
+          name: tarikh0-ml
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: TARIKH0_SIDECAR_CONNECT_TIMEOUT_MS
+        value: "10000"
+      - key: TARIKH0_SIDECAR_READ_TIMEOUT_MS
+        value: "60000"
+      - key: TARIKH0_CORS_ALLOWED_ORIGIN_PATTERNS
+        value: "https://*.onrender.com,http://localhost:5173,http://127.0.0.1:5173"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:InitialRAMPercentage=25.0 -XX:MaxRAMPercentage=70.0 -XX:+UseSerialGC"
+
+  # 3. React + Vite PWA Static Frontend (always free on Render CDN)
+  - type: web
+    name: tarikh0-frontend
+    runtime: static
+    region: singapore
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_BASE
+        fromService:
+          type: web
+          name: tarikh0-backend
+          envVarKey: RENDER_EXTERNAL_URL
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

@@ -30,7 +30,7 @@ import {
   subscribeCorridorSync,
 } from "../lib/indexedDb";
 import { MOCK_DOCKET_UPLOAD, MOCK_WAVE_SCHEDULE } from "../mocks/contractMocks";
-import { ensureLiveDocket, optimizeWaves } from "../services/apiClient";
+import { ensureLiveDocket, optimizeWaves, resolveApiUrl } from "../services/apiClient";
 import type {
   CaseRecord,
   DocketUploadResponse,
@@ -382,7 +382,7 @@ export function WaveSchedulerPage() {
 
             {!isOfflineOrSandbox && schedule.sourceMode === "LIVE_ENGINE" ? (
               <a
-                href={schedule.pdfUrl || `/api/dockets/${encodeURIComponent(docket.docketId)}/pdf`}
+                href={resolveApiUrl(schedule.pdfUrl || `/api/dockets/${encodeURIComponent(docket.docketId)}/pdf`)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"

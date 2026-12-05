@@ -35,8 +35,18 @@ import type {
   WaveScheduleResponse,
 } from "../types/contracts";
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? "";
+const API_BASE = (import.meta.env.VITE_API_BASE ?? "").replace(/\/+$/, "");
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === "true";
+
+export function resolveApiUrl(path: string): string {
+  if (!path || /^https?:\/\//i.test(path) || path.startsWith("#")) {
+    return path;
+  }
+  if (!API_BASE) {
+    return path;
+  }
+  return `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
+}
 
 export class ApiHttpError extends Error {
   status: number;

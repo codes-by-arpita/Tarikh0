@@ -8,7 +8,7 @@ import { StatutoryGateGrid } from "../components/intake/StatutoryGateGrid";
 import { HonestyLedgerBadge } from "../components/layout/HonestyLedgerBadge";
 import { StatusBanners } from "../components/layout/StatusBanners";
 import { INTAKE_PRESET_FIXTURES, MOCK_INTAKE_EVAL } from "../mocks/contractMocks";
-import { evaluateIntake, reloadRules } from "../services/apiClient";
+import { evaluateIntake, reloadRules, resolveApiUrl } from "../services/apiClient";
 import type { IntakeEvaluationRequest, IntakeEvaluationResponse } from "../types/contracts";
 
 export function DlsaIntakeInspector() {
@@ -99,7 +99,7 @@ export function DlsaIntakeInspector() {
           <HonestyLedgerBadge mode={result.sourceMode} label="Presidio + YAML" />
           {!offlineFallback && result.lsmsPacketUrl && (
             <a
-              href={result.lsmsPacketUrl}
+              href={resolveApiUrl(result.lsmsPacketUrl)}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"

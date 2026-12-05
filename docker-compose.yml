@@ -1,0 +1,73 @@
+services:
+  ml-service:
+    build:
+      context: ./ml-service-python
+      dockerfile: Dockerfile
+    container_name: tarikh0-ml
+    expose:
+      - "8000"
+    environment:
+      APP_ENV: production
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+      LOG_LEVEL: INFO
+      SPACY_MODEL: en_core_web_sm
+      DEFAULT_VC_BOOTH_CAP: ${DEFAULT_VC_BOOTH_CAP:-3}
+      SOLVER_TIME_LIMIT_MS: ${SOLVER_TIME_LIMIT_MS:-5000}
+      ASR_DEFAULT_LANGUAGE: ${ASR_DEFAULT_LANGUAGE:-od-IN}
+      ASR_TIMEOUT_SECONDS: ${ASR_TIMEOUT_SECONDS:-30}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_ASR_MODEL: ${SARVAM_ASR_MODEL:-saarika:v2}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend-java
+      dockerfile: Dockerfile
+    container_name: tarikh0-backend
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      SERVER_PORT: 8080
+      TARIKH0_SIDECAR_BASE_URL: http://ml-service:8000
+      TARIKH0_RULES_PATH: /app/config/rules/odisha_rules_v2026_12.yaml
+    volumes:
+      - tarikh0-data:/app/data
+      - ./config/rules:/app/config/rules:ro
+    depends_on:
+      ml-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: tarikh0-frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  tarikh0-data:

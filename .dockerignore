@@ -1,0 +1,15 @@
+.git
+.gitignore
+.pytest_cache
+docs
+fixtures
+data/*.db*
+*.md
+start.ps1
+start.sh
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+**/target
+**/dist
