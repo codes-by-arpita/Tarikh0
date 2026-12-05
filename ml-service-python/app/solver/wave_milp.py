@@ -63,7 +63,7 @@ BAILEY_WELCH_WAVE_MINUTES: int = 66
 WAVE_WEIGHTS: tuple[float, ...] = (1.00, 0.96, 0.92, 0.88, 0.84, 0.80)
 TIER1_MORNING_BOOST: float = 1.25
 
-DEFAULT_TIER_WEIGHTS: dict[int, float] = {1: 10.0, 2: 5.0, 3: 2.0, 4: 1.0}
+DEFAULT_TIER_WEIGHTS: dict[int, float] = {1: 750.0, 2: 105.0, 3: 14.0, 4: 1.0}
 DEFAULT_LAMBDA_HOP: float = 0.20
 SOLVE_TIME_LIMIT_SEC: float = 1.25
 REOPT_TIME_LIMIT_SEC: float = 0.45
@@ -74,12 +74,14 @@ GENERIC_PROSECUTORS: frozenset[str] = frozenset(
     {
         "PP",
         "APP",
+        "P P",
+        "A P P",
         "STATE",
+        "STATE OF ODISHA",
         "PUBLIC PROSECUTOR",
-        "ADDL. PP",
         "ADDL PP",
-        "GOVT. PLEADER",
         "GOVT PLEADER",
+        "UNREPRESENTED",
     }
 )
 
@@ -100,13 +102,13 @@ _STAGE_FALLBACK_MINUTES: dict[str, int] = {
     "APPEARANCE": 6,
     "NOTICE": 6,
     "ADMISSION": 6,
-    "BAIL": 18,
-    "URGENT": 18,
-    "CHARGE": 15,
+    "BAIL": 15,
+    "URGENT": 15,
+    "CHARGE": 18,
     "IA": 15,
-    "EVIDENCE": 32,
-    "FINAL_ARGS": 40,
-    "ARGUMENTS": 40,
+    "EVIDENCE": 30,
+    "FINAL_ARGS": 35,
+    "ARGUMENTS": 35,
 }
 
 
@@ -118,23 +120,26 @@ def _get_default_vc_booth_cap() -> int:
         return 3
 
 
+def _normalize_advocate(advocate: str) -> str:
+    return " ".join(advocate.strip().upper().split())
+
+
 def _is_generic_prosecutor(advocate: str) -> bool:
-    norm = " ".join(advocate.strip().upper().split())
+    norm = " ".join(advocate.strip().upper().replace(".", " ").split())
     return norm in GENERIC_PROSECUTORS
 
 
 def _effective_advocates(case: CaseInput) -> list[str]:
-    """Return deduplicated named advocates for clash/consolidation, excluding generic prosecutors."""
-    raw = case.advocate_ids if "advocate_ids" in case.model_fields_set else [case.advocate_id]
-    if not raw and case.advocate_id and not _is_generic_prosecutor(case.advocate_id):
-        # Fallback if advocate_ids was omitted/defaulted on a non-prosecutor single-advocate CaseInput
-        if "advocate_ids" not in case.model_fields_set:
-            raw = [case.advocate_id]
+    """Return normalized deduplicated named advocates, treating explicit [] as empty."""
+    if case.advocate_ids is not None:
+        raw = case.advocate_ids
+    else:
+        raw = [case.advocate_id] if case.advocate_id else []
     seen: list[str] = []
     for adv in raw:
-        cleaned = adv.strip()
-        if cleaned and not _is_generic_prosecutor(cleaned) and cleaned not in seen:
-            seen.append(cleaned)
+        norm = _normalize_advocate(adv)
+        if norm and not _is_generic_prosecutor(norm) and norm not in seen:
+            seen.append(norm)
     return seen
 
 
@@ -145,7 +150,8 @@ def _priority_weight(case: CaseInput, tier_weights: dict[str | int, float]) -> f
         tier_weights.get(case.urgency_tier, default_val),
     )
     tier_base = max(0.01, float(raw))
-    age_norm = min(max(2026 - case.filing_year, 0) / 10.0, 1.0)
+    current_year = date.today().year
+    age_norm = min(max(current_year - case.filing_year, 0) / 10.0, 1.0)
     adj_norm = min(max(case.adjournments_used, 0) / 5.0, 1.0)
     stage_mat = STAGE_MATURITY.get(case.stage.strip().upper(), 0.1)
     tie_break = 0.40 * age_norm + 0.35 * adj_norm + 0.20 * stage_mat
@@ -153,16 +159,17 @@ def _priority_weight(case: CaseInput, tier_weights: dict[str | int, float]) -> f
 
 
 def _duration_factor(est_minutes: int) -> float:
-    return min(2.0, 0.85 * (max(1, est_minutes) / 15.0) + 0.15)
+    return 0.995 * (max(1, est_minutes) / 15.0) + 0.005
 
 
 def _build_schedule_reason(case: CaseInput) -> str:
+    current_year = date.today().year
     parts: list[str] = [f"Tier {case.urgency_tier}"]
     if case.needs_jail_vc:
         parts.append("Custody/Jail-VC")
     elif case.urgency_tier == 1:
         parts.append("Urgent/Bail")
-    if case.filing_year <= 2021:
+    if case.filing_year <= current_year - 5:
         parts.append(f"{case.filing_year} arrear")
     if case.adjournments_used > 0:
         noun = "adjournment" if case.adjournments_used == 1 else "adjournments"
@@ -217,7 +224,8 @@ def _greedy_fallback(
             continue
         min_w = min_wave_by_cnr.get(case.cnr, wave_indices[0])
         if case.notified_locked and case.notified_wave is not None:
-            min_w = max(min_w, case.notified_wave)
+            clamped_nw = max(0, min(NUM_WAVES - 1, case.notified_wave))
+            min_w = max(min_w, clamped_nw)
         for w in wave_indices:
             if w < min_w:
                 continue
@@ -304,7 +312,8 @@ def _run_bailey_welch_milp(
     for i, case in enumerate(cases):
         min_w = min_waves.get(case.cnr, wave_indices[0])
         if case.notified_locked and case.notified_wave is not None:
-            min_w = max(min_w, case.notified_wave)
+            clamped_nw = max(0, min(NUM_WAVES - 1, case.notified_wave))
+            min_w = max(min_w, clamped_nw)
         pin_w = pinned.get(case.cnr)
         is_tier1 = case.urgency_tier == 1
         dur_factor = _duration_factor(case.est_minutes)
@@ -423,7 +432,7 @@ def _run_bailey_welch_milp(
             wave_indices=wave_indices,
             court_wave_caps=caps,
             min_wave_by_cnr=min_waves,
-            pinned_cnr_wave=pins,
+            pinned_cnr_wave=pinned,
             default_wave_cap=default_wave_cap,
         )
 
@@ -603,7 +612,8 @@ def reoptimize_waves(
                 for item in w_dict.get("cases", []):
                     c = CaseInput(**item)
                     if c.cnr not in standby_set:
-                        current_w_adv_courts[c.advocate_id].add(c.court_id)
+                        for adv in _effective_advocates(c):
+                            current_w_adv_courts[adv].add(c.court_id)
                         if c.needs_jail_vc:
                             current_w_vc += 1
 
@@ -612,7 +622,7 @@ def reoptimize_waves(
             standby_candidates,
             key=lambda c: (
                 0 if c.court_id == request.court_id else 1,
-                c.urgency_tier,
+                -_priority_weight(c, DEFAULT_TIER_WEIGHTS),
                 -c.est_minutes,
             ),
         )
@@ -621,8 +631,11 @@ def reoptimize_waves(
                 continue
             if cand.est_minutes > freed_minutes:
                 continue
-            existing_courts = current_w_adv_courts.get(cand.advocate_id, set())
-            if any(c_id != cand.court_id for c_id in existing_courts):
+            if any(
+                c_id != cand.court_id
+                for adv in _effective_advocates(cand)
+                for c_id in current_w_adv_courts.get(adv, set())
+            ):
                 continue
             if cand.needs_jail_vc and current_w_vc >= effective_vc_cap:
                 continue
@@ -721,18 +734,24 @@ def _to_sidecar_slot(
         adj_used = meta.adjournmentsUsed
         slot_id = f"slot-{cnr}-w{wave_idx}"
         prompt = None
+        filing_year = meta.filingYear if meta.filingYear is not None else int(item.get("filing_year", date.today().year))
+        stage = meta.stage or str(item.get("stage", "Hearing"))
     elif isinstance(meta, SidecarWaveSlotDto):
         orig_tier = meta.urgencyTier
         orig_mins = meta.estMins
         adj_used = meta.adjournmentsUsed
         slot_id = meta.slotId or f"slot-{cnr}-w{wave_idx}"
         prompt = meta.judgePrivateAdjournmentPrompt
+        filing_year = meta.filingYear if meta.filingYear is not None else int(item.get("filing_year", date.today().year))
+        stage = meta.stage or str(item.get("stage", "Hearing"))
     else:
         orig_tier = int(item.get("urgency_tier", 1))
         orig_mins = int(item.get("est_minutes", 15))
-        adj_used = 0
+        adj_used = int(item.get("adjournments_used", 0))
         slot_id = f"slot-{cnr}-w{wave_idx}"
         prompt = None
+        filing_year = int(item.get("filing_year", date.today().year))
+        stage = str(item.get("stage", "Hearing"))
 
     return SidecarWaveSlotDto(
         slotId=slot_id,
@@ -749,7 +768,9 @@ def _to_sidecar_slot(
         adjournmentsUsed=adj_used,
         judgePrivateAdjournmentPrompt=prompt,
         scheduleReason=item.get("schedule_reason") or (meta.scheduleReason if isinstance(meta, SidecarWaveSlotDto) else None),
-        advocateIds=list(item.get("advocate_ids") or []),
+        advocateIds=list(item["advocate_ids"]) if item.get("advocate_ids") is not None else (list(meta.advocateIds) if isinstance(meta, SidecarWaveSlotDto) and meta.advocateIds is not None else None),
+        filingYear=filing_year,
+        stage=stage,
     )
 
 
@@ -892,9 +913,10 @@ def reoptimize_sidecar(request: SidecarReoptimizeRequest) -> SidecarSolveRespons
             cnr=slot.cnr,
             court_id=slot.courtId,
             case_type="CR_TRIAL",
-            stage="Hearing",
+            stage=slot.stage or "Hearing",
             advocate_id=slot.advocateId,
-            advocate_ids=list(slot.advocateIds) if slot.advocateIds else [slot.advocateId],
+            advocate_ids=list(slot.advocateIds) if slot.advocateIds is not None else None,
+            filing_year=slot.filingYear if slot.filingYear is not None else date.today().year,
             adjournments_used=slot.adjournmentsUsed,
             urgency_tier=min(4, max(1, slot.urgencyTier)),
             est_minutes=max(1, slot.estMins),
@@ -1019,6 +1041,7 @@ def _load_cases_from_csv(csv_path: str | Path = DEFAULT_DOCKET_CSV_PATH) -> list
 
     parsed: list[CaseInput] = []
     for row in rows:
+        cnr = row["cnr"].strip()
         stage_val = (row.get("stage") or "APPEARANCE").strip()
         raw_mins = (row.get("est_minutes") or row.get("est_mins") or "").strip()
         if raw_mins and int(raw_mins) > 0:
@@ -1026,21 +1049,52 @@ def _load_cases_from_csv(csv_path: str | Path = DEFAULT_DOCKET_CSV_PATH) -> list
         else:
             est_minutes = _STAGE_FALLBACK_MINUTES.get(stage_val.upper(), 15)
 
-        raw_ready = (row.get("readiness_status") or "UNREADY").strip().upper()
+        raw_ready = (row.get("readiness_status") or "READY").strip().upper()
         readiness: Any = "READY" if raw_ready == "READY" else "UNREADY"
         raw_status = (row.get("status") or "SCHEDULED").strip().upper()
         status_val: Any = (
             raw_status if raw_status in {"SCHEDULED", "STANDBY", "HEARD", "ADJOURNED"} else "SCHEDULED"
         )
         raw_tier = int(row.get("urgency_tier") or 3)
+        raw_year = (row.get("filing_year") or "").strip()
+        if raw_year.isdigit():
+            filing_year = int(raw_year)
+        elif len(cnr) >= 4 and cnr[-4:].isdigit():
+            filing_year = int(cnr[-4:])
+        else:
+            filing_year = date.today().year
+        adjournments_used = max(0, int((row.get("adjournments_used") or "0").strip() or "0"))
+
+        has_dual = "petitioner_adv" in row or "respondent_adv" in row
+        if has_dual:
+            raw_advs = [row.get("petitioner_adv") or "", row.get("respondent_adv") or ""]
+            advocate_ids: list[str] | None = []
+            for raw_adv in raw_advs:
+                norm_adv = _normalize_advocate(raw_adv)
+                if norm_adv and not _is_generic_prosecutor(norm_adv) and norm_adv not in advocate_ids:
+                    advocate_ids.append(norm_adv)
+            advocate_id = advocate_ids[0] if advocate_ids else "UNREPRESENTED"
+        else:
+            raw_single = (row.get("advocate_id") or "").strip()
+            norm_single = _normalize_advocate(raw_single)
+            if norm_single and not _is_generic_prosecutor(norm_single):
+                advocate_ids = [norm_single]
+                advocate_id = norm_single
+            else:
+                advocate_ids = []
+                advocate_id = "UNREPRESENTED"
+
         parsed.append(
             CaseInput(
-                cnr=row["cnr"].strip(),
+                cnr=cnr,
                 court_id=row["court_id"].strip(),
                 case_type=row["case_type"].strip(),
                 stage=stage_val,
-                advocate_id=row["advocate_id"].strip(),
-                urgency_tier=min(3, max(1, raw_tier)),
+                advocate_id=advocate_id,
+                advocate_ids=advocate_ids,
+                filing_year=filing_year,
+                adjournments_used=adjournments_used,
+                urgency_tier=min(4, max(1, raw_tier)),
                 est_minutes=est_minutes,
                 needs_jail_vc=(row.get("needs_jail_vc") or "false").strip().lower() == "true",
                 readiness_status=readiness,

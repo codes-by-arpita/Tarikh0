@@ -16,12 +16,14 @@ public final class CisRuleDeriver {
     public static final Set<String> GENERIC_PROSECUTORS = Set.of(
             "PP",
             "APP",
+            "P P",
+            "A P P",
             "STATE",
+            "STATE OF ODISHA",
             "PUBLIC PROSECUTOR",
-            "ADDL. PP",
             "ADDL PP",
-            "GOVT. PLEADER",
-            "GOVT PLEADER");
+            "GOVT PLEADER",
+            "UNREPRESENTED");
 
     private static final Set<String> TIER1_CASE_TYPES = Set.of(
             "CR_BAIL",
@@ -56,8 +58,19 @@ public final class CisRuleDeriver {
         if (advocate == null || advocate.isBlank()) {
             return false;
         }
-        String normalized = advocate.trim().toUpperCase(Locale.ROOT).replaceAll("\\s+", " ");
+        String normalized = advocate.trim()
+                .toUpperCase(Locale.ROOT)
+                .replace(".", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
         return GENERIC_PROSECUTORS.contains(normalized);
+    }
+
+    public static String normalizeAdvocateName(String advocate) {
+        if (advocate == null) {
+            return "";
+        }
+        return advocate.trim().toUpperCase(Locale.ROOT).replaceAll("\\s+", " ");
     }
 
     public static List<String> extractAdvocateIds(
@@ -84,16 +97,7 @@ public final class CisRuleDeriver {
         if (advocateIds != null && !advocateIds.isEmpty()) {
             return advocateIds.get(0);
         }
-        if (legacyAdvocateId != null && !legacyAdvocateId.isBlank()) {
-            return legacyAdvocateId.trim();
-        }
-        if (petitionerAdv != null && !petitionerAdv.isBlank()) {
-            return petitionerAdv.trim();
-        }
-        if (respondentAdv != null && !respondentAdv.isBlank()) {
-            return respondentAdv.trim();
-        }
-        return "ADV_01";
+        return "UNREPRESENTED";
     }
 
     public static int deriveUrgencyTier(
@@ -172,9 +176,8 @@ public final class CisRuleDeriver {
         if (raw == null || raw.isBlank()) {
             return;
         }
-        String trimmed = raw.trim();
-        if (!isGenericProsecutor(trimmed)) {
-            target.add(trimmed);
+        if (!isGenericProsecutor(raw)) {
+            target.add(normalizeAdvocateName(raw));
         }
     }
 

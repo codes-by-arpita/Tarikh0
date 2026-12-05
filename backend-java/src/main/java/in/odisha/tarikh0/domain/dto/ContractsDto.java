@@ -114,7 +114,45 @@ public final class ContractsDto {
             int adjournmentsUsed,
             String judgePrivateAdjournmentPrompt,
             String scheduleReason,
-            List<String> advocateIds) {
+            List<String> advocateIds,
+            Integer filingYear,
+            String stage) {
+        public WaveSlotDto(
+                String slotId,
+                String cnr,
+                String courtId,
+                int waveIndex,
+                String waveLabel,
+                String advocateId,
+                int urgencyTier,
+                int estMins,
+                boolean needsJailVc,
+                boolean notifiedLocked,
+                String status,
+                int adjournmentsUsed,
+                String judgePrivateAdjournmentPrompt,
+                String scheduleReason,
+                List<String> advocateIds) {
+            this(
+                    slotId,
+                    cnr,
+                    courtId,
+                    waveIndex,
+                    waveLabel,
+                    advocateId,
+                    urgencyTier,
+                    estMins,
+                    needsJailVc,
+                    notifiedLocked,
+                    status,
+                    adjournmentsUsed,
+                    judgePrivateAdjournmentPrompt,
+                    scheduleReason,
+                    advocateIds,
+                    2026,
+                    "Hearing");
+        }
+
         public WaveSlotDto(
                 String slotId,
                 String cnr,
@@ -144,7 +182,9 @@ public final class ContractsDto {
                     adjournmentsUsed,
                     judgePrivateAdjournmentPrompt,
                     null,
-                    advocateId != null && !advocateId.isBlank() ? List.of(advocateId) : List.of());
+                    advocateId != null && !advocateId.isBlank() ? List.of(advocateId) : List.of(),
+                    2026,
+                    "Hearing");
         }
     }
 

@@ -30,8 +30,8 @@ class CaseInput(StrictSchema):
     case_type: StrictStr = Field(..., min_length=1)
     stage: StrictStr = Field(..., min_length=1)
     advocate_id: StrictStr = Field(..., min_length=1)
-    advocate_ids: list[StrictStr] = Field(default_factory=list)
-    filing_year: StrictInt = 2026
+    advocate_ids: Optional[list[StrictStr]] = None
+    filing_year: StrictInt = Field(default_factory=lambda: date.today().year)
     adjournments_used: StrictInt = Field(default=0, ge=0)
     urgency_tier: StrictInt = Field(..., ge=1, le=4)
     est_minutes: StrictInt = Field(..., ge=1)
@@ -40,6 +40,7 @@ class CaseInput(StrictSchema):
     notified_locked: StrictBool = False
     notified_wave: Optional[StrictInt] = None
     status: Literal["SCHEDULED", "STANDBY", "HEARD", "ADJOURNED"]
+    schedule_reason: Optional[StrictStr] = None
 
 
 class SolveWavesRequest(StrictSchema):
@@ -152,19 +153,14 @@ class SidecarCaseInput(StrictSchema):
 
     def to_solver_case(self) -> CaseInput:
         """Convert Java CaseRecordDto into internal MILP CaseInput."""
-        advs = (
-            list(self.advocateIds)
-            if self.advocateIds is not None
-            else [self.advocateId]
-        )
         return CaseInput(
             cnr=self.cnr,
             court_id=self.courtId,
             case_type=self.caseType,
             stage=self.stage,
             advocate_id=self.advocateId,
-            advocate_ids=advs,
-            filing_year=self.filingYear if self.filingYear is not None else 2026,
+            advocate_ids=list(self.advocateIds) if self.advocateIds is not None else None,
+            filing_year=self.filingYear if self.filingYear is not None else date.today().year,
             adjournments_used=self.adjournmentsUsed,
             urgency_tier=min(4, max(1, self.urgencyTier)),
             est_minutes=max(1, self.estMins),
@@ -197,7 +193,9 @@ class SidecarWaveSlotDto(StrictSchema):
     adjournmentsUsed: StrictInt = Field(default=0, ge=0)
     judgePrivateAdjournmentPrompt: Optional[StrictStr] = None
     scheduleReason: Optional[StrictStr] = None
-    advocateIds: list[StrictStr] = Field(default_factory=list)
+    advocateIds: Optional[list[StrictStr]] = None
+    filingYear: Optional[StrictInt] = None
+    stage: Optional[StrictStr] = None
 
 
 class SidecarSolveRequest(StrictSchema):

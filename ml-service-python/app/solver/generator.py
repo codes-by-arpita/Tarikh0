@@ -74,19 +74,21 @@ GENERIC_PROSECUTORS: frozenset[str] = frozenset(
     {
         "PP",
         "APP",
+        "P P",
+        "A P P",
         "STATE",
+        "STATE OF ODISHA",
         "PUBLIC PROSECUTOR",
-        "ADDL. PP",
         "ADDL PP",
-        "GOVT. PLEADER",
         "GOVT PLEADER",
+        "UNREPRESENTED",
     }
 )
 
 
 def _named_advocates_from_item(item: dict) -> list[str]:
     raw_list = item.get("advocate_ids")
-    if isinstance(raw_list, list) and len(raw_list) > 0:
+    if isinstance(raw_list, list):
         candidates = [str(a).strip() for a in raw_list]
     else:
         single = item.get("advocate_id")
@@ -94,8 +96,9 @@ def _named_advocates_from_item(item: dict) -> list[str]:
     out: list[str] = []
     for adv in candidates:
         norm = " ".join(adv.upper().split())
-        if adv and norm not in GENERIC_PROSECUTORS and adv not in out:
-            out.append(adv)
+        prosecutor_norm = " ".join(adv.upper().replace(".", " ").split())
+        if norm and prosecutor_norm not in GENERIC_PROSECUTORS and norm not in out:
+            out.append(norm)
     return out
 
 
@@ -134,11 +137,12 @@ def compute_baseline_metrics(cases: Sequence[CaseInput], vc_booth_cap: int) -> t
     advocate_courts: dict[str, set[str]] = defaultdict(set)
     vc_count = 0
     for case in cases:
-        raw_advs = case.advocate_ids if "advocate_ids" in case.model_fields_set else [case.advocate_id]
+        raw_advs = case.advocate_ids if case.advocate_ids is not None else ([case.advocate_id] if case.advocate_id else [])
         for adv in raw_advs:
             norm = " ".join(adv.strip().upper().split())
-            if adv.strip() and norm not in GENERIC_PROSECUTORS:
-                advocate_courts[adv.strip()].add(case.court_id)
+            prosecutor_norm = " ".join(adv.strip().upper().replace(".", " ").split())
+            if norm and prosecutor_norm not in GENERIC_PROSECUTORS:
+                advocate_courts[norm].add(case.court_id)
         if case.needs_jail_vc:
             vc_count += 1
 
@@ -348,7 +352,6 @@ def generate_and_export_split_cis_and_readiness(
 ) -> tuple[Path, Path]:
     """Generate pure e-Courts CIS CSV and external sidecar readiness JSON feed."""
     rng = np.random.default_rng(seed)
-    courts = _build_court_ids(num_courts)
     advocates = [f"ADV-{i:02d}" for i in range(1, num_advocates + 1)]
     cases = generate_odisha_docket(
         seed=seed,

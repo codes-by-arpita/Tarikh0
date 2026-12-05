@@ -23,10 +23,11 @@ type MatrixViewMode = "overview" | "detailed";
 const WAVE_COLUMNS: WaveLabel[] = ["10:30", "11:30", "12:30", "14:00", "15:00", "16:00"];
 const WAVE_CAPACITY_MIN = 66;
 
-const TIER_BORDER: Record<1 | 2 | 3, string> = {
+const TIER_BORDER: Record<1 | 2 | 3 | 4, string> = {
   1: "border-l-[3px] border-l-rose-600",
   2: "border-l-[3px] border-l-amber-500",
   3: "border-l-[3px] border-l-slate-400",
+  4: "border-l-[3px] border-l-slate-300",
 };
 
 export function WaveMatrixGrid({

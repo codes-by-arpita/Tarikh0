@@ -79,10 +79,14 @@ export function WaveSchedulerPage() {
     const load = () => {
       void Promise.all([loadCachedDocketUpload(), loadCachedWaveSchedule()])
         .then(([cachedDocket, cachedSchedule]) => {
-          if (cachedDocket && cachedDocket.sourceMode === "LIVE_ENGINE") {
+          if (cachedDocket && cachedDocket.docketId !== MOCK_DOCKET_UPLOAD.docketId) {
             setDocket(cachedDocket);
           }
-          if (cachedSchedule && cachedSchedule.sourceMode === "LIVE_ENGINE") {
+          if (
+            cachedSchedule &&
+            cachedSchedule.sourceMode === "LIVE_ENGINE" &&
+            (!cachedDocket || cachedSchedule.docketId === cachedDocket.docketId)
+          ) {
             setSchedule(cachedSchedule);
             setHasCachedSchedule(true);
           }
@@ -416,7 +420,7 @@ export function WaveSchedulerPage() {
 
       {/* Success / Error Feedback Only (Offline state is in calm header pill) */}
       <StatusBanners
-        offlineFallback={false}
+        offlineFallback={offlineFallback}
         successMessage={
           approvedAt
             ? `Schedule signed off locally at ${approvedAt} IST and synced to Corridor Display.`

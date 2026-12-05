@@ -41,11 +41,14 @@ class CisRuleDeriverAndEnrichmentTest {
         assertThat(CisRuleDeriver.deriveEstMins(null, "C.S.", "ARGUMENTS")).isEqualTo(35);
         assertThat(CisRuleDeriver.deriveEstMins(null, "CR_BAIL", "APPEARANCE")).isEqualTo(15);
 
-        List<String> crimAdvs = CisRuleDeriver.extractAdvocateIds("ADV_01", "APP", null);
+        List<String> crimAdvs = CisRuleDeriver.extractAdvocateIds("ADV_01", "APP.", null);
         assertThat(crimAdvs).containsExactly("ADV_01");
 
-        List<String> bothAdvs = CisRuleDeriver.extractAdvocateIds("ADV_01", "ADV_02", null);
-        assertThat(bothAdvs).containsExactly("ADV_01", "ADV_02");
+        assertThat(CisRuleDeriver.extractAdvocateIds("P.P.", "A.P.P.", "State of Odisha")).isEmpty();
+        assertThat(CisRuleDeriver.primaryAdvocateId(List.of(), null, "APP.", null)).isEqualTo("UNREPRESENTED");
+
+        List<String> bothAdvs = CisRuleDeriver.extractAdvocateIds("Adv.  Mohanty", "ADV_02", null);
+        assertThat(bothAdvs).containsExactly("ADV. MOHANTY", "ADV_02");
     }
 
     @Test

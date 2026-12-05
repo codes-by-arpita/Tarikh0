@@ -45,7 +45,7 @@ public class WaveScheduleService {
     private static final String[] WAVE_LABELS = {"10:30", "11:30", "12:30", "14:00", "15:00", "16:00"};
 
     private static final Map<String, Double> DEFAULT_TIER_WEIGHTS = Map.of(
-            "1", 10.0, "2", 5.0, "3", 2.0, "4", 1.0);
+            "1", 750.0, "2", 105.0, "3", 14.0, "4", 1.0);
     private static final int DEFAULT_VC_BOOTH_CAP = 3;
     private static final double DEFAULT_WAVE_BUFFER = 1.1;
     private static final PersistedMetrics DEFAULT_METRICS = new PersistedMetrics(
@@ -288,7 +288,7 @@ public class WaveScheduleService {
                     s.courtId(),
                     s.waveIndex(),
                     s.waveLabel() != null ? s.waveLabel() : formatWaveLabel(s.waveIndex()),
-                    s.advocateId() != null ? s.advocateId() : (c != null ? c.getAdvocateId() : "ADV_01"),
+                    s.advocateId() != null ? s.advocateId() : (c != null ? c.getAdvocateId() : "UNREPRESENTED"),
                     s.urgencyTier() > 0 ? s.urgencyTier() : (c != null ? c.getUrgencyTier() : 3),
                     s.estMins() > 0 ? s.estMins() : (c != null ? c.getEstMins() : 15),
                     c != null ? c.isNeedsJailVc() : s.needsJailVc(),
@@ -299,7 +299,9 @@ public class WaveScheduleService {
                     s.scheduleReason(),
                     s.advocateIds() != null && !s.advocateIds().isEmpty()
                             ? s.advocateIds()
-                            : (c != null ? CisIngestionService.parseCsvList(c.getAdvocateIdsCsv(), c.getAdvocateId()) : List.of())));
+                            : (c != null ? CisIngestionService.parseCsvList(c.getAdvocateIdsCsv(), c.getAdvocateId()) : List.of()),
+                    s.filingYear() != null ? s.filingYear() : (c != null && c.getFilingYear() != null ? c.getFilingYear() : 2026),
+                    s.stage() != null && !s.stage().isBlank() ? s.stage() : (c != null ? c.getStage() : "Hearing")));
         }
         return List.copyOf(result);
     }
@@ -327,7 +329,7 @@ public class WaveScheduleService {
                 entity.getCourtId(),
                 entity.getWaveIndex(),
                 entity.getWaveLabel(),
-                c != null ? c.getAdvocateId() : "ADV_01",
+                c != null ? c.getAdvocateId() : "UNREPRESENTED",
                 c != null ? c.getUrgencyTier() : 3,
                 c != null ? c.getEstMins() : 15,
                 c != null && c.isNeedsJailVc(),
@@ -336,7 +338,9 @@ public class WaveScheduleService {
                 adjournments,
                 buildPrivateAdjournmentPrompt(caseType, adjournments),
                 entity.getScheduleReason(),
-                c != null ? CisIngestionService.parseCsvList(c.getAdvocateIdsCsv(), c.getAdvocateId()) : List.of());
+                c != null ? CisIngestionService.parseCsvList(c.getAdvocateIdsCsv(), c.getAdvocateId()) : List.of(),
+                c != null && c.getFilingYear() != null ? c.getFilingYear() : 2026,
+                c != null && c.getStage() != null ? c.getStage() : "Hearing");
     }
 
     private static CaseRecordDto toDto(CaseRecordEntity e) {

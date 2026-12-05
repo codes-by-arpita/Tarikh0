@@ -36,9 +36,10 @@ public class WaveCauseListExporter {
 
         List<WaveSlotDto> slots = schedule.waves() == null ? List.of() : schedule.waves();
         Map<String, Map<String, List<WaveSlotDto>>> grouped = slots.stream()
-                .sorted(Comparator.comparing(WaveSlotDto::courtId).thenComparingInt(WaveSlotDto::waveIndex))
+                .sorted(Comparator.comparing((WaveSlotDto s) -> safe(s.courtId()))
+                        .thenComparingInt(WaveSlotDto::waveIndex))
                 .collect(Collectors.groupingBy(
-                        WaveSlotDto::courtId,
+                        s -> safe(s.courtId()),
                         TreeMap::new,
                         Collectors.groupingBy(
                                 slot -> formatWaveBucket(slot.waveIndex(), slot.waveLabel()),

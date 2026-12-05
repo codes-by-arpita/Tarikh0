@@ -11,9 +11,7 @@ import in.odisha.tarikh0.domain.entity.DocketEntity;
 import in.odisha.tarikh0.pdf.OrissaEFilingValidator;
 import in.odisha.tarikh0.repository.CaseRecordRepository;
 import in.odisha.tarikh0.repository.DocketRepository;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -290,10 +288,12 @@ public class CisIngestionService {
                         : (upperLine.contains("NSTEP_PENDING") ? "NSTEP_PENDING" : "HRMS_E_SUMMONS");
                 String readiness = upperLine.contains("UNREADY") ? "UNREADY_SUMMONS" : "READY";
                 int estMins = defaultDurationForStage(stage);
+                int urgencyTier = CisRuleDeriver.deriveUrgencyTier(
+                        null, false, caseType, List.of(), extractFilingYearFromCnr(cnr));
 
                 cases.add(normalizeWithBnssSec35Gate(
                         cnr, courtId, caseType, stage, advocateId,
-                        2, estMins, false, readiness, summonsSource, null, 0));
+                        urgencyTier, estMins, false, readiness, summonsSource, null, 0));
             }
         } catch (IOException ex) {
             throw new IllegalArgumentException("Failed to parse CIS tabular PDF: " + ex.getMessage(), ex);

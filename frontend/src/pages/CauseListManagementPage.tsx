@@ -170,11 +170,16 @@ export function CauseListManagementPage() {
     setErrorMsg(null);
     setBusy(true);
     try {
-      const raw = JSON.parse(await file.text()) as Array<Record<string, unknown>>;
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!Array.isArray(parsed)) {
+        setErrorMsg("Readiness JSON must be an array of case enrichment objects.");
+        return;
+      }
+      const raw = parsed as Array<Record<string, unknown>>;
       const items: DocketEnrichItem[] = raw
-        .filter((row) => typeof row.cnr === "string" && row.cnr.trim().length > 0)
+        .filter((row) => row && typeof row === "object" && typeof row.cnr === "string" && row.cnr.trim().length > 0)
         .map((row) => ({
-          cnr: String(row.cnr),
+          cnr: String(row.cnr).trim(),
           readinessStatus: (row.readinessStatus ?? row.readiness_status) as string | undefined,
           summonsSource: (row.summonsSource ?? row.summons_source) as string | undefined,
           passoverReason: (row.passoverReason ?? row.passover_reason ?? null) as string | null,
@@ -183,6 +188,10 @@ export function CauseListManagementPage() {
           notifiedWave: (row.notifiedWave ?? row.notified_wave ?? null) as number | null,
           inCustody: (row.inCustody ?? row.in_custody) as boolean | undefined,
         }));
+      if (items.length === 0) {
+        setErrorMsg("Readiness JSON contained no valid records with a non-blank 'cnr'.");
+        return;
+      }
       const enriched = await enrichDocket(docket.docketId, items, docket);
       setDocket(enriched.data);
       setOfflineFallback(enriched.offlineFallback);
@@ -266,6 +275,7 @@ export function CauseListManagementPage() {
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
+                e.target.value = "";
                 if (f) void handleFileUpload(f);
               }}
             />
@@ -276,6 +286,7 @@ export function CauseListManagementPage() {
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
+                e.target.value = "";
                 if (f) void handleReadinessFeedUpload(f);
               }}
             />

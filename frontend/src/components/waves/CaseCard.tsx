@@ -15,10 +15,11 @@ interface CaseCardProps {
   onSelect: (slot: WaveSlot) => void;
 }
 
-const TIER_BORDER: Record<1 | 2 | 3, string> = {
+const TIER_BORDER: Record<1 | 2 | 3 | 4, string> = {
   1: "border-l-[3px] border-l-rose-600",
   2: "border-l-[3px] border-l-amber-500",
   3: "border-l-[3px] border-l-slate-400",
+  4: "border-l-[3px] border-l-slate-300",
 };
 
 export const CaseCard = memo(function CaseCard({

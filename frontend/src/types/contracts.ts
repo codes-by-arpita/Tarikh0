@@ -8,7 +8,7 @@ export interface CaseRecord {
   caseType: string;
   stage: "APPEARANCE" | "BAIL" | "CHARGE" | "EVIDENCE" | "FINAL_ARGS";
   advocateId: string;
-  urgencyTier: 1 | 2 | 3;
+  urgencyTier: 1 | 2 | 3 | 4;
   estMins: number;
   needsJailVc: boolean;
   readinessStatus:
@@ -71,7 +71,7 @@ export interface WaveSlot {
   waveIndex: number;
   waveLabel: WaveLabel;
   advocateId: string;
-  urgencyTier: 1 | 2 | 3;
+  urgencyTier: 1 | 2 | 3 | 4;
   estMins: number;
   needsJailVc: boolean;
   notifiedLocked: boolean;
