@@ -25,9 +25,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,8 +41,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class WaveScheduleService {
 
+    private static final Logger log = LoggerFactory.getLogger(WaveScheduleService.class);
+    private static final String[] WAVE_LABELS = {"10:30", "11:30", "12:30", "14:00", "15:00", "16:00"};
+
     private static final Map<String, Double> DEFAULT_TIER_WEIGHTS = Map.of(
-            "1", 10.0, "2", 5.0, "3", 2.0, "4", 1.0);
+            "1", 750.0, "2", 105.0, "3", 14.0, "4", 1.0);
     private static final int DEFAULT_VC_BOOTH_CAP = 3;
     private static final double DEFAULT_WAVE_BUFFER = 1.1;
     private static final PersistedMetrics DEFAULT_METRICS = new PersistedMetrics(
@@ -173,8 +179,10 @@ public class WaveScheduleService {
     private List<String> extractStandbyPool(
             List<CaseRecordEntity> caseEntities,
             List<WaveSlotEntity> currentSlotEntities) {
-        Set<String> completedCnrs = currentSlotEntities.stream()
-                .filter(s -> "COMPLETED".equalsIgnoreCase(s.getStatus()))
+        Set<String> activeOrCompletedCnrs = currentSlotEntities.stream()
+                .filter(s -> "HEARD".equalsIgnoreCase(s.getStatus())
+                        || "COMPLETED".equalsIgnoreCase(s.getStatus())
+                        || "SCHEDULED".equalsIgnoreCase(s.getStatus()))
                 .map(WaveSlotEntity::getCnr)
                 .collect(Collectors.toSet());
 
@@ -185,7 +193,7 @@ public class WaveScheduleService {
         Set<String> standbyPool = new LinkedHashSet<>();
         for (MoharirCheckinEntity checkin : moharirCheckinRepository.findByCnrIn(allCnrs)) {
             if (checkin.isPartyPresent() && checkin.isWitnessPresent()
-                    && !completedCnrs.contains(checkin.getCnr())) {
+                    && !activeOrCompletedCnrs.contains(checkin.getCnr())) {
                 standbyPool.add(checkin.getCnr());
             }
         }
@@ -202,7 +210,7 @@ public class WaveScheduleService {
             throw new IllegalArgumentException("docketId must not be blank.");
         }
         return docketRepository.findById(docketId)
-                .orElseThrow(() -> new IllegalArgumentException("Docket not found: " + docketId));
+                .orElseThrow(() -> new NoSuchElementException("Docket not found: " + docketId));
     }
 
     private void persistSchedule(
@@ -226,6 +234,7 @@ public class WaveScheduleService {
             entity.setWaveLabel(dto.waveLabel() != null ? dto.waveLabel() : formatWaveLabel(dto.waveIndex()));
             entity.setNotifiedLocked(dto.notifiedLocked());
             entity.setStatus(dto.status() != null ? dto.status() : "SCHEDULED");
+            entity.setScheduleReason(dto.scheduleReason());
             entities.add(entity);
         }
         waveSlotRepository.saveAll(entities);
@@ -279,14 +288,20 @@ public class WaveScheduleService {
                     s.courtId(),
                     s.waveIndex(),
                     s.waveLabel() != null ? s.waveLabel() : formatWaveLabel(s.waveIndex()),
-                    s.advocateId() != null ? s.advocateId() : (c != null ? c.getAdvocateId() : "ADV_01"),
+                    s.advocateId() != null ? s.advocateId() : (c != null ? c.getAdvocateId() : "UNREPRESENTED"),
                     s.urgencyTier() > 0 ? s.urgencyTier() : (c != null ? c.getUrgencyTier() : 3),
                     s.estMins() > 0 ? s.estMins() : (c != null ? c.getEstMins() : 15),
                     c != null ? c.isNeedsJailVc() : s.needsJailVc(),
                     s.notifiedLocked(),
                     s.status() != null ? s.status() : "SCHEDULED",
                     adjournments,
-                    prompt != null ? prompt : s.judgePrivateAdjournmentPrompt()));
+                    prompt != null ? prompt : s.judgePrivateAdjournmentPrompt(),
+                    s.scheduleReason(),
+                    s.advocateIds() != null && !s.advocateIds().isEmpty()
+                            ? s.advocateIds()
+                            : (c != null ? CisIngestionService.parseCsvList(c.getAdvocateIdsCsv(), c.getAdvocateId()) : List.of()),
+                    s.filingYear() != null ? s.filingYear() : (c != null && c.getFilingYear() != null ? c.getFilingYear() : 2026),
+                    s.stage() != null && !s.stage().isBlank() ? s.stage() : (c != null ? c.getStage() : "Hearing")));
         }
         return List.copyOf(result);
     }
@@ -314,21 +329,30 @@ public class WaveScheduleService {
                 entity.getCourtId(),
                 entity.getWaveIndex(),
                 entity.getWaveLabel(),
-                c != null ? c.getAdvocateId() : "ADV_01",
+                c != null ? c.getAdvocateId() : "UNREPRESENTED",
                 c != null ? c.getUrgencyTier() : 3,
                 c != null ? c.getEstMins() : 15,
                 c != null && c.isNeedsJailVc(),
                 entity.isNotifiedLocked(),
                 entity.getStatus(),
                 adjournments,
-                buildPrivateAdjournmentPrompt(caseType, adjournments));
+                buildPrivateAdjournmentPrompt(caseType, adjournments),
+                entity.getScheduleReason(),
+                c != null ? CisIngestionService.parseCsvList(c.getAdvocateIdsCsv(), c.getAdvocateId()) : List.of(),
+                c != null && c.getFilingYear() != null ? c.getFilingYear() : 2026,
+                c != null && c.getStage() != null ? c.getStage() : "Hearing");
     }
 
     private static CaseRecordDto toDto(CaseRecordEntity e) {
         return new CaseRecordDto(
                 e.getCnr(), e.getCourtId(), e.getCaseType(), e.getStage(), e.getAdvocateId(),
                 e.getUrgencyTier(), e.getEstMins(), e.isNeedsJailVc(),
-                e.getReadinessStatus(), e.getSummonsSource(), e.getPassoverReason(), e.getAdjournmentsUsed());
+                e.getReadinessStatus(), e.getSummonsSource(), e.getPassoverReason(), e.getAdjournmentsUsed(),
+                CisIngestionService.parseCsvList(e.getAdvocateIdsCsv(), e.getAdvocateId()),
+                e.getFilingYear() != null ? e.getFilingYear() : 2026,
+                CisRuleDeriver.parsePartyFlags(e.getPartyFlagsCsv()),
+                Boolean.TRUE.equals(e.getNotifiedLocked()),
+                e.getNotifiedWave());
     }
 
     private static PersistedMetrics toMetrics(SidecarSolveResponse res, int vcCap) {
@@ -373,7 +397,10 @@ public class WaveScheduleService {
     }
 
     private static String formatWaveLabel(int waveIndex) {
-        int startMin = 10 * 60 + 30 + (waveIndex * 60);
+        if (waveIndex >= 0 && waveIndex < WAVE_LABELS.length) {
+            return WAVE_LABELS[waveIndex];
+        }
+        int startMin = 10 * 60 + 30 + (waveIndex * 60) + (waveIndex >= 3 ? 30 : 0);
         return String.format("%02d:%02d", startMin / 60, startMin % 60);
     }
 
@@ -397,6 +424,7 @@ public class WaveScheduleService {
         try {
             return objectMapper.readValue(json, PersistedMetrics.class);
         } catch (JsonProcessingException ex) {
+            log.warn("Failed to parse persisted docket metrics JSON; falling back to defaults.", ex);
             return DEFAULT_METRICS;
         }
     }

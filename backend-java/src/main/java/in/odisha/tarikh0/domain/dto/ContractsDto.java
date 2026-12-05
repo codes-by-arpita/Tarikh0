@@ -24,7 +24,58 @@ public final class ContractsDto {
             String readinessStatus,
             String summonsSource,
             String passoverReason,
-            int adjournmentsUsed) {}
+            int adjournmentsUsed,
+            List<String> advocateIds,
+            Integer filingYear,
+            List<String> partyFlags,
+            boolean notifiedLocked,
+            Integer notifiedWave) {
+        public CaseRecordDto(
+                String cnr,
+                String courtId,
+                String caseType,
+                String stage,
+                String advocateId,
+                int urgencyTier,
+                int estMins,
+                boolean needsJailVc,
+                String readinessStatus,
+                String summonsSource,
+                String passoverReason,
+                int adjournmentsUsed) {
+            this(
+                    cnr,
+                    courtId,
+                    caseType,
+                    stage,
+                    advocateId,
+                    urgencyTier,
+                    estMins,
+                    needsJailVc,
+                    readinessStatus,
+                    summonsSource,
+                    passoverReason,
+                    adjournmentsUsed,
+                    advocateId != null && !advocateId.isBlank() ? List.of(advocateId) : List.of(),
+                    2026,
+                    List.of(),
+                    false,
+                    null);
+        }
+    }
+
+    public record DocketEnrichItem(
+            @NotBlank String cnr,
+            String readinessStatus,
+            String summonsSource,
+            String passoverReason,
+            Boolean needsJailVc,
+            Boolean notifiedLocked,
+            Integer notifiedWave,
+            Boolean inCustody) {}
+
+    public record DocketEnrichRequest(
+            @NotEmpty List<DocketEnrichItem> items) {}
 
     public record DocketUploadResponse(
             String docketId,
@@ -61,7 +112,81 @@ public final class ContractsDto {
             boolean notifiedLocked,
             String status,
             int adjournmentsUsed,
-            String judgePrivateAdjournmentPrompt) {}
+            String judgePrivateAdjournmentPrompt,
+            String scheduleReason,
+            List<String> advocateIds,
+            Integer filingYear,
+            String stage) {
+        public WaveSlotDto(
+                String slotId,
+                String cnr,
+                String courtId,
+                int waveIndex,
+                String waveLabel,
+                String advocateId,
+                int urgencyTier,
+                int estMins,
+                boolean needsJailVc,
+                boolean notifiedLocked,
+                String status,
+                int adjournmentsUsed,
+                String judgePrivateAdjournmentPrompt,
+                String scheduleReason,
+                List<String> advocateIds) {
+            this(
+                    slotId,
+                    cnr,
+                    courtId,
+                    waveIndex,
+                    waveLabel,
+                    advocateId,
+                    urgencyTier,
+                    estMins,
+                    needsJailVc,
+                    notifiedLocked,
+                    status,
+                    adjournmentsUsed,
+                    judgePrivateAdjournmentPrompt,
+                    scheduleReason,
+                    advocateIds,
+                    2026,
+                    "Hearing");
+        }
+
+        public WaveSlotDto(
+                String slotId,
+                String cnr,
+                String courtId,
+                int waveIndex,
+                String waveLabel,
+                String advocateId,
+                int urgencyTier,
+                int estMins,
+                boolean needsJailVc,
+                boolean notifiedLocked,
+                String status,
+                int adjournmentsUsed,
+                String judgePrivateAdjournmentPrompt) {
+            this(
+                    slotId,
+                    cnr,
+                    courtId,
+                    waveIndex,
+                    waveLabel,
+                    advocateId,
+                    urgencyTier,
+                    estMins,
+                    needsJailVc,
+                    notifiedLocked,
+                    status,
+                    adjournmentsUsed,
+                    judgePrivateAdjournmentPrompt,
+                    null,
+                    advocateId != null && !advocateId.isBlank() ? List.of(advocateId) : List.of(),
+                    2026,
+                    "Hearing");
+        }
+    }
 
     public record WaveScheduleResponse(
             String docketId,

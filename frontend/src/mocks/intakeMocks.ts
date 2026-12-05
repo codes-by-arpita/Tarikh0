@@ -30,7 +30,7 @@ export const INTAKE_PRESET_FIXTURES: IntakePresetFixture[] = [
   },
   {
     id: "sec12_scrutiny",
-    label: "Trap 1: Sec 12 + Rule 16(2)",
+    label: "Sample 1: Sec 12 + Rule 16(2)",
     badge: "Scrutiny Route",
     description: "Senior citizen above general Rs 3L cap — routed to Odisha Reg 7 Scrutiny Committee, never auto-rejected.",
     request: {
@@ -45,7 +45,7 @@ export const INTAKE_PRESET_FIXTURES: IntakePresetFixture[] = [
   },
   {
     id: "pla_22e",
-    label: "Trap 2: PLA Sec 22E Consent",
+    label: "Sample 2: PLA Sec 22E Consent",
     badge: "Non-Appealable",
     description: "Public Utility electricity dispute Rs 4,20,000 requires explicit Odia/English non-appealability consent.",
     request: {
@@ -62,7 +62,7 @@ export const INTAKE_PRESET_FIXTURES: IntakePresetFixture[] = [
   },
   {
     id: "custody_vicky",
-    label: "Trap 3: Vicky Kumar vs BNSS 479(2)",
+    label: "Sample 3: Vicky Kumar vs BNSS 479(2)",
     badge: "Custody Radar",
     description: "In-custody undertrial with pending cases — compares 90/60-day clock against BNSS Sec 479(2) multi-case bar.",
     request: {
@@ -81,7 +81,7 @@ export const INTAKE_PRESET_FIXTURES: IntakePresetFixture[] = [
   },
   {
     id: "ipc_bns_cutoff",
-    label: "Trap 4: IPC / BNS Continuing Offence",
+    label: "Sample 4: IPC / BNS Continuing Offence",
     badge: "Dual-Regime",
     description: "Offence spanning 2024-05-15 to 2024-09-10 triggers dual IPC/BNS regime review & NCRB Sankalan mapping.",
     request: {
@@ -97,7 +97,7 @@ export const INTAKE_PRESET_FIXTURES: IntakePresetFixture[] = [
   },
   {
     id: "citation_lsms",
-    label: "Trap 5: Citation & NALSA LSMS",
+    label: "Sample 5: Citation & NALSA LSMS",
     badge: "LSMS Packet",
     description: "Grounded statutory citations and instant NALSA Legal Services Management System handoff packet.",
     request: {
@@ -130,14 +130,14 @@ export const MOCK_INTAKE_EVAL: IntakeEvaluationResponse = {
       startSec: 0,
       endSec: 5,
       speaker: "APPLICANT_1",
-      transcriptText: "ଆଜ୍ଞା, ମୋ ବୟସ ୬୪ ବର୍ଷ, ବିଜୁଳି ବିଲ୍ ₹୪,୨୦,୦୦୦ ବିବାଦ।",
+      transcriptText: "[SEALED_COVER] [SURVIVOR_1] — ବୟସ ୧୫ ବର୍ଷ, ତୁରନ୍ତ ଆଇନ ସହାୟତା ଆବଶ୍ୟକ।",
       audioUrl: "#anchor-0-5",
     },
     {
       startSec: 12,
       endSec: 17,
       speaker: "PLV_INTERVIEWER",
-      transcriptText: "ମୌଜା ଗୋପାଳପୁର, ଥାନା କେନ୍ଦ୍ରାପଡ଼ା — ଆୟ ₹୧,୨୦,୦୦୦।",
+      transcriptText: "[MOUZA_REDACTED], [SCHOOL_REDACTED] — ପାରିବାରିକ ଆୟ ₹୧,୨୦,୦୦୦।",
       audioUrl: "#anchor-12-17",
     },
   ],
@@ -193,7 +193,7 @@ export const MOCK_INTAKE_EVAL: IntakeEvaluationResponse = {
   ttlExpired: false,
   ruleBundleHash: "6f8a21d9c4b0e3f28a7d6c5b4a3e2f1098d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3",
   lsmsPacketUrl: "/api/intake/tkt-odisha-001/lsms",
-  sourceMode: "LIVE_ENGINE",
+  sourceMode: "SANDBOX_ADAPTER_v2026.12",
 };
 
 export interface LegalAidApplication {

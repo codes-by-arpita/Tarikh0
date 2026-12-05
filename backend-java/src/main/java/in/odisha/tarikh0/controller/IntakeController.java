@@ -7,6 +7,10 @@ import in.odisha.tarikh0.rules.RuleBundle;
 import in.odisha.tarikh0.rules.SignedYamlRuleLoader;
 import in.odisha.tarikh0.service.IntakeOrchestrationService;
 import java.util.Map;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,6 +40,20 @@ public class IntakeController {
     @GetMapping("/intake/{ticketId}/lsms")
     public Map<String, Object> lsmsPacket(@PathVariable("ticketId") String ticketId) {
         return intakeOrchestrationService.getLsmsPacket(ticketId);
+    }
+
+    @GetMapping(value = "/intake/{ticketId}/lsms/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> lsmsPacketPdf(@PathVariable("ticketId") String ticketId) {
+        byte[] pdfBytes = intakeOrchestrationService.getLsmsPacketPdf(ticketId);
+        String safeId = ticketId.replaceAll("[^a-zA-Z0-9_-]", "");
+        if (safeId.isEmpty()) {
+            safeId = "ticket";
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename("nalsa-lsms-" + safeId + ".pdf").build().toString())
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
     }
 
     @PostMapping("/rules/reload")

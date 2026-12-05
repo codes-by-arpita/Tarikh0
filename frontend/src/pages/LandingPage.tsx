@@ -140,7 +140,7 @@ export function LandingPage() {
           >
             <Scale className="h-5 w-5 text-[#104B55]" aria-hidden="true" />
             <span className="font-serif text-xl font-bold tracking-tight text-[#243338]">
-              Tarikh0
+              Tarikh&apos;0&apos;
             </span>
             <span className="hidden text-sm text-[#4A5961] sm:inline">
               · Judicial operations &amp; legal aid
@@ -187,7 +187,7 @@ export function LandingPage() {
               </h1>
 
               <p className="max-w-[58ch] text-base leading-[1.7] text-[#4A5961] sm:text-[17px]">
-                Tarikh0 helps courts organize hearings into predictable arrival windows and makes
+                Tarikh&apos;0&apos; helps courts organize hearings into predictable arrival windows and makes
                 legal aid accessible in local languages, even through a basic keypad phone.
               </p>
 
@@ -826,7 +826,7 @@ export function LandingPage() {
               <div className="flex items-center gap-2.5">
                 <Scale className="h-5 w-5 text-[#104B55]" aria-hidden="true" />
                 <span className="font-serif text-lg font-bold tracking-tight text-[#243338]">
-                  Tarikh0
+                  Tarikh&apos;0&apos;
                 </span>
               </div>
               <p className="max-w-[40ch] text-sm leading-relaxed text-[#4A5961]">
@@ -925,7 +925,7 @@ export function LandingPage() {
           </div>
 
           <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8E5] pt-6 text-xs text-[#4A5961]">
-            <span>Tarikh0 · Odisha District Court Operations &amp; Legal Aid Sidecar</span>
+            <span>Tarikh&apos;0&apos; · Odisha District Court Operations &amp; Legal Aid Sidecar</span>
             <span>Demonstration &amp; simulation environment · Not an official NIC portal</span>
           </div>
         </div>

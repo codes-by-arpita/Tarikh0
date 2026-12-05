@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckSquare, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface PlaConsentModalProps {
   open: boolean;
@@ -37,6 +37,16 @@ const FORUM_ROWS = [
 export function PlaConsentModal({ open, onClose, onConfirmConsent }: PlaConsentModalProps) {
   const [checked, setChecked] = useState(false);
 
+  useEffect(() => {
+    setChecked(false);
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
@@ -45,6 +55,9 @@ export function PlaConsentModal({ open, onClose, onConfirmConsent }: PlaConsentM
       role="dialog"
       aria-modal="true"
       aria-labelledby="pla-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="w-full max-w-3xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-amber-200 bg-amber-50 px-5 py-3.5">
@@ -62,6 +75,7 @@ export function PlaConsentModal({ open, onClose, onConfirmConsent }: PlaConsentM
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close modal"
             className="rounded p-1 text-amber-900 hover:bg-amber-100"
           >
             <X className="h-4 w-4" />

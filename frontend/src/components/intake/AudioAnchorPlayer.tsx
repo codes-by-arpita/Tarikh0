@@ -1,10 +1,12 @@
-import { AlertTriangle, Play, Square, Volume2 } from "lucide-react";
+import { AlertTriangle, Lock, Play, Square, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { IntakeEvaluationResponse } from "../../types/contracts";
 
 interface AudioAnchorPlayerProps {
   audioAnchors: IntakeEvaluationResponse["audioAnchors"];
   glyphWarnings: IntakeEvaluationResponse["glyphWarnings"];
+  embedded?: boolean;
+  sealedCover?: boolean;
 }
 
 function createSilentOrToneWavUrl(): string {
@@ -47,7 +49,12 @@ function createSilentOrToneWavUrl(): string {
   return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
 }
 
-export function AudioAnchorPlayer({ audioAnchors, glyphWarnings }: AudioAnchorPlayerProps) {
+export function AudioAnchorPlayer({
+  audioAnchors,
+  glyphWarnings,
+  embedded = false,
+  sealedCover = false,
+}: AudioAnchorPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const stopTimerRef = useRef<number | null>(null);
   const [fallbackUrl, setFallbackUrl] = useState<string>("");
@@ -86,13 +93,25 @@ export function AudioAnchorPlayer({ audioAnchors, glyphWarnings }: AudioAnchorPl
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+    <div
+      className={
+        embedded
+          ? "space-y-3"
+          : "rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3"
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Volume2 className="h-4 w-4 text-[#0f4c5c]" />
           <h3 className="text-sm font-semibold text-slate-900">
             Odia / Santali Audio Anchor Verification
           </h3>
+          {sealedCover && (
+            <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-800 border border-rose-200">
+              <Lock className="h-3 w-3" />
+              Redacted Transcript
+            </span>
+          )}
         </div>
         <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900">
           Working Triage Aid Only — Not a Certified Translation
@@ -102,7 +121,14 @@ export function AudioAnchorPlayer({ audioAnchors, glyphWarnings }: AudioAnchorPl
       <audio ref={audioRef} controls src={fallbackUrl} className="h-9 w-full" />
 
       <div className="space-y-2">
-        {audioAnchors.map((anchor, idx) => {
+        {audioAnchors.length === 0 ? (
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
+            {sealedCover
+              ? "Audio anchor clips are withheld from external ASR under Sealed-Cover policy (0 bytes external egress — review audio locally)."
+              : "No 5-second audio anchor clips extracted for this submission."}
+          </div>
+        ) : (
+          audioAnchors.map((anchor, idx) => {
           const isPlaying = activeAnchorIdx === idx;
           return (
             <div
@@ -142,7 +168,8 @@ export function AudioAnchorPlayer({ audioAnchors, glyphWarnings }: AudioAnchorPl
               )}
             </div>
           );
-        })}
+        })
+        )}
       </div>
 
       {glyphWarnings.length > 0 && (

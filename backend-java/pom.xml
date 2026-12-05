@@ -70,11 +70,6 @@
             <artifactId>opencsv</artifactId>
             <version>5.9</version>
         </dependency>
-        <dependency>
-            <groupId>com.openhtmltopdf</groupId>
-            <artifactId>openhtmltopdf-pdfbox</artifactId>
-            <version>1.0.10</version>
-        </dependency>
 
         <!-- Testing -->
         <dependency>

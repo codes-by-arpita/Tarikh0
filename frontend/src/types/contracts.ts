@@ -8,7 +8,7 @@ export interface CaseRecord {
   caseType: string;
   stage: "APPEARANCE" | "BAIL" | "CHARGE" | "EVIDENCE" | "FINAL_ARGS";
   advocateId: string;
-  urgencyTier: 1 | 2 | 3;
+  urgencyTier: 1 | 2 | 3 | 4;
   estMins: number;
   needsJailVc: boolean;
   readinessStatus:
@@ -21,6 +21,22 @@ export interface CaseRecord {
   summonsSource: string;
   passoverReason: string | null;
   adjournmentsUsed: number;
+  advocateIds?: string[];
+  filingYear?: number;
+  partyFlags?: string[];
+  notifiedLocked?: boolean;
+  notifiedWave?: number | null;
+}
+
+export interface DocketEnrichItem {
+  cnr: string;
+  readinessStatus?: string;
+  summonsSource?: string;
+  passoverReason?: string | null;
+  needsJailVc?: boolean;
+  notifiedLocked?: boolean;
+  notifiedWave?: number | null;
+  inCustody?: boolean;
 }
 
 export interface DocketUploadResponse {
@@ -55,13 +71,15 @@ export interface WaveSlot {
   waveIndex: number;
   waveLabel: WaveLabel;
   advocateId: string;
-  urgencyTier: 1 | 2 | 3;
+  urgencyTier: 1 | 2 | 3 | 4;
   estMins: number;
   needsJailVc: boolean;
   notifiedLocked: boolean;
   status: "SCHEDULED" | "STANDBY" | "HEARD" | "ADJOURNED" | "OVERFLOW";
   adjournmentsUsed: number;
   judgePrivateAdjournmentPrompt: string | null;
+  scheduleReason?: string | null;
+  advocateIds?: string[];
 }
 
 export interface WaveScheduleResponse {
@@ -160,7 +178,7 @@ export interface DefectReportResponse {
   passed: boolean;
   pageCount: number;
   checkedAt: string;
-  sourceMode: "LIVE_ENGINE";
+  sourceMode: SourceMode;
   defects: Array<{
     code: string;
     severity: "ERROR" | "WARNING";

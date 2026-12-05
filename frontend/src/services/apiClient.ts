@@ -1,10 +1,12 @@
 import { recordCourtActivity } from "../lib/courtActivity";
+import { reportGatewayReachable } from "../lib/gatewayStatus";
 import {
   cacheDocketUpload,
   cacheWaveSchedule,
   enqueueOfflineCheckin,
   listPendingCheckins,
   loadCachedWaveSchedule,
+  loadStandbyEligibleCnrs,
   removePendingCheckin,
   saveStandbyEligibleCnrs,
 } from "../lib/indexedDb";
@@ -15,11 +17,13 @@ import {
   MOCK_INTAKE_EVAL,
   MOCK_WAVE_SCHEDULE,
 } from "../mocks/contractMocks";
+import { generateKhordhaReadinessFeed } from "../mocks/waveMocks";
 import type {
   CheckinRequest,
   CheckinResponse,
   DefectReportResponse,
   DisruptionRequest,
+  DocketEnrichItem,
   DocketUploadResponse,
   IntakeEvaluationRequest,
   IntakeEvaluationResponse,
@@ -75,6 +79,7 @@ async function fetchJsonOrOfflineFallback<T>(
       : offlineFallbackData;
 
   if (USE_MOCKS) {
+    reportGatewayReachable(false);
     return { data: await resolveFallback(), offlineFallback: true };
   }
 
@@ -82,14 +87,47 @@ async function fetchJsonOrOfflineFallback<T>(
   try {
     res = await fetch(`${API_BASE}${path}`, init);
   } catch {
+    reportGatewayReachable(false);
     return { data: await resolveFallback(), offlineFallback: true };
   }
+
+  // Vite's dev proxy returns 500/502/504 with non-JSON body when :8080 is unreachable
+  const contentType = res.headers.get("content-type") ?? "";
+  if (
+    res.status >= 502 ||
+    (res.status === 500 && !contentType.includes("json"))
+  ) {
+    reportGatewayReachable(false);
+    return { data: await resolveFallback(), offlineFallback: true };
+  }
+
+  reportGatewayReachable(true);
 
   if (!res.ok) {
     throw await parseHttpError(res);
   }
 
   return { data: (await res.json()) as T, offlineFallback: false };
+}
+
+export async function probeGatewayHealth(): Promise<boolean> {
+  if (USE_MOCKS || (typeof navigator !== "undefined" && !navigator.onLine)) {
+    reportGatewayReachable(false);
+    return false;
+  }
+  try {
+    const res = await fetch(`${API_BASE}/api/health`, {
+      method: "GET",
+    });
+    const contentType = res.headers.get("content-type") ?? "";
+    const reachable =
+      res.ok && contentType.includes("json");
+    reportGatewayReachable(reachable);
+    return reachable;
+  } catch {
+    reportGatewayReachable(false);
+    return false;
+  }
 }
 
 export async function uploadDocket(
@@ -121,7 +159,56 @@ export async function ensureLiveDocket(
   if (docket.docketId !== MOCK_DOCKET_UPLOAD.docketId) {
     return { data: docket, offlineFallback: false };
   }
-  return uploadDocket(generateKhordha300CsvFile(), "Khordha");
+  const uploaded = await uploadDocket(generateKhordha300CsvFile(), "Khordha");
+  if (!uploaded.offlineFallback) {
+    return enrichDocket(uploaded.data.docketId, generateKhordhaReadinessFeed(), uploaded.data);
+  }
+  return uploaded;
+}
+
+export async function enrichDocket(
+  docketId: string,
+  items: DocketEnrichItem[],
+  baseDocket?: DocketUploadResponse
+): Promise<ApiResult<DocketUploadResponse>> {
+  const fallback = async (): Promise<DocketUploadResponse> => {
+    const current = baseDocket ?? MOCK_DOCKET_UPLOAD;
+    const byCnr = new Map(items.map((item) => [item.cnr, item]));
+    const mergedCases = current.cases.map((c) => {
+      const patch = byCnr.get(c.cnr);
+      if (!patch) return c;
+      return {
+        ...c,
+        readinessStatus: (patch.readinessStatus as typeof c.readinessStatus) ?? c.readinessStatus,
+        summonsSource: patch.summonsSource ?? c.summonsSource,
+        passoverReason: patch.passoverReason !== undefined ? patch.passoverReason : c.passoverReason,
+        needsJailVc: patch.needsJailVc ?? c.needsJailVc,
+        notifiedLocked: patch.notifiedLocked ?? c.notifiedLocked,
+        notifiedWave: patch.notifiedWave ?? c.notifiedWave,
+      };
+    });
+    const readyCount = mergedCases.filter(
+      (c) => c.readinessStatus === "READY" || c.readinessStatus === "IVR_CONFIRMED"
+    ).length;
+    return {
+      ...current,
+      readyCount,
+      passoverCount: mergedCases.length - readyCount,
+      cases: mergedCases,
+    };
+  };
+
+  const result = await fetchJsonOrOfflineFallback(
+    `/api/dockets/${encodeURIComponent(docketId)}/enrich`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items }),
+    },
+    fallback
+  );
+  await cacheDocketUpload(result.data);
+  return result;
 }
 
 export async function optimizeWaves(
@@ -168,6 +255,7 @@ export async function disruptWaves(
         ...current,
         solveTimeMs: 538,
         pulledStandbyCnr: pulled,
+        sourceMode: "SANDBOX_ADAPTER_v2026.12",
         waves: isEarlyFinish && pulled
           ? current.waves.map((w) =>
               w.cnr === pulled
@@ -220,10 +308,17 @@ export async function reloadRules(): Promise<ApiResult<RuleReloadResponse>> {
 }
 
 export async function submitMoharirCheckin(payload: CheckinRequest): Promise<ApiResult<CheckinResponse>> {
+  const mergeOfflineStandby = async (): Promise<string[]> => {
+    const existing = await loadStandbyEligibleCnrs();
+    const merged = Array.from(new Set([...existing, ...payload.cnrList]));
+    await saveStandbyEligibleCnrs(merged);
+    return merged;
+  };
+
   if (USE_MOCKS) {
-    await saveStandbyEligibleCnrs(payload.cnrList);
+    const merged = await mergeOfflineStandby();
     return {
-      data: { checkedInCount: payload.cnrList.length, standbyEligibleCnrs: payload.cnrList },
+      data: { checkedInCount: payload.cnrList.length, standbyEligibleCnrs: merged },
       offlineFallback: true,
     };
   }
@@ -235,17 +330,23 @@ export async function submitMoharirCheckin(payload: CheckinRequest): Promise<Api
       body: JSON.stringify(payload),
     });
     if (!res.ok) {
+      const contentType = res.headers.get("content-type") ?? "";
+      if (res.status >= 502 || (res.status === 500 && !contentType.includes("json"))) {
+        throw new Error("Gateway unreachable");
+      }
       throw await parseHttpError(res);
     }
+    reportGatewayReachable(true);
     const data = (await res.json()) as CheckinResponse;
     await saveStandbyEligibleCnrs(data.standbyEligibleCnrs);
     return { data, offlineFallback: false };
   } catch (err) {
     if (err instanceof ApiHttpError) throw err;
+    reportGatewayReachable(false);
     await enqueueOfflineCheckin(payload);
-    await saveStandbyEligibleCnrs(payload.cnrList);
+    const merged = await mergeOfflineStandby();
     return {
-      data: { checkedInCount: payload.cnrList.length, standbyEligibleCnrs: payload.cnrList },
+      data: { checkedInCount: payload.cnrList.length, standbyEligibleCnrs: merged },
       offlineFallback: true,
       queuedOffline: true,
     };
@@ -268,6 +369,10 @@ export async function flushPendingCheckins(): Promise<number> {
         await saveStandbyEligibleCnrs(data.standbyEligibleCnrs);
         await removePendingCheckin(item.clientRequestId);
         flushed++;
+      } else if (res.status >= 400 && res.status < 500) {
+        await removePendingCheckin(item.clientRequestId);
+      } else {
+        break;
       }
     } catch {
       break;
@@ -294,11 +399,11 @@ export async function validatePdf(fileOrFilename: File | string): Promise<ApiRes
           passed: true,
           pageCount: 4,
           checkedAt: new Date().toISOString(),
-          sourceMode: "LIVE_ENGINE",
+          sourceMode: "SANDBOX_ADAPTER_v2026.12",
           defects: [],
         };
       }
-      return { ...MOCK_DEFECT_REPORT, filename: name };
+      return { ...MOCK_DEFECT_REPORT, filename: name, sourceMode: "SANDBOX_ADAPTER_v2026.12" };
     }
   );
 }
@@ -315,6 +420,22 @@ export async function triggerIvr(payload: IvrTriggerRequest): Promise<ApiResult<
       callSid: `CA_MOCK_${Date.now()}`,
       status: "QUEUED_SANDBOX",
       audioClipUrl: "/api/ivr/audio-preview",
+    }
+  );
+}
+
+export async function triggerMissedCall(
+  fromNumber: string,
+  language: "or" | "sat" | "en" = "or"
+): Promise<ApiResult<IvrTriggerResponse>> {
+  const params = new URLSearchParams({ From: fromNumber, language });
+  return fetchJsonOrOfflineFallback(
+    `/api/ivr/missed-call?${params.toString()}`,
+    { method: "POST" },
+    {
+      callSid: `CA_MISSED_${Date.now()}`,
+      status: "QUEUED_SANDBOX",
+      audioClipUrl: "/audio/odia_wave_notice.mp3",
     }
   );
 }

@@ -12,9 +12,17 @@ import { CaseDetailDrawer } from "../components/causelist/CaseDetailDrawer";
 import { HonestyLedgerBadge } from "../components/layout/HonestyLedgerBadge";
 import { StatusBanners } from "../components/layout/StatusBanners";
 import { loadCachedDocketUpload } from "../lib/indexedDb";
+import {
+  formatAdvocateName,
+  formatCaseStage,
+  formatCaseType,
+  formatReadinessStatus,
+  formatSummonsSource,
+} from "../lib/formatters";
 import { generateKhordha300CsvFile, MOCK_DOCKET_UPLOAD } from "../mocks/contractMocks";
-import { uploadDocket } from "../services/apiClient";
-import type { CaseRecord, DocketUploadResponse } from "../types/contracts";
+import { generateKhordhaReadinessFeed } from "../mocks/waveMocks";
+import { enrichDocket, uploadDocket } from "../services/apiClient";
+import type { CaseRecord, DocketEnrichItem, DocketUploadResponse } from "../types/contracts";
 
 const COURTS = Array.from({ length: 10 }, (_, idx) => `COURT_${String(idx + 1).padStart(2, "0")}`);
 const SUPPORTED_EXTENSIONS = [".csv", ".pdf"];
@@ -22,6 +30,7 @@ const SUPPORTED_EXTENSIONS = [".csv", ".pdf"];
 export function CauseListManagementPage() {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const readinessInputRef = useRef<HTMLInputElement | null>(null);
 
   const [docket, setDocket] = useState<DocketUploadResponse>(MOCK_DOCKET_UPLOAD);
   const [selectedCourt, setSelectedCourt] = useState<string>("ALL");
@@ -137,6 +146,62 @@ export function CauseListManagementPage() {
     }
   }
 
+  async function handleLoadKhordhaComplex() {
+    setErrorMsg(null);
+    setBusy(true);
+    try {
+      const uploaded = await uploadDocket(generateKhordha300CsvFile(), "Khordha");
+      const enriched = await enrichDocket(
+        uploaded.data.docketId,
+        generateKhordhaReadinessFeed(),
+        uploaded.data
+      );
+      setDocket(enriched.data);
+      setSelectedDate(enriched.data.scheduleDate);
+      setOfflineFallback(uploaded.offlineFallback || enriched.offlineFallback);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to load Khordha 300-case complex");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleReadinessFeedUpload(file: File) {
+    setErrorMsg(null);
+    setBusy(true);
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!Array.isArray(parsed)) {
+        setErrorMsg("Readiness JSON must be an array of case enrichment objects.");
+        return;
+      }
+      const raw = parsed as Array<Record<string, unknown>>;
+      const items: DocketEnrichItem[] = raw
+        .filter((row) => row && typeof row === "object" && typeof row.cnr === "string" && row.cnr.trim().length > 0)
+        .map((row) => ({
+          cnr: String(row.cnr).trim(),
+          readinessStatus: (row.readinessStatus ?? row.readiness_status) as string | undefined,
+          summonsSource: (row.summonsSource ?? row.summons_source) as string | undefined,
+          passoverReason: (row.passoverReason ?? row.passover_reason ?? null) as string | null,
+          needsJailVc: (row.needsJailVc ?? row.needs_jail_vc) as boolean | undefined,
+          notifiedLocked: (row.notifiedLocked ?? row.notified_locked) as boolean | undefined,
+          notifiedWave: (row.notifiedWave ?? row.notified_wave ?? null) as number | null,
+          inCustody: (row.inCustody ?? row.in_custody) as boolean | undefined,
+        }));
+      if (items.length === 0) {
+        setErrorMsg("Readiness JSON contained no valid records with a non-blank 'cnr'.");
+        return;
+      }
+      const enriched = await enrichDocket(docket.docketId, items, docket);
+      setDocket(enriched.data);
+      setOfflineFallback(enriched.offlineFallback);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to apply readiness JSON feed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="space-y-4">
       {/* Header & Proceed CTA */}
@@ -206,11 +271,23 @@ export function CauseListManagementPage() {
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,.pdf,.xlsx,.xls"
+              accept=".csv,.pdf"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
+                e.target.value = "";
                 if (f) void handleFileUpload(f);
+              }}
+            />
+            <input
+              ref={readinessInputRef}
+              type="file"
+              accept=".json"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) void handleReadinessFeedUpload(f);
               }}
             />
             <button
@@ -224,7 +301,15 @@ export function CauseListManagementPage() {
             <button
               type="button"
               disabled={busy}
-              onClick={() => void handleFileUpload(generateKhordha300CsvFile())}
+              onClick={() => readinessInputRef.current?.click()}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+            >
+              Apply Readiness JSON
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleLoadKhordhaComplex()}
               className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-[#0f4c5c] hover:bg-teal-100 disabled:opacity-50"
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -374,9 +459,15 @@ export function CauseListManagementPage() {
                           <td className="px-3 py-2 text-slate-700">
                             {c.courtId.replace("_", " ")}
                           </td>
-                          <td className="px-3 py-2 text-slate-700">{c.caseType}</td>
-                          <td className="px-3 py-2 font-mono text-slate-700">{c.advocateId}</td>
-                          <td className="px-3 py-2 text-slate-700">{c.stage}</td>
+                          <td className="px-3 py-2 text-slate-700">
+                            {formatCaseType(c.caseType)}
+                          </td>
+                          <td className="px-3 py-2 text-slate-700">
+                            {formatAdvocateName(c.advocateId)}
+                          </td>
+                          <td className="px-3 py-2 text-slate-700">
+                            {formatCaseStage(c.stage, c.caseType)}
+                          </td>
                           <td className="px-3 py-2 font-mono tabular-nums text-slate-600">
                             {c.estMins}m
                           </td>
@@ -401,7 +492,7 @@ export function CauseListManagementPage() {
                                   : "rounded bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900 border border-amber-200"
                               }
                             >
-                              {c.readinessStatus}
+                              {formatReadinessStatus(c.readinessStatus)}
                             </span>
                           </td>
                         </tr>
@@ -438,11 +529,11 @@ export function CauseListManagementPage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono font-semibold text-slate-900">{c.cnr}</span>
                       <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">
-                        {c.readinessStatus}
+                        {formatReadinessStatus(c.readinessStatus)}
                       </span>
                     </div>
                     <p className="mt-1 text-[13px] text-slate-700">
-                      {c.passoverReason ?? c.summonsSource}
+                      {c.passoverReason ?? formatSummonsSource(c.summonsSource)}
                     </p>
                   </button>
                 ))}

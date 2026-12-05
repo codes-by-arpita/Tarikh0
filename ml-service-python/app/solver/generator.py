@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -61,8 +62,44 @@ STAGE_DURATION_BANDS: dict[str, tuple[int, int]] = {
 }
 
 DEFAULT_DOCKET_CSV_PATH: Path = (
-    Path(__file__).resolve().parents[3] / "data" / "odisha_300_cases.csv"
+    Path(__file__).resolve().parents[3] / "fixtures" / "odisha_300_cases.csv"
 )
+DEFAULT_CIS_CAUSE_LIST_CSV_PATH: Path = (
+    Path(__file__).resolve().parents[3] / "data" / "khordha_cis_cause_list.csv"
+)
+DEFAULT_READINESS_FEED_JSON_PATH: Path = (
+    Path(__file__).resolve().parents[3] / "data" / "khordha_readiness_feed.json"
+)
+GENERIC_PROSECUTORS: frozenset[str] = frozenset(
+    {
+        "PP",
+        "APP",
+        "P P",
+        "A P P",
+        "STATE",
+        "STATE OF ODISHA",
+        "PUBLIC PROSECUTOR",
+        "ADDL PP",
+        "GOVT PLEADER",
+        "UNREPRESENTED",
+    }
+)
+
+
+def _named_advocates_from_item(item: dict) -> list[str]:
+    raw_list = item.get("advocate_ids")
+    if isinstance(raw_list, list):
+        candidates = [str(a).strip() for a in raw_list]
+    else:
+        single = item.get("advocate_id")
+        candidates = [str(single).strip()] if single else []
+    out: list[str] = []
+    for adv in candidates:
+        norm = " ".join(adv.upper().split())
+        prosecutor_norm = " ".join(adv.upper().replace(".", " ").split())
+        if norm and prosecutor_norm not in GENERIC_PROSECUTORS and norm not in out:
+            out.append(norm)
+    return out
 
 
 def count_advocate_clashes(waves: Iterable[dict]) -> int:
@@ -72,14 +109,12 @@ def count_advocate_clashes(waves: Iterable[dict]) -> int:
         advocate_courts: dict[str, set[str]] = defaultdict(set)
         advocate_no_court_counts: dict[str, int] = defaultdict(int)
         for item in wave.get("cases", []):
-            adv_id = item.get("advocate_id")
-            if not adv_id:
-                continue
             court_id = item.get("court_id")
-            if court_id:
-                advocate_courts[adv_id].add(str(court_id))
-            else:
-                advocate_no_court_counts[adv_id] += 1
+            for adv_id in _named_advocates_from_item(item):
+                if court_id:
+                    advocate_courts[adv_id].add(str(court_id))
+                else:
+                    advocate_no_court_counts[adv_id] += 1
         for courts in advocate_courts.values():
             clashes += max(0, len(courts) - 1)
         for count in advocate_no_court_counts.values():
@@ -102,7 +137,12 @@ def compute_baseline_metrics(cases: Sequence[CaseInput], vc_booth_cap: int) -> t
     advocate_courts: dict[str, set[str]] = defaultdict(set)
     vc_count = 0
     for case in cases:
-        advocate_courts[case.advocate_id].add(case.court_id)
+        raw_advs = case.advocate_ids if case.advocate_ids is not None else ([case.advocate_id] if case.advocate_id else [])
+        for adv in raw_advs:
+            norm = " ".join(adv.strip().upper().split())
+            prosecutor_norm = " ".join(adv.strip().upper().replace(".", " ").split())
+            if norm and prosecutor_norm not in GENERIC_PROSECUTORS:
+                advocate_courts[norm].add(case.court_id)
         if case.needs_jail_vc:
             vc_count += 1
 
@@ -302,6 +342,113 @@ def generate_and_export_odisha_docket(
     return cases, csv_path
 
 
+def generate_and_export_split_cis_and_readiness(
+    cis_csv_path: str | Path = DEFAULT_CIS_CAUSE_LIST_CSV_PATH,
+    readiness_json_path: str | Path = DEFAULT_READINESS_FEED_JSON_PATH,
+    seed: int = 42,
+    num_courts: int = 10,
+    num_cases: int = 300,
+    num_advocates: int = 45,
+) -> tuple[Path, Path]:
+    """Generate pure e-Courts CIS CSV and external sidecar readiness JSON feed."""
+    rng = np.random.default_rng(seed)
+    advocates = [f"ADV-{i:02d}" for i in range(1, num_advocates + 1)]
+    cases = generate_odisha_docket(
+        seed=seed,
+        num_courts=num_courts,
+        num_cases=num_cases,
+        num_advocates=num_advocates,
+    )
+
+    cis_path = Path(cis_csv_path)
+    cis_path.parent.mkdir(parents=True, exist_ok=True)
+    cis_fields = [
+        "cnr",
+        "court_id",
+        "case_type",
+        "filing_year",
+        "stage",
+        "petitioner_adv",
+        "respondent_adv",
+        "party_flags",
+        "adjournments_used",
+    ]
+    readiness_rows: list[dict] = []
+
+    with cis_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=cis_fields)
+        writer.writeheader()
+        for idx, case in enumerate(cases):
+            try:
+                filing_year = int(case.cnr.split("-")[-1])
+            except ValueError:
+                filing_year = 2026
+            is_criminal = case.court_id in CRIMINAL_COURTS or case.case_type in CRIMINAL_CASE_TYPES
+            respondent_adv = "APP" if is_criminal else str(rng.choice(advocates))
+            if respondent_adv == case.advocate_id:
+                respondent_adv = advocates[(advocates.index(case.advocate_id) + 1) % len(advocates)]
+
+            flags: list[str] = []
+            if case.urgency_tier == 2 and idx % 4 == 0:
+                flags.append("SENIOR_CITIZEN")
+            elif case.case_type == "125-CRPC":
+                flags.append("WOMAN_DV")
+            elif case.urgency_tier == 2 and idx % 5 == 0:
+                flags.append("PWD")
+
+            adjournments = int(rng.choice([0, 0, 1, 2, 3], p=[0.45, 0.20, 0.20, 0.10, 0.05]))
+            writer.writerow(
+                {
+                    "cnr": case.cnr,
+                    "court_id": case.court_id,
+                    "case_type": case.case_type,
+                    "filing_year": filing_year,
+                    "stage": case.stage.upper(),
+                    "petitioner_adv": case.advocate_id,
+                    "respondent_adv": respondent_adv,
+                    "party_flags": "|".join(flags),
+                    "adjournments_used": adjournments,
+                }
+            )
+
+            if case.readiness_status == "UNREADY":
+                r_status = "BLOCKED_BNSS_SEC35" if idx % 6 == 0 else "UNREADY_SUMMONS"
+                s_source = (
+                    "BNSS_SEC35_POLICE_NOTICE_INVALID"
+                    if r_status == "BLOCKED_BNSS_SEC35"
+                    else "NSTEP_PENDING"
+                )
+                p_reason = (
+                    "Electronic notice barred under BNSS Sec 35"
+                    if r_status == "BLOCKED_BNSS_SEC35"
+                    else "NSTEP summons awaiting service"
+                )
+            else:
+                r_status = "READY"
+                s_source = "HRMS_E_SUMMONS" if idx % 2 == 0 else "NSTEP_DELIVERED"
+                p_reason = None
+
+            notified_locked = bool(case.readiness_status == "READY" and idx % 8 == 0)
+            notified_wave = int(idx % 6) if notified_locked else None
+            readiness_rows.append(
+                {
+                    "cnr": case.cnr,
+                    "readiness_status": r_status,
+                    "summons_source": s_source,
+                    "passover_reason": p_reason,
+                    "needs_jail_vc": bool(case.needs_jail_vc),
+                    "notified_locked": notified_locked,
+                    "notified_wave": notified_wave,
+                }
+            )
+
+    feed_path = Path(readiness_json_path)
+    feed_path.parent.mkdir(parents=True, exist_ok=True)
+    feed_path.write_text(json.dumps(readiness_rows, indent=2), encoding="utf-8")
+    return cis_path, feed_path
+
+
 if __name__ == "__main__":
     generated, written_path = generate_and_export_odisha_docket()
-    print(f"Exported {len(generated)} cases to {written_path}")
+    cis_p, feed_p = generate_and_export_split_cis_and_readiness()
+    print(f"Exported {len(generated)} cases to {written_path}, plus {cis_p} and {feed_p}")

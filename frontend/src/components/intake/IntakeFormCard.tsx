@@ -69,9 +69,11 @@ export function IntakeFormCard({
             id="intake-age"
             type="number"
             value={formState.age ?? ""}
-            onChange={(e) =>
-              onChange({ ...formState, age: Number(e.target.value) || undefined })
-            }
+            onChange={(e) => {
+              const raw = e.target.value;
+              const num = raw === "" ? undefined : Number(raw);
+              onChange({ ...formState, age: num !== undefined && !Number.isNaN(num) ? num : undefined });
+            }}
             className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 tabular-nums"
           />
         </div>
@@ -83,9 +85,14 @@ export function IntakeFormCard({
             id="intake-income"
             type="number"
             value={formState.annualIncome ?? ""}
-            onChange={(e) =>
-              onChange({ ...formState, annualIncome: Number(e.target.value) || undefined })
-            }
+            onChange={(e) => {
+              const raw = e.target.value;
+              const num = raw === "" ? undefined : Number(raw);
+              onChange({
+                ...formState,
+                annualIncome: num !== undefined && !Number.isNaN(num) ? num : undefined,
+              });
+            }}
             className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 tabular-nums"
           />
         </div>

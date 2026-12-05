@@ -11,13 +11,15 @@ import { HonestyLedgerBadge } from "../components/layout/HonestyLedgerBadge";
 import { StatusBanners } from "../components/layout/StatusBanners";
 import { OverviewKpiStrip } from "../components/overview/OverviewKpiStrip";
 import { loadCourtActivity, type CourtActivityItem } from "../lib/courtActivity";
+import { formatReadinessStatus } from "../lib/formatters";
 import { loadCachedDocketUpload, loadCachedWaveSchedule } from "../lib/indexedDb";
 import {
   generateKhordha300CsvFile,
   MOCK_DOCKET_UPLOAD,
   MOCK_WAVE_SCHEDULE,
 } from "../mocks/contractMocks";
-import { optimizeWaves, uploadDocket } from "../services/apiClient";
+import { generateKhordhaReadinessFeed } from "../mocks/waveMocks";
+import { enrichDocket, optimizeWaves, uploadDocket } from "../services/apiClient";
 import type { DocketUploadResponse, WaveScheduleResponse } from "../types/contracts";
 
 const COURTS = Array.from({ length: 10 }, (_, idx) => `COURT_${String(idx + 1).padStart(2, "0")}`);
@@ -41,7 +43,9 @@ export function JudgeOverviewDashboard() {
           setDocket(cachedDocket);
           setSelectedDate(cachedDocket.scheduleDate);
         }
-        if (cachedSchedule) setSchedule(cachedSchedule);
+        if (cachedSchedule && (!cachedDocket || cachedSchedule.docketId === cachedDocket.docketId)) {
+          setSchedule(cachedSchedule);
+        }
       })
       .finally(() => setLoadingInitial(false));
   }, []);
@@ -111,16 +115,27 @@ export function JudgeOverviewDashboard() {
     [courtCases]
   );
 
-  async function handleUploadAndRefresh(file: File) {
+  async function handleUploadAndRefresh(file: File, applyKhordhaReadiness = false) {
     setBusy(true);
     setErrorMsg(null);
     try {
       const uploaded = await uploadDocket(file, "Khordha");
-      setDocket(uploaded.data);
-      setSelectedDate(uploaded.data.scheduleDate);
-      const opt = await optimizeWaves(uploaded.data.docketId);
+      let activeDocket = uploaded.data;
+      let fallbackUsed = uploaded.offlineFallback;
+      if (applyKhordhaReadiness) {
+        const enriched = await enrichDocket(
+          uploaded.data.docketId,
+          generateKhordhaReadinessFeed(),
+          uploaded.data
+        );
+        activeDocket = enriched.data;
+        fallbackUsed = fallbackUsed || enriched.offlineFallback;
+      }
+      setDocket(activeDocket);
+      setSelectedDate(activeDocket.scheduleDate);
+      const opt = await optimizeWaves(activeDocket.docketId);
       setSchedule(opt.data);
-      setOfflineFallback(uploaded.offlineFallback || opt.offlineFallback);
+      setOfflineFallback(fallbackUsed || opt.offlineFallback);
       setActivities(loadCourtActivity());
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to import cause list");
@@ -187,6 +202,7 @@ export function JudgeOverviewDashboard() {
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
+                e.target.value = "";
                 if (f) void handleUploadAndRefresh(f);
               }}
             />
@@ -203,7 +219,7 @@ export function JudgeOverviewDashboard() {
             <button
               type="button"
               disabled={busy}
-              onClick={() => void handleUploadAndRefresh(generateKhordha300CsvFile())}
+              onClick={() => void handleUploadAndRefresh(generateKhordha300CsvFile(), true)}
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#104B55] hover:bg-slate-50 disabled:opacity-50"
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -377,7 +393,7 @@ export function JudgeOverviewDashboard() {
                                 : "font-medium text-amber-700"
                             }
                           >
-                            {c.readinessStatus === "READY" ? "Ready" : c.readinessStatus}
+                            {formatReadinessStatus(c.readinessStatus)}
                           </span>
                         </td>
                       </tr>

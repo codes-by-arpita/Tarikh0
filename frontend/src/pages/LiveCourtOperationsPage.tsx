@@ -9,7 +9,6 @@ import {
   Radio,
   RefreshCw,
   UserCheck,
-  UserX,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { HonestyLedgerBadge } from "../components/layout/HonestyLedgerBadge";
@@ -35,6 +34,7 @@ const WAVE_LABELS: WaveLabel[] = ["10:30", "11:30", "12:30", "14:00", "15:00", "
 
 type DisplayHearingStatus =
   | "In Progress"
+  | "Scheduled"
   | "Completed"
   | "Delayed"
   | "Adjourned"
@@ -42,6 +42,7 @@ type DisplayHearingStatus =
 
 const STATUS_BADGE: Record<DisplayHearingStatus, string> = {
   "In Progress": "bg-teal-50 text-[#0f4c5c] border-teal-200",
+  Scheduled: "bg-slate-50 text-slate-700 border-slate-200",
   Completed: "bg-emerald-50 text-emerald-800 border-emerald-200",
   Delayed: "bg-amber-50 text-amber-900 border-amber-200",
   Adjourned: "bg-slate-100 text-slate-700 border-slate-300",
@@ -60,9 +61,8 @@ function resolveHearingStatus(
   if (delayedCourts.has(slot.courtId)) return "Delayed";
   if (slot.status === "STANDBY" && !standbySet.has(slot.cnr)) return "Awaiting Participants";
   if (slot.waveLabel === currentWave && idxInWave === 0) return "In Progress";
-  return standbySet.has(slot.cnr) || slot.status === "SCHEDULED"
-    ? "In Progress"
-    : "Awaiting Participants";
+  if (slot.waveLabel === currentWave && standbySet.has(slot.cnr)) return "In Progress";
+  return slot.status === "SCHEDULED" ? "Scheduled" : "Awaiting Participants";
 }
 
 export function LiveCourtOperationsPage() {
@@ -115,7 +115,7 @@ export function LiveCourtOperationsPage() {
     let remaining = 0;
     for (const slot of courtWaves) {
       if (slot.status === "HEARD") completed++;
-      else if (slot.waveLabel === currentWave) ongoing++;
+      else if (slot.waveLabel === currentWave && (slot.status === "SCHEDULED" || slot.status === "STANDBY")) ongoing++;
       else remaining++;
     }
     const lockedCount = courtWaves.filter((w) => w.notifiedLocked).length;
@@ -223,7 +223,6 @@ export function LiveCourtOperationsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-base font-bold text-slate-950">Live Court Operations</h2>
             <HonestyLedgerBadge mode={schedule.sourceMode} label="HiGHS Re-Opt" />
-            <HonestyLedgerBadge mode="SANDBOX_ADAPTER_v2026.12" label="Demo Sim" />
           </div>
           <p className="mt-0.5 text-xs text-slate-600">
             Monitor active waves, Moharir standby availability &amp; mid-day disruption handling (
@@ -341,8 +340,8 @@ export function LiveCourtOperationsPage() {
               Disruption Management Controls
             </h3>
           </div>
-          <span className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900">
-            Hackathon Demonstration Simulation Controls
+          <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-600">
+            Live Wave Adjustment Controls
           </span>
         </div>
 
@@ -380,21 +379,6 @@ export function LiveCourtOperationsPage() {
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             Early Finish → Pull Next Standby
-          </button>
-
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() =>
-              void handleDisrupt(
-                { disruptionType: "OVERRUN", courtId: targetCourtForAction, deltaMin: 15 },
-                "Participant Absence (+15m)"
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
-          >
-            <UserX className="h-3.5 w-3.5 text-amber-700" />
-            Participant Absence (+15 min)
           </button>
 
           <button

@@ -97,7 +97,7 @@ export function DlsaIntakeInspector() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <HonestyLedgerBadge mode={result.sourceMode} label="Presidio + YAML" />
-          {result.lsmsPacketUrl && (
+          {!offlineFallback && result.lsmsPacketUrl && (
             <a
               href={result.lsmsPacketUrl}
               target="_blank"
@@ -120,7 +120,7 @@ export function DlsaIntakeInspector() {
       <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2.5">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
           <Sparkles className="h-3.5 w-3.5 text-[#0f4c5c]" />
-          Preset Statutory Trap &amp; POCSO Fixtures
+          Sample Statutory Intake Cases
         </div>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {INTAKE_PRESET_FIXTURES.map((preset) => {

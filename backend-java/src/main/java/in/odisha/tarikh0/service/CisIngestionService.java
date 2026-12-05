@@ -3,15 +3,15 @@ package in.odisha.tarikh0.service;
 import com.opencsv.CSVReaderHeaderAware;
 import com.opencsv.exceptions.CsvValidationException;
 import in.odisha.tarikh0.domain.dto.ContractsDto.CaseRecordDto;
+import in.odisha.tarikh0.domain.dto.ContractsDto.DocketEnrichItem;
+import in.odisha.tarikh0.domain.dto.ContractsDto.DocketEnrichRequest;
 import in.odisha.tarikh0.domain.dto.ContractsDto.DocketUploadResponse;
 import in.odisha.tarikh0.domain.entity.CaseRecordEntity;
 import in.odisha.tarikh0.domain.entity.DocketEntity;
 import in.odisha.tarikh0.pdf.OrissaEFilingValidator;
 import in.odisha.tarikh0.repository.CaseRecordRepository;
 import in.odisha.tarikh0.repository.DocketRepository;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -102,6 +102,11 @@ public class CisIngestionService {
             entity.setSummonsSource(dto.summonsSource());
             entity.setPassoverReason(dto.passoverReason());
             entity.setAdjournmentsUsed(dto.adjournmentsUsed());
+            entity.setAdvocateIdsCsv(dto.advocateIds() != null ? String.join(",", dto.advocateIds()) : null);
+            entity.setFilingYear(dto.filingYear());
+            entity.setPartyFlagsCsv(dto.partyFlags() != null ? String.join(",", dto.partyFlags()) : null);
+            entity.setNotifiedLocked(dto.notifiedLocked());
+            entity.setNotifiedWave(dto.notifiedWave());
             entities.add(entity);
         }
         caseRecordRepository.saveAll(entities);
@@ -116,6 +121,86 @@ public class CisIngestionService {
                 passoverCount,
                 "SANDBOX_ADAPTER_v2026.12",
                 List.copyOf(parsedCases));
+    }
+
+    @Transactional
+    public DocketUploadResponse enrichDocket(String docketId, DocketEnrichRequest request) {
+        if (docketId == null || docketId.isBlank()) {
+            throw new IllegalArgumentException("docketId must not be blank.");
+        }
+        DocketEntity docket = docketRepository.findById(docketId)
+                .orElseThrow(() -> new java.util.NoSuchElementException("Docket not found: " + docketId));
+        List<CaseRecordEntity> entities = caseRecordRepository.findByDocketId(docketId);
+        Map<String, CaseRecordEntity> byCnr = new LinkedHashMap<>();
+        for (CaseRecordEntity e : entities) {
+            byCnr.put(e.getCnr(), e);
+        }
+
+        if (request != null && request.items() != null) {
+            for (DocketEnrichItem item : request.items()) {
+                if (item == null || item.cnr() == null) {
+                    continue;
+                }
+                CaseRecordEntity entity = byCnr.get(item.cnr().trim());
+                if (entity == null) {
+                    continue;
+                }
+                if (item.summonsSource() != null && !item.summonsSource().isBlank()) {
+                    entity.setSummonsSource(item.summonsSource().trim());
+                }
+                String rawReadiness = (item.readinessStatus() != null && !item.readinessStatus().isBlank())
+                        ? item.readinessStatus().trim()
+                        : entity.getReadinessStatus();
+                CaseRecordDto normalized = normalizeWithBnssSec35Gate(
+                        entity.getCnr(),
+                        entity.getCourtId(),
+                        entity.getCaseType(),
+                        entity.getStage(),
+                        entity.getAdvocateId(),
+                        entity.getUrgencyTier(),
+                        entity.getEstMins(),
+                        item.needsJailVc() != null ? item.needsJailVc() : entity.isNeedsJailVc(),
+                        rawReadiness,
+                        entity.getSummonsSource(),
+                        item.passoverReason() != null ? item.passoverReason() : entity.getPassoverReason(),
+                        entity.getAdjournmentsUsed(),
+                        parseCsvList(entity.getAdvocateIdsCsv(), entity.getAdvocateId()),
+                        entity.getFilingYear(),
+                        CisRuleDeriver.parsePartyFlags(entity.getPartyFlagsCsv()),
+                        item.notifiedLocked() != null ? item.notifiedLocked() : Boolean.TRUE.equals(entity.getNotifiedLocked()),
+                        item.notifiedWave() != null ? item.notifiedWave() : entity.getNotifiedWave());
+                entity.setReadinessStatus(normalized.readinessStatus());
+                entity.setPassoverReason(normalized.passoverReason());
+                entity.setNeedsJailVc(normalized.needsJailVc());
+                entity.setNotifiedLocked(normalized.notifiedLocked());
+                entity.setNotifiedWave(normalized.notifiedWave());
+                if (Boolean.TRUE.equals(item.inCustody())) {
+                    entity.setUrgencyTier(1);
+                }
+            }
+        }
+
+        caseRecordRepository.saveAll(entities);
+        int readyCount = (int) entities.stream()
+                .filter(c -> "READY".equalsIgnoreCase(c.getReadinessStatus())
+                        || "IVR_CONFIRMED".equalsIgnoreCase(c.getReadinessStatus()))
+                .count();
+        int passoverCount = entities.size() - readyCount;
+        docket.setReadyCount(readyCount);
+        docket.setPassoverCount(passoverCount);
+        docketRepository.save(docket);
+
+        List<CaseRecordDto> dtos = entities.stream().map(CisIngestionService::entityToDto).toList();
+        return new DocketUploadResponse(
+                docket.getId(),
+                docket.getScheduleDate(),
+                docket.getDistrictName(),
+                docket.getSourceFilename(),
+                entities.size(),
+                readyCount,
+                passoverCount,
+                "LIVE_ENRICHED",
+                dtos);
     }
 
     private List<CaseRecordDto> parseCsv(byte[] csvBytes) {
@@ -135,20 +220,47 @@ public class CisIngestionService {
                 String courtId = valueOrDefault(row.get("court_id"), valueOrDefault(row.get("court"), "COURT_01"));
                 String caseType = valueOrDefault(row.get("case_type"), "CR_TRIAL");
                 String stage = valueOrDefault(row.get("stage"), "APPEARANCE").toUpperCase(Locale.ROOT);
-                String advocateId = valueOrDefault(row.get("advocate_id"), "ADV_01");
-                int urgencyTier = Math.max(1, Math.min(4, parseIntOrDefault(row.get("urgency_tier"), 3)));
-                int rawMins = parseIntOrDefault(row.get("est_mins"), 0);
-                int estMins = rawMins > 0 ? rawMins : defaultDurationForStage(stage);
+                String petAdv = row.get("petitioner_adv");
+                String respAdv = row.get("respondent_adv");
+                String legacyAdv = row.get("advocate_id");
+                List<String> advocateIds = CisRuleDeriver.extractAdvocateIds(petAdv, respAdv, legacyAdv);
+                String advocateId = CisRuleDeriver.primaryAdvocateId(advocateIds, petAdv, respAdv, legacyAdv);
+
+                Integer filingYear = parseNullableInt(row.get("filing_year"));
+                if (filingYear == null) {
+                    filingYear = extractFilingYearFromCnr(cnr);
+                }
+                List<String> partyFlags = CisRuleDeriver.parsePartyFlags(row.get("party_flags"));
                 boolean needsJailVc = Boolean.parseBoolean(valueOrDefault(row.get("needs_jail_vc"), "false").trim());
+                boolean inCustody = Boolean.parseBoolean(valueOrDefault(row.get("in_custody"), String.valueOf(needsJailVc)).trim());
+                Integer explicitTier = parseNullableInt(row.get("urgency_tier"));
+                int urgencyTier = CisRuleDeriver.deriveUrgencyTier(explicitTier, inCustody, caseType, partyFlags, filingYear);
+
+                Integer explicitMins = parseNullableInt(row.get("est_mins"));
+                if (explicitMins == null) {
+                    explicitMins = parseNullableInt(row.get("est_minutes"));
+                }
+                boolean isLegacyCsv = row.containsKey("advocate_id")
+                        && !row.containsKey("petitioner_adv")
+                        && !row.containsKey("filing_year");
+                int estMins = (explicitMins != null && explicitMins > 0)
+                        ? explicitMins
+                        : (isLegacyCsv
+                                ? defaultDurationForStage(stage)
+                                : CisRuleDeriver.deriveEstMins(null, caseType, stage));
+
                 String summonsSource = valueOrDefault(row.get("summons_source"), "HRMS_E_SUMMONS");
                 String rawReadiness = valueOrDefault(row.get("readiness_status"), "READY");
                 String rawPassover = row.get("passover_reason");
                 int adjournmentsUsed = Math.max(0, parseIntOrDefault(row.get("adjournments_used"), 0));
+                boolean notifiedLocked = Boolean.parseBoolean(valueOrDefault(row.get("notified_locked"), "false").trim());
+                Integer notifiedWave = parseNullableInt(row.get("notified_wave"));
 
                 cases.add(normalizeWithBnssSec35Gate(
-                        cnr.trim(), courtId.trim(), caseType.trim(), stage, advocateId.trim(),
+                        cnr.trim(), courtId.trim(), caseType.trim(), stage, advocateId,
                         urgencyTier, estMins, needsJailVc, rawReadiness.trim(), summonsSource.trim(),
-                        rawPassover, adjournmentsUsed));
+                        rawPassover, adjournmentsUsed, advocateIds, filingYear, partyFlags,
+                        notifiedLocked, notifiedWave));
             }
         } catch (IOException | CsvValidationException ex) {
             throw new IllegalArgumentException("Failed to parse CIS CSV file: " + ex.getMessage(), ex);
@@ -176,10 +288,12 @@ public class CisIngestionService {
                         : (upperLine.contains("NSTEP_PENDING") ? "NSTEP_PENDING" : "HRMS_E_SUMMONS");
                 String readiness = upperLine.contains("UNREADY") ? "UNREADY_SUMMONS" : "READY";
                 int estMins = defaultDurationForStage(stage);
+                int urgencyTier = CisRuleDeriver.deriveUrgencyTier(
+                        null, false, caseType, List.of(), extractFilingYearFromCnr(cnr));
 
                 cases.add(normalizeWithBnssSec35Gate(
                         cnr, courtId, caseType, stage, advocateId,
-                        2, estMins, false, readiness, summonsSource, null, 0));
+                        urgencyTier, estMins, false, readiness, summonsSource, null, 0));
             }
         } catch (IOException ex) {
             throw new IllegalArgumentException("Failed to parse CIS tabular PDF: " + ex.getMessage(), ex);
@@ -200,6 +314,34 @@ public class CisIngestionService {
             String summonsSource,
             String rawPassover,
             int adjournmentsUsed) {
+        return normalizeWithBnssSec35Gate(
+                cnr, courtId, caseType, stage, advocateId, urgencyTier, estMins,
+                needsJailVc, rawReadiness, summonsSource, rawPassover, adjournmentsUsed,
+                CisRuleDeriver.extractAdvocateIds(null, null, advocateId),
+                extractFilingYearFromCnr(cnr),
+                List.of(),
+                false,
+                null);
+    }
+
+    private static CaseRecordDto normalizeWithBnssSec35Gate(
+            String cnr,
+            String courtId,
+            String caseType,
+            String stage,
+            String advocateId,
+            int urgencyTier,
+            int estMins,
+            boolean needsJailVc,
+            String rawReadiness,
+            String summonsSource,
+            String rawPassover,
+            int adjournmentsUsed,
+            List<String> advocateIds,
+            Integer filingYear,
+            List<String> partyFlags,
+            boolean notifiedLocked,
+            Integer notifiedWave) {
         String upperSource = summonsSource.toUpperCase(Locale.ROOT);
         boolean isBnssSec35Violation = upperSource.contains("BNSS_SEC35")
                 || upperSource.contains("POLICE_NOTICE_INVALID")
@@ -225,7 +367,72 @@ public class CisIngestionService {
                 readinessStatus,
                 summonsSource,
                 passoverReason,
-                adjournmentsUsed);
+                adjournmentsUsed,
+                advocateIds,
+                filingYear,
+                partyFlags,
+                notifiedLocked,
+                notifiedWave);
+    }
+
+    private static CaseRecordDto entityToDto(CaseRecordEntity e) {
+        return new CaseRecordDto(
+                e.getCnr(),
+                e.getCourtId(),
+                e.getCaseType(),
+                e.getStage(),
+                e.getAdvocateId(),
+                e.getUrgencyTier(),
+                e.getEstMins(),
+                e.isNeedsJailVc(),
+                e.getReadinessStatus(),
+                e.getSummonsSource(),
+                e.getPassoverReason(),
+                e.getAdjournmentsUsed(),
+                parseCsvList(e.getAdvocateIdsCsv(), e.getAdvocateId()),
+                e.getFilingYear() != null ? e.getFilingYear() : extractFilingYearFromCnr(e.getCnr()),
+                CisRuleDeriver.parsePartyFlags(e.getPartyFlagsCsv()),
+                Boolean.TRUE.equals(e.getNotifiedLocked()),
+                e.getNotifiedWave());
+    }
+
+    static List<String> parseCsvList(String csv, String fallbackAdvocateId) {
+        if (csv == null) {
+            return CisRuleDeriver.extractAdvocateIds(null, null, fallbackAdvocateId);
+        }
+        if (csv.isBlank()) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        for (String part : csv.split(",")) {
+            String trimmed = part.trim();
+            if (!trimmed.isEmpty()) {
+                out.add(trimmed);
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    private static Integer extractFilingYearFromCnr(String cnr) {
+        if (cnr != null && cnr.length() >= 4) {
+            String tail = cnr.substring(cnr.length() - 4);
+            Integer parsed = parseNullableInt(tail);
+            if (parsed != null && parsed >= 1950 && parsed <= 2100) {
+                return parsed;
+            }
+        }
+        return 2026;
+    }
+
+    private static Integer parseNullableInt(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(raw.trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
     }
 
     public static int defaultDurationForStage(String stage) {

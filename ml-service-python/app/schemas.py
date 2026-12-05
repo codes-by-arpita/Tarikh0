@@ -30,12 +30,17 @@ class CaseInput(StrictSchema):
     case_type: StrictStr = Field(..., min_length=1)
     stage: StrictStr = Field(..., min_length=1)
     advocate_id: StrictStr = Field(..., min_length=1)
-    urgency_tier: StrictInt = Field(..., ge=1, le=3)
+    advocate_ids: Optional[list[StrictStr]] = None
+    filing_year: StrictInt = Field(default_factory=lambda: date.today().year)
+    adjournments_used: StrictInt = Field(default=0, ge=0)
+    urgency_tier: StrictInt = Field(..., ge=1, le=4)
     est_minutes: StrictInt = Field(..., ge=1)
     needs_jail_vc: StrictBool
     readiness_status: Literal["READY", "UNREADY"]
     notified_locked: StrictBool = False
+    notified_wave: Optional[StrictInt] = None
     status: Literal["SCHEDULED", "STANDBY", "HEARD", "ADJOURNED"]
+    schedule_reason: Optional[StrictStr] = None
 
 
 class SolveWavesRequest(StrictSchema):
@@ -140,6 +145,11 @@ class SidecarCaseInput(StrictSchema):
     summonsSource: Optional[StrictStr] = None
     passoverReason: Optional[StrictStr] = None
     adjournmentsUsed: StrictInt = Field(default=0, ge=0)
+    advocateIds: Optional[list[StrictStr]] = None
+    filingYear: Optional[StrictInt] = None
+    partyFlags: list[StrictStr] = Field(default_factory=list)
+    notifiedLocked: StrictBool = False
+    notifiedWave: Optional[StrictInt] = None
 
     def to_solver_case(self) -> CaseInput:
         """Convert Java CaseRecordDto into internal MILP CaseInput."""
@@ -149,11 +159,19 @@ class SidecarCaseInput(StrictSchema):
             case_type=self.caseType,
             stage=self.stage,
             advocate_id=self.advocateId,
-            urgency_tier=min(3, max(1, self.urgencyTier)),
+            advocate_ids=list(self.advocateIds) if self.advocateIds is not None else None,
+            filing_year=self.filingYear if self.filingYear is not None else date.today().year,
+            adjournments_used=self.adjournmentsUsed,
+            urgency_tier=min(4, max(1, self.urgencyTier)),
             est_minutes=max(1, self.estMins),
             needs_jail_vc=self.needsJailVc,
-            readiness_status="READY" if self.readinessStatus.upper() == "READY" else "UNREADY",
-            notified_locked=False,
+            readiness_status=(
+                "READY"
+                if self.readinessStatus.upper() in {"READY", "IVR_CONFIRMED"}
+                else "UNREADY"
+            ),
+            notified_locked=self.notifiedLocked,
+            notified_wave=self.notifiedWave,
             status="SCHEDULED",
         )
 
@@ -174,6 +192,10 @@ class SidecarWaveSlotDto(StrictSchema):
     status: StrictStr = "SCHEDULED"
     adjournmentsUsed: StrictInt = Field(default=0, ge=0)
     judgePrivateAdjournmentPrompt: Optional[StrictStr] = None
+    scheduleReason: Optional[StrictStr] = None
+    advocateIds: Optional[list[StrictStr]] = None
+    filingYear: Optional[StrictInt] = None
+    stage: Optional[StrictStr] = None
 
 
 class SidecarSolveRequest(StrictSchema):

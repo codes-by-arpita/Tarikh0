@@ -7,6 +7,7 @@ from typing import Any, Sequence
 
 from app.schemas import CaseInput
 from app.solver.generator import (
+    _named_advocates_from_item,
     compute_baseline_metrics,
     count_advocate_clashes,
     count_vc_blocks,
@@ -144,10 +145,10 @@ def evaluate_milp_metrics(
         w_idx = int(wave.get("wave_index", 0))
         for item in wave.get("cases", []):
             scheduled_cnrs.add(str(item.get("cnr", "")))
-            adv_id = str(item.get("advocate_id", ""))
             court_id = str(item.get("court_id", ""))
-            if adv_id and court_id:
-                adv_court_wave_blocks.add((adv_id, court_id, w_idx))
+            if court_id:
+                for adv_id in _named_advocates_from_item(item):
+                    adv_court_wave_blocks.add((adv_id, court_id, w_idx))
 
     overflow_cases = [c.cnr for c in ready_cases if c.cnr not in scheduled_cnrs]
     return {

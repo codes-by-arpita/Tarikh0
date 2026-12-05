@@ -6,6 +6,7 @@ import {
 } from "./components/layout/DashboardSidebar";
 import { HonestyLedgerModal } from "./components/layout/HonestyLedgerModal";
 import { countPendingCheckins } from "./lib/indexedDb";
+import { reportBrowserOnline, useGatewayStatus } from "./lib/gatewayStatus";
 import { CauseListManagementPage } from "./pages/CauseListManagementPage";
 import { CorridorDisplayBoard } from "./pages/CorridorDisplayBoard";
 import { DlsaIntakeInspector } from "./pages/DlsaIntakeInspector";
@@ -16,11 +17,11 @@ import { LiveCourtOperationsPage } from "./pages/LiveCourtOperationsPage";
 import { MoharirConsole } from "./pages/MoharirConsole";
 import { WaveSchedulerPage } from "./pages/WaveSchedulerPage";
 import { WorkspaceAccessPage } from "./pages/WorkspaceAccessPage";
-import { flushPendingCheckins } from "./services/apiClient";
+import { flushPendingCheckins, probeGatewayHealth } from "./services/apiClient";
 
 function AppShell() {
   const location = useLocation();
-  const [isOnline, setIsOnline] = useState<boolean>(() => navigator.onLine);
+  const gateway = useGatewayStatus();
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
   const [ledgerOpen, setLedgerOpen] = useState(false);
 
@@ -30,7 +31,8 @@ function AppShell() {
     location.pathname === "/display";
 
   const syncNow = useCallback(async () => {
-    if (navigator.onLine) {
+    const reachable = await probeGatewayHealth();
+    if (navigator.onLine && reachable) {
       await flushPendingCheckins();
     }
     setPendingSyncCount(await countPendingCheckins());
@@ -40,11 +42,11 @@ function AppShell() {
     void syncNow();
 
     const onOnline = () => {
-      setIsOnline(true);
+      reportBrowserOnline(true);
       void syncNow();
     };
     const onOffline = () => {
-      setIsOnline(false);
+      reportBrowserOnline(false);
       void countPendingCheckins().then(setPendingSyncCount);
     };
 
@@ -69,13 +71,20 @@ function AppShell() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#1A262B] lg:flex-row">
       <DashboardSidebar
-        isOnline={isOnline}
+        isOnline={gateway.browserOnline && gateway.gatewayReachable}
+        gatewayStatusLabel={
+          !gateway.browserOnline
+            ? "Offline snapshot"
+            : gateway.gatewayReachable
+              ? "Gateway connected"
+              : "Gateway unreachable"
+        }
         pendingSyncCount={pendingSyncCount}
         onSyncPending={() => void syncNow()}
         onOpenLedger={() => setLedgerOpen(true)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col bg-white">
+      <div className="flex min-w-0 flex-1 flex-col bg-white lg:pl-60">
         <div className="hidden border-b border-slate-200 px-8 py-3 text-xs font-medium text-slate-500 lg:flex lg:items-center lg:justify-between">
           <span>{getBreadcrumbForPath(location.pathname)}</span>
           <span className="text-slate-400">Odisha District Courts</span>

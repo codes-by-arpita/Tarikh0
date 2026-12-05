@@ -10,13 +10,23 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       manifest: {
-        name: "Tarikh0 — Odisha District Court Sidecar",
-        short_name: "Tarikh0",
+        name: "Tarikh'0' — Odisha District Court Sidecar",
+        short_name: "Tarikh'0'",
         description: "Offline-first Legal Aid Triage & Dynamic Wave Scheduling Sidecar",
         theme_color: "#0f4c5c",
         background_color: "#f8fafc",
         display: "standalone",
         icons: [
+          {
+            src: "/pwa-192x192.png",
+            sizes: "192x192",
+            type: "image/png",
+          },
+          {
+            src: "/pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+          },
           {
             src: "/pwa-icon.svg",
             sizes: "any",

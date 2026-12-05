@@ -38,7 +38,7 @@ tarikh0:
     connect-timeout-ms: 3000
     read-timeout-ms: 10000
   rules:
-    path: ${TARIKH0_RULES_PATH:./config/rules/odisha_rules_v2026_12.yaml}
+    path: ${TARIKH0_RULES_PATH:../config/rules/odisha_rules_v2026_12.yaml}
   cors:
     allowed-origins:
       - http://localhost:5173

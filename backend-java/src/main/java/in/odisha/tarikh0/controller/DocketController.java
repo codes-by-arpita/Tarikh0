@@ -1,6 +1,7 @@
 package in.odisha.tarikh0.controller;
 
 import in.odisha.tarikh0.domain.dto.ContractsDto.DisruptionRequest;
+import in.odisha.tarikh0.domain.dto.ContractsDto.DocketEnrichRequest;
 import in.odisha.tarikh0.domain.dto.ContractsDto.DocketUploadResponse;
 import in.odisha.tarikh0.domain.dto.ContractsDto.OptimizeRequest;
 import in.odisha.tarikh0.domain.dto.ContractsDto.WaveScheduleResponse;
@@ -9,6 +10,7 @@ import in.odisha.tarikh0.service.CisIngestionService;
 import in.odisha.tarikh0.service.WaveScheduleService;
 import jakarta.validation.Valid;
 import java.io.IOException;
+import java.util.Map;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -39,6 +41,11 @@ public class DocketController {
         this.waveCauseListExporter = waveCauseListExporter;
     }
 
+    @GetMapping("/health")
+    public Map<String, String> health() {
+        return Map.of("status", "ok", "service", "tarikh0-gateway");
+    }
+
     @PostMapping(value = {"/dockets/upload", "/docket/upload"}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public DocketUploadResponse uploadDocket(
             @RequestParam(value = "file", required = false) MultipartFile file,
@@ -53,16 +60,23 @@ public class DocketController {
         }
     }
 
-    @PostMapping({"/dockets/{id}/optimize", "/schedule/optimize"})
+    @PostMapping("/dockets/{id}/enrich")
+    public DocketUploadResponse enrichDocket(
+            @PathVariable("id") String id,
+            @Valid @RequestBody DocketEnrichRequest request) {
+        return cisIngestionService.enrichDocket(id, request);
+    }
+
+    @PostMapping("/dockets/{id}/optimize")
     public WaveScheduleResponse optimize(
-            @PathVariable(value = "id", required = false) String id,
+            @PathVariable("id") String id,
             @RequestBody(required = false) OptimizeRequest request) {
         return waveScheduleService.optimize(id, request);
     }
 
-    @PostMapping({"/dockets/{id}/disrupt", "/schedule/reoptimize"})
+    @PostMapping("/dockets/{id}/disrupt")
     public WaveScheduleResponse disrupt(
-            @PathVariable(value = "id", required = false) String id,
+            @PathVariable("id") String id,
             @Valid @RequestBody(required = false) DisruptionRequest request) {
         return waveScheduleService.disrupt(id, request);
     }
