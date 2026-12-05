@@ -48,6 +48,21 @@ public class CaseRecordEntity {
     @Column(name = "adjournments_used", nullable = false)
     private int adjournmentsUsed;
 
+    @Column(name = "advocate_ids")
+    private String advocateIdsCsv;
+
+    @Column(name = "filing_year")
+    private Integer filingYear;
+
+    @Column(name = "party_flags")
+    private String partyFlagsCsv;
+
+    @Column(name = "notified_locked")
+    private Boolean notifiedLocked;
+
+    @Column(name = "notified_wave")
+    private Integer notifiedWave;
+
     public CaseRecordEntity() {}
 
     public String getCnr() { return cnr; }
@@ -76,4 +91,14 @@ public class CaseRecordEntity {
     public void setPassoverReason(String passoverReason) { this.passoverReason = passoverReason; }
     public int getAdjournmentsUsed() { return adjournmentsUsed; }
     public void setAdjournmentsUsed(int adjournmentsUsed) { this.adjournmentsUsed = adjournmentsUsed; }
+    public String getAdvocateIdsCsv() { return advocateIdsCsv; }
+    public void setAdvocateIdsCsv(String advocateIdsCsv) { this.advocateIdsCsv = advocateIdsCsv; }
+    public Integer getFilingYear() { return filingYear; }
+    public void setFilingYear(Integer filingYear) { this.filingYear = filingYear; }
+    public String getPartyFlagsCsv() { return partyFlagsCsv; }
+    public void setPartyFlagsCsv(String partyFlagsCsv) { this.partyFlagsCsv = partyFlagsCsv; }
+    public Boolean getNotifiedLocked() { return notifiedLocked; }
+    public void setNotifiedLocked(Boolean notifiedLocked) { this.notifiedLocked = notifiedLocked; }
+    public Integer getNotifiedWave() { return notifiedWave; }
+    public void setNotifiedWave(Integer notifiedWave) { this.notifiedWave = notifiedWave; }
 }

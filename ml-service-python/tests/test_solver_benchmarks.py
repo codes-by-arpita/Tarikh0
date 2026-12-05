@@ -19,7 +19,7 @@ from app.solver.wave_milp import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-GENERATED_CSV = REPO_ROOT / "data" / "odisha_300_cases.csv"
+GENERATED_CSV = REPO_ROOT / "fixtures" / "odisha_300_cases.csv"
 FIXTURE_CSV = REPO_ROOT / "fixtures" / "odisha_complex_300_cases.csv"
 
 
@@ -43,7 +43,7 @@ def _case(**overrides) -> dict:
 
 class TestSolverBenchmarksAndBaselines:
     def test_calibrated_default_tier_weights_match_playbook(self) -> None:
-        assert DEFAULT_TIER_WEIGHTS == {1: 100.0, 2: 50.0, 3: 20.0}
+        assert DEFAULT_TIER_WEIGHTS == {1: 10.0, 2: 5.0, 3: 2.0, 4: 1.0}
 
     def test_three_way_baselines_prove_static_and_greedy_fail_while_milp_clears_clashes(
         self,
@@ -286,3 +286,188 @@ class TestSolverBenchmarksAndBaselines:
         wave2_cnrs = [c["cnr"] for w in res.waves if w["wave_index"] == 2 for c in w["cases"]]
         assert "HEARD-1" in wave2_cnrs
         assert "SCHED-2" not in wave2_cnrs
+
+    def test_no_starvation_long_mature_case_beats_three_short_appearances(self) -> None:
+        from app.schemas import CaseInput, SolveWavesRequest
+        from app.solver.wave_milp import solve_waves
+
+        # Fill 36 min of Wave 0 in CT-01 with a Tier-1 case, leaving exactly 30 min in Wave 0 (66 - 36 = 30).
+        filler = CaseInput(
+            cnr="T1-FILLER",
+            court_id="CT-01",
+            case_type="CR_BAIL",
+            stage="BAIL",
+            advocate_id="ADV-FILL",
+            urgency_tier=1,
+            est_minutes=36,
+            needs_jail_vc=False,
+            readiness_status="READY",
+            status="SCHEDULED",
+        )
+        mature_arg = CaseInput(
+            cnr="T3-MATURE-2019",
+            court_id="CT-01",
+            case_type="C.S.",
+            stage="ARGUMENTS",
+            advocate_id="ADV-M1",
+            filing_year=2019,
+            adjournments_used=2,
+            urgency_tier=3,
+            est_minutes=30,
+            needs_jail_vc=False,
+            readiness_status="READY",
+            status="SCHEDULED",
+        )
+        short_apps = [
+            CaseInput(
+                cnr=f"T3-SHORT-{idx}",
+                court_id="CT-01",
+                case_type="C.S.",
+                stage="APPEARANCE",
+                advocate_id=f"ADV-S{idx}",
+                filing_year=2026,
+                adjournments_used=0,
+                urgency_tier=3,
+                est_minutes=10,
+                needs_jail_vc=False,
+                readiness_status="READY",
+                status="SCHEDULED",
+            )
+            for idx in range(1, 4)
+        ]
+        res = solve_waves(
+            SolveWavesRequest(
+                schedule_date="2026-12-05",
+                tier_weights={"1": 10.0, "2": 5.0, "3": 2.0, "4": 1.0},
+                vc_booth_cap=3,
+                cases=[filler, mature_arg, *short_apps],
+            )
+        )
+        wave0_cnrs = {c["cnr"] for c in res.waves[0]["cases"]}
+        assert "T3-MATURE-2019" in wave0_cnrs
+        for w in res.waves:
+            assert w["total_minutes"] <= 66
+
+    def test_strict_tier_integrity_tier1_bail_beats_maxed_tier2(self) -> None:
+        from app.schemas import CaseInput, SolveWavesRequest
+        from app.solver.wave_milp import solve_waves
+
+        # Fill 51 min of Wave 0 with a 51-min Tier-1 case? No, fill 31 min leaving 35 min in Wave 0
+        # so either Tier-1 Bail (15m) or Tier-2 max-age/adjournments (35m) fits, or both don't fit together (15+35=50 > 35).
+        blocker = CaseInput(
+            cnr="T1-BLOCKER",
+            court_id="CT-01",
+            case_type="CR_BAIL",
+            stage="BAIL",
+            advocate_id="ADV-BLK",
+            urgency_tier=1,
+            est_minutes=31,
+            needs_jail_vc=False,
+            readiness_status="READY",
+            status="SCHEDULED",
+        )
+        tier1_bail = CaseInput(
+            cnr="T1-BAIL",
+            court_id="CT-01",
+            case_type="CR_BAIL",
+            stage="BAIL",
+            advocate_id="ADV-T1",
+            filing_year=2026,
+            adjournments_used=0,
+            urgency_tier=1,
+            est_minutes=15,
+            needs_jail_vc=True,
+            readiness_status="READY",
+            status="SCHEDULED",
+        )
+        tier2_max = CaseInput(
+            cnr="T2-MAX",
+            court_id="CT-01",
+            case_type="125-CRPC",
+            stage="ARGUMENTS",
+            advocate_id="ADV-T2",
+            filing_year=2015,
+            adjournments_used=5,
+            urgency_tier=2,
+            est_minutes=35,
+            needs_jail_vc=False,
+            readiness_status="READY",
+            status="SCHEDULED",
+        )
+        res = solve_waves(
+            SolveWavesRequest(
+                schedule_date="2026-12-05",
+                tier_weights={"1": 10.0, "2": 5.0, "3": 2.0, "4": 1.0},
+                vc_booth_cap=3,
+                cases=[blocker, tier1_bail, tier2_max],
+            )
+        )
+        wave0_cnrs = {c["cnr"] for c in res.waves[0]["cases"]}
+        assert "T1-BAIL" in wave0_cnrs
+        assert "T2-MAX" not in wave0_cnrs
+
+    def test_prosecutor_exclusion_and_dual_advocate_clash_prevention(self) -> None:
+        from app.schemas import CaseInput, SolveWavesRequest
+        from app.solver.wave_milp import solve_waves
+
+        # 4 simultaneous criminal cases across Courts 1-4 with respondent_adv = "APP"
+        crim_cases = [
+            CaseInput(
+                cnr=f"CRIM-{i}",
+                court_id=f"CT-0{i}",
+                case_type="CR_TRIAL",
+                stage="APPEARANCE",
+                advocate_id=f"ADV-P{i}",
+                advocate_ids=[f"ADV-P{i}", "APP"],
+                urgency_tier=1,
+                est_minutes=15,
+                needs_jail_vc=False,
+                readiness_status="READY",
+                status="SCHEDULED",
+            )
+            for i in range(1, 5)
+        ]
+        # 2 civil cases in different courts sharing private respondent advocate "ADV-SHARED"
+        shared_resp_1 = CaseInput(
+            cnr="CIV-1",
+            court_id="CT-05",
+            case_type="C.S.",
+            stage="EVIDENCE",
+            advocate_id="ADV-C1",
+            advocate_ids=["ADV-C1", "ADV-SHARED"],
+            urgency_tier=2,
+            est_minutes=20,
+            needs_jail_vc=False,
+            readiness_status="READY",
+            status="SCHEDULED",
+        )
+        shared_resp_2 = CaseInput(
+            cnr="CIV-2",
+            court_id="CT-06",
+            case_type="C.S.",
+            stage="EVIDENCE",
+            advocate_id="ADV-C2",
+            advocate_ids=["ADV-C2", "ADV-SHARED"],
+            urgency_tier=2,
+            est_minutes=20,
+            needs_jail_vc=False,
+            readiness_status="READY",
+            status="SCHEDULED",
+        )
+        res = solve_waves(
+            SolveWavesRequest(
+                schedule_date="2026-12-05",
+                tier_weights={"1": 10.0, "2": 5.0, "3": 2.0, "4": 1.0},
+                vc_booth_cap=3,
+                cases=[*crim_cases, shared_resp_1, shared_resp_2],
+            )
+        )
+        assert res.clashes_after == 0
+        wave0_cnrs = {c["cnr"] for c in res.waves[0]["cases"]}
+        assert {"CRIM-1", "CRIM-2", "CRIM-3", "CRIM-4"}.issubset(wave0_cnrs)
+        # CIV-1 and CIV-2 must NOT be in the same wave because ADV-SHARED is respondent_adv in both.
+        civ1_wave = next(w["wave_index"] for w in res.waves if any(c["cnr"] == "CIV-1" for c in w["cases"]))
+        civ2_wave = next(w["wave_index"] for w in res.waves if any(c["cnr"] == "CIV-2" for c in w["cases"]))
+        assert civ1_wave != civ2_wave
+        # Explainability schedule_reason is populated
+        assert all(c.get("schedule_reason") for w in res.waves for c in w["cases"])

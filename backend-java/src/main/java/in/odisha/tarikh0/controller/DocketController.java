@@ -1,6 +1,7 @@
 package in.odisha.tarikh0.controller;
 
 import in.odisha.tarikh0.domain.dto.ContractsDto.DisruptionRequest;
+import in.odisha.tarikh0.domain.dto.ContractsDto.DocketEnrichRequest;
 import in.odisha.tarikh0.domain.dto.ContractsDto.DocketUploadResponse;
 import in.odisha.tarikh0.domain.dto.ContractsDto.OptimizeRequest;
 import in.odisha.tarikh0.domain.dto.ContractsDto.WaveScheduleResponse;
@@ -57,6 +58,13 @@ public class DocketController {
         } catch (IOException ex) {
             throw new IllegalArgumentException("Failed to read uploaded CIS docket file.", ex);
         }
+    }
+
+    @PostMapping("/dockets/{id}/enrich")
+    public DocketUploadResponse enrichDocket(
+            @PathVariable("id") String id,
+            @Valid @RequestBody DocketEnrichRequest request) {
+        return cisIngestionService.enrichDocket(id, request);
     }
 
     @PostMapping("/dockets/{id}/optimize")

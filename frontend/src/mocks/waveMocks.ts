@@ -1,5 +1,6 @@
 import type {
   CaseRecord,
+  DocketEnrichItem,
   DocketUploadResponse,
   WaveLabel,
   WaveScheduleResponse,
@@ -78,25 +79,49 @@ const READY_CASES = KHORDHA_CASES.filter((c) => c.readinessStatus === "READY");
 
 export function generateKhordha300CsvFile(): File {
   const header =
-    "cnr,court_id,case_type,stage,advocate_id,urgency_tier,est_mins,needs_jail_vc,readiness_status,summons_source,passover_reason,adjournments_used";
-  const rows = KHORDHA_CASES.map((c) =>
-    [
+    "cnr,court_id,case_type,filing_year,stage,petitioner_adv,respondent_adv,party_flags,adjournments_used";
+  const rows = KHORDHA_CASES.map((c, idx) => {
+    const filingYear = idx % 5 === 0 ? 2019 : idx % 3 === 0 ? 2021 : 2026;
+    const isCriminal = c.caseType.startsWith("CR") || c.caseType === "BAIL";
+    const respAdv = isCriminal
+      ? "APP"
+      : `ADV_${String(((idx + 7) % 36) + 1).padStart(2, "0")}`;
+    const partyFlags =
+      c.urgencyTier === 2
+        ? idx % 2 === 0
+          ? "SENIOR_CITIZEN"
+          : "WOMAN_DV"
+        : "";
+    return [
       c.cnr,
       c.courtId,
       c.caseType,
+      filingYear,
       c.stage,
       c.advocateId,
-      c.urgencyTier,
-      c.estMins,
-      c.needsJailVc,
-      c.readinessStatus,
-      c.summonsSource,
-      c.passoverReason ? `"${c.passoverReason.replaceAll('"', '""')}"` : "",
+      respAdv,
+      partyFlags,
       c.adjournmentsUsed,
-    ].join(",")
-  );
-  return new File([[header, ...rows].join("\n")], "khordha_300_complex.csv", {
+    ].join(",");
+  });
+  return new File([[header, ...rows].join("\n")], "khordha_cis_cause_list.csv", {
     type: "text/csv",
+  });
+}
+
+export function generateKhordhaReadinessFeed(): DocketEnrichItem[] {
+  return KHORDHA_CASES.map((c, idx) => {
+    const notifiedLocked = c.readinessStatus === "READY" && idx % 8 === 0;
+    return {
+      cnr: c.cnr,
+      readinessStatus: c.readinessStatus,
+      summonsSource: c.summonsSource,
+      passoverReason: c.passoverReason,
+      needsJailVc: c.needsJailVc,
+      notifiedLocked,
+      notifiedWave: notifiedLocked ? idx % 6 : null,
+      inCustody: c.needsJailVc,
+    };
   });
 }
 

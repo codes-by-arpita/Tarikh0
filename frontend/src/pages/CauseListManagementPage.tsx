@@ -20,8 +20,9 @@ import {
   formatSummonsSource,
 } from "../lib/formatters";
 import { generateKhordha300CsvFile, MOCK_DOCKET_UPLOAD } from "../mocks/contractMocks";
-import { uploadDocket } from "../services/apiClient";
-import type { CaseRecord, DocketUploadResponse } from "../types/contracts";
+import { generateKhordhaReadinessFeed } from "../mocks/waveMocks";
+import { enrichDocket, uploadDocket } from "../services/apiClient";
+import type { CaseRecord, DocketEnrichItem, DocketUploadResponse } from "../types/contracts";
 
 const COURTS = Array.from({ length: 10 }, (_, idx) => `COURT_${String(idx + 1).padStart(2, "0")}`);
 const SUPPORTED_EXTENSIONS = [".csv", ".pdf"];
@@ -29,6 +30,7 @@ const SUPPORTED_EXTENSIONS = [".csv", ".pdf"];
 export function CauseListManagementPage() {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const readinessInputRef = useRef<HTMLInputElement | null>(null);
 
   const [docket, setDocket] = useState<DocketUploadResponse>(MOCK_DOCKET_UPLOAD);
   const [selectedCourt, setSelectedCourt] = useState<string>("ALL");
@@ -144,6 +146,53 @@ export function CauseListManagementPage() {
     }
   }
 
+  async function handleLoadKhordhaComplex() {
+    setErrorMsg(null);
+    setBusy(true);
+    try {
+      const uploaded = await uploadDocket(generateKhordha300CsvFile(), "Khordha");
+      const enriched = await enrichDocket(
+        uploaded.data.docketId,
+        generateKhordhaReadinessFeed(),
+        uploaded.data
+      );
+      setDocket(enriched.data);
+      setSelectedDate(enriched.data.scheduleDate);
+      setOfflineFallback(uploaded.offlineFallback || enriched.offlineFallback);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to load Khordha 300-case complex");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleReadinessFeedUpload(file: File) {
+    setErrorMsg(null);
+    setBusy(true);
+    try {
+      const raw = JSON.parse(await file.text()) as Array<Record<string, unknown>>;
+      const items: DocketEnrichItem[] = raw
+        .filter((row) => typeof row.cnr === "string" && row.cnr.trim().length > 0)
+        .map((row) => ({
+          cnr: String(row.cnr),
+          readinessStatus: (row.readinessStatus ?? row.readiness_status) as string | undefined,
+          summonsSource: (row.summonsSource ?? row.summons_source) as string | undefined,
+          passoverReason: (row.passoverReason ?? row.passover_reason ?? null) as string | null,
+          needsJailVc: (row.needsJailVc ?? row.needs_jail_vc) as boolean | undefined,
+          notifiedLocked: (row.notifiedLocked ?? row.notified_locked) as boolean | undefined,
+          notifiedWave: (row.notifiedWave ?? row.notified_wave ?? null) as number | null,
+          inCustody: (row.inCustody ?? row.in_custody) as boolean | undefined,
+        }));
+      const enriched = await enrichDocket(docket.docketId, items, docket);
+      setDocket(enriched.data);
+      setOfflineFallback(enriched.offlineFallback);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to apply readiness JSON feed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="space-y-4">
       {/* Header & Proceed CTA */}
@@ -220,6 +269,16 @@ export function CauseListManagementPage() {
                 if (f) void handleFileUpload(f);
               }}
             />
+            <input
+              ref={readinessInputRef}
+              type="file"
+              accept=".json"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void handleReadinessFeedUpload(f);
+              }}
+            />
             <button
               type="button"
               disabled={busy}
@@ -231,7 +290,15 @@ export function CauseListManagementPage() {
             <button
               type="button"
               disabled={busy}
-              onClick={() => void handleFileUpload(generateKhordha300CsvFile())}
+              onClick={() => readinessInputRef.current?.click()}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+            >
+              Apply Readiness JSON
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleLoadKhordhaComplex()}
               className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-[#0f4c5c] hover:bg-teal-100 disabled:opacity-50"
             >
               <Sparkles className="h-3.5 w-3.5" />

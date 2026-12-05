@@ -117,6 +117,12 @@ export function WaveSlotDetailDrawer({
             )}
           </div>
 
+          {slot.scheduleReason && (
+            <div className="rounded-md border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs text-[#0f4c5c]">
+              <span className="font-semibold">Priority Reason:</span> {slot.scheduleReason}
+            </div>
+          )}
+
           <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3.5 text-amber-950 space-y-1.5">
             <div className="flex items-center gap-1.5 font-semibold">
               <EyeOff className="h-3.5 w-3.5 text-amber-700" />

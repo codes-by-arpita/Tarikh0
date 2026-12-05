@@ -63,12 +63,38 @@ BAILEY_WELCH_WAVE_MINUTES: int = 66
 WAVE_WEIGHTS: tuple[float, ...] = (1.00, 0.96, 0.92, 0.88, 0.84, 0.80)
 TIER1_MORNING_BOOST: float = 1.25
 
-DEFAULT_TIER_WEIGHTS: dict[int, float] = {1: 100.0, 2: 50.0, 3: 20.0}
-DEFAULT_LAMBDA_HOP: float = 18.0
+DEFAULT_TIER_WEIGHTS: dict[int, float] = {1: 10.0, 2: 5.0, 3: 2.0, 4: 1.0}
+DEFAULT_LAMBDA_HOP: float = 0.20
 SOLVE_TIME_LIMIT_SEC: float = 1.25
 REOPT_TIME_LIMIT_SEC: float = 0.45
 SOLVE_MIP_REL_GAP: float = 0.01
 REOPT_MIP_REL_GAP: float = 0.02
+
+GENERIC_PROSECUTORS: frozenset[str] = frozenset(
+    {
+        "PP",
+        "APP",
+        "STATE",
+        "PUBLIC PROSECUTOR",
+        "ADDL. PP",
+        "ADDL PP",
+        "GOVT. PLEADER",
+        "GOVT PLEADER",
+    }
+)
+
+STAGE_MATURITY: dict[str, float] = {
+    "ARGUMENTS": 1.0,
+    "FINAL_ARGS": 1.0,
+    "EVIDENCE": 0.7,
+    "BAIL": 0.6,
+    "URGENT": 0.6,
+    "CHARGE": 0.4,
+    "IA": 0.3,
+    "APPEARANCE": 0.1,
+    "NOTICE": 0.1,
+    "ADMISSION": 0.1,
+}
 
 _STAGE_FALLBACK_MINUTES: dict[str, int] = {
     "APPEARANCE": 6,
@@ -92,13 +118,60 @@ def _get_default_vc_booth_cap() -> int:
         return 3
 
 
+def _is_generic_prosecutor(advocate: str) -> bool:
+    norm = " ".join(advocate.strip().upper().split())
+    return norm in GENERIC_PROSECUTORS
+
+
+def _effective_advocates(case: CaseInput) -> list[str]:
+    """Return deduplicated named advocates for clash/consolidation, excluding generic prosecutors."""
+    raw = case.advocate_ids if "advocate_ids" in case.model_fields_set else [case.advocate_id]
+    if not raw and case.advocate_id and not _is_generic_prosecutor(case.advocate_id):
+        # Fallback if advocate_ids was omitted/defaulted on a non-prosecutor single-advocate CaseInput
+        if "advocate_ids" not in case.model_fields_set:
+            raw = [case.advocate_id]
+    seen: list[str] = []
+    for adv in raw:
+        cleaned = adv.strip()
+        if cleaned and not _is_generic_prosecutor(cleaned) and cleaned not in seen:
+            seen.append(cleaned)
+    return seen
+
+
 def _priority_weight(case: CaseInput, tier_weights: dict[str | int, float]) -> float:
     default_val = DEFAULT_TIER_WEIGHTS.get(case.urgency_tier, 1.0)
     raw = tier_weights.get(
         str(case.urgency_tier),
         tier_weights.get(case.urgency_tier, default_val),
     )
-    return max(0.01, float(raw))
+    tier_base = max(0.01, float(raw))
+    age_norm = min(max(2026 - case.filing_year, 0) / 10.0, 1.0)
+    adj_norm = min(max(case.adjournments_used, 0) / 5.0, 1.0)
+    stage_mat = STAGE_MATURITY.get(case.stage.strip().upper(), 0.1)
+    tie_break = 0.40 * age_norm + 0.35 * adj_norm + 0.20 * stage_mat
+    return tier_base + tie_break
+
+
+def _duration_factor(est_minutes: int) -> float:
+    return min(2.0, 0.85 * (max(1, est_minutes) / 15.0) + 0.15)
+
+
+def _build_schedule_reason(case: CaseInput) -> str:
+    parts: list[str] = [f"Tier {case.urgency_tier}"]
+    if case.needs_jail_vc:
+        parts.append("Custody/Jail-VC")
+    elif case.urgency_tier == 1:
+        parts.append("Urgent/Bail")
+    if case.filing_year <= 2021:
+        parts.append(f"{case.filing_year} arrear")
+    if case.adjournments_used > 0:
+        noun = "adjournment" if case.adjournments_used == 1 else "adjournments"
+        parts.append(f"{case.adjournments_used} prior {noun}")
+    upper_stage = case.stage.strip().upper()
+    if upper_stage in {"ARGUMENTS", "FINAL_ARGS", "EVIDENCE"}:
+        label = "Arguments" if upper_stage == "FINAL_ARGS" else case.stage.strip().title()
+        parts.append(f"mature stage ({label})")
+    return " • ".join(parts)
 
 
 def _greedy_fallback(
@@ -125,24 +198,33 @@ def _greedy_fallback(
             0 if c.notified_locked else 1,
             -_priority_weight(c, tier_weights),
             c.est_minutes,
+            c.cnr,
         ),
     )
     for case in ordered:
+        advs = _effective_advocates(case)
+        dumped = case.model_dump()
+        dumped["schedule_reason"] = _build_schedule_reason(case)
         if case.cnr in pins:
             pinned_w = pins[case.cnr]
             if pinned_w in buckets:
-                buckets[pinned_w].append(case.model_dump())
-                adv_court_in_wave[(case.advocate_id, pinned_w)] = case.court_id
+                buckets[pinned_w].append(dumped)
+                for adv in advs:
+                    adv_court_in_wave[(adv, pinned_w)] = case.court_id
                 if case.needs_jail_vc:
                     vc_in_wave[pinned_w] += 1
                 court_mins[(case.court_id, pinned_w)] += case.est_minutes
             continue
         min_w = min_wave_by_cnr.get(case.cnr, wave_indices[0])
+        if case.notified_locked and case.notified_wave is not None:
+            min_w = max(min_w, case.notified_wave)
         for w in wave_indices:
             if w < min_w:
                 continue
-            existing_court = adv_court_in_wave.get((case.advocate_id, w))
-            if existing_court is not None and existing_court != case.court_id:
+            if any(
+                adv_court_in_wave.get((adv, w)) not in (None, case.court_id)
+                for adv in advs
+            ):
                 continue
             if case.needs_jail_vc and vc_in_wave[w] >= vc_booth_cap:
                 continue
@@ -150,8 +232,9 @@ def _greedy_fallback(
             if court_mins[(case.court_id, w)] + case.est_minutes > cap:
                 continue
 
-            buckets[w].append(case.model_dump())
-            adv_court_in_wave[(case.advocate_id, w)] = case.court_id
+            buckets[w].append(dumped)
+            for adv in advs:
+                adv_court_in_wave[(adv, w)] = case.court_id
             if case.needs_jail_vc:
                 vc_in_wave[w] += 1
             court_mins[(case.court_id, w)] += case.est_minutes
@@ -198,8 +281,11 @@ def _run_bailey_welch_milp(
     min_waves = min_wave_by_cnr or {}
     pinned = pinned_cnr_wave or {}
 
-    # Active (advocate, court) pairs appearing in cases; unused pairs are identically 0.
-    adv_court_pairs = sorted({(c.advocate_id, c.court_id) for c in cases})
+    # Active (advocate, court) pairs appearing in cases; generic prosecutors excluded.
+    case_advocates = [_effective_advocates(c) for c in cases]
+    adv_court_pairs = sorted(
+        {(adv, c.court_id) for c, advs in zip(cases, case_advocates) for adv in advs}
+    )
     pair_idx_map = {pair: idx for idx, pair in enumerate(adv_court_pairs)}
     n_pairs = len(adv_court_pairs)
 
@@ -208,11 +294,8 @@ def _run_bailey_welch_milp(
     n_vars = n_x + n_y
 
     weights = [_priority_weight(c, tier_weights) for c in cases]
-    min_weight = min(weights) if weights else 20.0
-    min_wave_w = min(WAVE_WEIGHTS[w] for w in wave_indices)
-    # Consolidate advocates (λ=18 target on 100/50/20 weights) capped below min case reward so no wave drops valid hearings.
-    scaled_lambda = DEFAULT_LAMBDA_HOP * (min_weight / 20.0)
-    lambda_hop = min(scaled_lambda, 0.95 * min_wave_w * min_weight)
+    # Keep lambda_hop bounded in [0.15, 0.25] so lawyer clustering never overrides tier or age.
+    lambda_hop = min(0.25, max(0.15, DEFAULT_LAMBDA_HOP))
 
     costs = np.zeros(n_vars, dtype=float)
     lb = np.zeros(n_vars, dtype=float)
@@ -220,14 +303,17 @@ def _run_bailey_welch_milp(
 
     for i, case in enumerate(cases):
         min_w = min_waves.get(case.cnr, wave_indices[0])
+        if case.notified_locked and case.notified_wave is not None:
+            min_w = max(min_w, case.notified_wave)
         pin_w = pinned.get(case.cnr)
         is_tier1 = case.urgency_tier == 1
+        dur_factor = _duration_factor(case.est_minutes)
         for p_idx, w in enumerate(wave_indices):
             var_col = i * n_waves + p_idx
             a_w = WAVE_WEIGHTS[w]
             gamma = TIER1_MORNING_BOOST if (is_tier1 and w in (0, 1)) else 1.0
-            costs[var_col] = -(a_w * gamma * weights[i])
-            if w < min_w:
+            costs[var_col] = -(a_w * gamma * weights[i] * dur_factor)
+            if w < min_w and pin_w != w:
                 ub[var_col] = 0.0
             if pin_w is not None:
                 if w == pin_w:
@@ -273,13 +359,14 @@ def _run_bailey_welch_milp(
             entries = [(i * n_waves + p_idx, float(cases[i].est_minutes)) for i in c_indices]
             add_row(entries, -np.inf, max(0.0, cap))
 
-    # 3a. Link case assignment to advocate presence: x[i, w] - y[adv(i), court(i), w] <= 0.
+    # 3a. Link case assignment to advocate presence: x[i, w] - y[a, court(i), w] <= 0 for every named advocate.
     for i, case in enumerate(cases):
-        pair_id = pair_idx_map[(case.advocate_id, case.court_id)]
-        for p_idx in range(n_waves):
-            x_col = i * n_waves + p_idx
-            y_col = n_x + pair_id * n_waves + p_idx
-            add_row([(x_col, 1.0), (y_col, -1.0)], -np.inf, 0.0)
+        for adv in case_advocates[i]:
+            pair_id = pair_idx_map[(adv, case.court_id)]
+            for p_idx in range(n_waves):
+                x_col = i * n_waves + p_idx
+                y_col = n_x + pair_id * n_waves + p_idx
+                add_row([(x_col, 1.0), (y_col, -1.0)], -np.inf, 0.0)
 
     # 3b. Zero cross-court advocate clashes: sum_c y[a, c, w] <= 1 for every advocate a and wave w.
     pairs_by_advocate: dict[str, list[int]] = defaultdict(list)
@@ -324,7 +411,9 @@ def _run_bailey_welch_milp(
         for i, case in enumerate(cases):
             for p_idx, w in enumerate(wave_indices):
                 if sol[i * n_waves + p_idx] == 1:
-                    wave_buckets[w].append(case.model_dump())
+                    dumped = case.model_dump()
+                    dumped["schedule_reason"] = _build_schedule_reason(case)
+                    wave_buckets[w].append(dumped)
                     break
     else:
         wave_buckets = _greedy_fallback(
@@ -659,6 +748,8 @@ def _to_sidecar_slot(
         status=str(item.get("status", "SCHEDULED")),
         adjournmentsUsed=adj_used,
         judgePrivateAdjournmentPrompt=prompt,
+        scheduleReason=item.get("schedule_reason") or (meta.scheduleReason if isinstance(meta, SidecarWaveSlotDto) else None),
+        advocateIds=list(item.get("advocate_ids") or []),
     )
 
 
@@ -803,7 +894,9 @@ def reoptimize_sidecar(request: SidecarReoptimizeRequest) -> SidecarSolveRespons
             case_type="CR_TRIAL",
             stage="Hearing",
             advocate_id=slot.advocateId,
-            urgency_tier=min(3, max(1, slot.urgencyTier)),
+            advocate_ids=list(slot.advocateIds) if slot.advocateIds else [slot.advocateId],
+            adjournments_used=slot.adjournmentsUsed,
+            urgency_tier=min(4, max(1, slot.urgencyTier)),
             est_minutes=max(1, slot.estMins),
             needs_jail_vc=slot.needsJailVc,
             readiness_status=readiness,  # type: ignore[arg-type]

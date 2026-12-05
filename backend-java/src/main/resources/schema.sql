@@ -25,6 +25,11 @@ CREATE TABLE IF NOT EXISTS case_records (
     summons_source TEXT NOT NULL,
     passover_reason TEXT,
     adjournments_used INTEGER NOT NULL DEFAULT 0,
+    advocate_ids TEXT,
+    filing_year INTEGER,
+    party_flags TEXT,
+    notified_locked INTEGER DEFAULT 0,
+    notified_wave INTEGER,
     FOREIGN KEY (docket_id) REFERENCES dockets(id) ON DELETE CASCADE
 );
 
@@ -41,6 +46,7 @@ CREATE TABLE IF NOT EXISTS wave_slots (
     wave_label TEXT NOT NULL,
     notified_locked INTEGER NOT NULL DEFAULT 0,
     status TEXT NOT NULL,
+    schedule_reason TEXT,
     FOREIGN KEY (docket_id) REFERENCES dockets(id) ON DELETE CASCADE,
     FOREIGN KEY (cnr) REFERENCES case_records(cnr) ON DELETE CASCADE
 );

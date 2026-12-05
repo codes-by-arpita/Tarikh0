@@ -38,7 +38,11 @@ export const CaseCard = memo(function CaseCard({
     <button
       type="button"
       onClick={() => onSelect(slot)}
-      title={`${slot.cnr} · ${advName} · Tier ${slot.urgencyTier} (${slot.estMins}m)`}
+      title={
+        slot.scheduleReason
+          ? `${slot.cnr} · ${advName} · ${slot.scheduleReason} (${slot.estMins}m)`
+          : `${slot.cnr} · ${advName} · Tier ${slot.urgencyTier} (${slot.estMins}m)`
+      }
       className={[
         "w-full px-2 py-1.5 text-left transition-colors",
         TIER_BORDER[slot.urgencyTier],
@@ -61,6 +65,11 @@ export const CaseCard = memo(function CaseCard({
 
       {/* Line 2: Advocate Name */}
       <div className="mt-0.5 truncate text-xs text-slate-600">{advName}</div>
+      {slot.scheduleReason && (
+        <div className="mt-0.5 truncate text-[11px] text-slate-500" title={slot.scheduleReason}>
+          {slot.scheduleReason}
+        </div>
+      )}
 
       {/* Line 3: Compact Stage Pill + Constraint Icons */}
       <div className="mt-1 flex items-center justify-between gap-1">

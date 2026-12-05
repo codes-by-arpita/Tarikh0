@@ -4,6 +4,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export TARIKH0_RULES_PATH="$ROOT_DIR/config/rules/odisha_rules_v2026_12.yaml"
 
+if [ "${1:-}" = "--reset-db" ]; then
+  echo "[i] Resetting SQLite database ($ROOT_DIR/backend-java/data/tarikh0.db*)..."
+  rm -f "$ROOT_DIR"/backend-java/data/tarikh0.db*
+fi
+
 UVICORN_BIN="$ROOT_DIR/ml-service-python/.venv/bin/uvicorn"
 if [ ! -x "$UVICORN_BIN" ]; then
   echo "[!] Missing $UVICORN_BIN. Create venv and run: pip install -r ml-service-python/requirements.txt" >&2

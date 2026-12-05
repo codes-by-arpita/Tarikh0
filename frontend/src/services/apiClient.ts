@@ -17,11 +17,13 @@ import {
   MOCK_INTAKE_EVAL,
   MOCK_WAVE_SCHEDULE,
 } from "../mocks/contractMocks";
+import { generateKhordhaReadinessFeed } from "../mocks/waveMocks";
 import type {
   CheckinRequest,
   CheckinResponse,
   DefectReportResponse,
   DisruptionRequest,
+  DocketEnrichItem,
   DocketUploadResponse,
   IntakeEvaluationRequest,
   IntakeEvaluationResponse,
@@ -157,7 +159,56 @@ export async function ensureLiveDocket(
   if (docket.docketId !== MOCK_DOCKET_UPLOAD.docketId) {
     return { data: docket, offlineFallback: false };
   }
-  return uploadDocket(generateKhordha300CsvFile(), "Khordha");
+  const uploaded = await uploadDocket(generateKhordha300CsvFile(), "Khordha");
+  if (!uploaded.offlineFallback) {
+    return enrichDocket(uploaded.data.docketId, generateKhordhaReadinessFeed(), uploaded.data);
+  }
+  return uploaded;
+}
+
+export async function enrichDocket(
+  docketId: string,
+  items: DocketEnrichItem[],
+  baseDocket?: DocketUploadResponse
+): Promise<ApiResult<DocketUploadResponse>> {
+  const fallback = async (): Promise<DocketUploadResponse> => {
+    const current = baseDocket ?? MOCK_DOCKET_UPLOAD;
+    const byCnr = new Map(items.map((item) => [item.cnr, item]));
+    const mergedCases = current.cases.map((c) => {
+      const patch = byCnr.get(c.cnr);
+      if (!patch) return c;
+      return {
+        ...c,
+        readinessStatus: (patch.readinessStatus as typeof c.readinessStatus) ?? c.readinessStatus,
+        summonsSource: patch.summonsSource ?? c.summonsSource,
+        passoverReason: patch.passoverReason !== undefined ? patch.passoverReason : c.passoverReason,
+        needsJailVc: patch.needsJailVc ?? c.needsJailVc,
+        notifiedLocked: patch.notifiedLocked ?? c.notifiedLocked,
+        notifiedWave: patch.notifiedWave ?? c.notifiedWave,
+      };
+    });
+    const readyCount = mergedCases.filter(
+      (c) => c.readinessStatus === "READY" || c.readinessStatus === "IVR_CONFIRMED"
+    ).length;
+    return {
+      ...current,
+      readyCount,
+      passoverCount: mergedCases.length - readyCount,
+      cases: mergedCases,
+    };
+  };
+
+  const result = await fetchJsonOrOfflineFallback(
+    `/api/dockets/${encodeURIComponent(docketId)}/enrich`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items }),
+    },
+    fallback
+  );
+  await cacheDocketUpload(result.data);
+  return result;
 }
 
 export async function optimizeWaves(

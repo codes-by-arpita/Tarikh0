@@ -1,6 +1,0 @@
-Execute Phase 2 of plan.md (Signed YAML Rules Engine in backend-java/ only). Follow test-driven-development and verification-before-completion. Verify with mvn test -o -q -Dtest=OdishaStatutoryTrapsTest.
-Execute Phase 3 of plan.md (backend-java/ only). Follow test-driven-development, sharp-edges, and verification-before-completion. Verify with mvn test -o -q -Dtest=OrissaEFilingValidatorTest.
-Execute Phase 4 of plan.md (backend-java/ only). Follow test-driven-development and verification-before-completion. Verify with mvn test -o -q -Dtest=CisIngestionAndSidecarTest.
-Execute Phase 5 of plan.md (backend-java/ only). Follow test-driven-development and verification-before-completion. Verify with mvn test -o -q.
-Run find-bugs on backend-java/ and fix any real issues found.
-Execute Phase 6 of plan.md (mvn clean package and live JAR health/endpoint check).

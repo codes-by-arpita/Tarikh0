@@ -8,6 +8,10 @@ backend-java/target/
 data/*.db
 data/*.db-wal
 data/*.db-shm
+backend-java/data/*.db
+backend-java/data/*.db-wal
+backend-java/data/*.db-shm
+backend-java/data/*.sqlite*
 *.sqlite
 *.sqlite3
 

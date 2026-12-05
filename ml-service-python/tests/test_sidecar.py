@@ -67,7 +67,7 @@ class TestSchemas:
         assert case.notified_locked is False
 
         with pytest.raises(ValidationError):
-            CaseInput(**_sample_case(urgency_tier=4))
+            CaseInput(**_sample_case(urgency_tier=5))
 
         with pytest.raises(ValidationError):
             CaseInput(**_sample_case(urgency_tier=0))

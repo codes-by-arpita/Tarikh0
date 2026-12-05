@@ -21,6 +21,22 @@ export interface CaseRecord {
   summonsSource: string;
   passoverReason: string | null;
   adjournmentsUsed: number;
+  advocateIds?: string[];
+  filingYear?: number;
+  partyFlags?: string[];
+  notifiedLocked?: boolean;
+  notifiedWave?: number | null;
+}
+
+export interface DocketEnrichItem {
+  cnr: string;
+  readinessStatus?: string;
+  summonsSource?: string;
+  passoverReason?: string | null;
+  needsJailVc?: boolean;
+  notifiedLocked?: boolean;
+  notifiedWave?: number | null;
+  inCustody?: boolean;
 }
 
 export interface DocketUploadResponse {
@@ -62,6 +78,8 @@ export interface WaveSlot {
   status: "SCHEDULED" | "STANDBY" | "HEARD" | "ADJOURNED" | "OVERFLOW";
   adjournmentsUsed: number;
   judgePrivateAdjournmentPrompt: string | null;
+  scheduleReason?: string | null;
+  advocateIds?: string[];
 }
 
 export interface WaveScheduleResponse {

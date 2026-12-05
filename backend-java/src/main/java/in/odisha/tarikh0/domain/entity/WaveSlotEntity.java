@@ -33,6 +33,9 @@ public class WaveSlotEntity {
     @Column(name = "status", nullable = false)
     private String status;
 
+    @Column(name = "schedule_reason")
+    private String scheduleReason;
+
     public WaveSlotEntity() {}
 
     public String getId() { return id; }
@@ -51,4 +54,6 @@ public class WaveSlotEntity {
     public void setNotifiedLocked(boolean notifiedLocked) { this.notifiedLocked = notifiedLocked; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public String getScheduleReason() { return scheduleReason; }
+    public void setScheduleReason(String scheduleReason) { this.scheduleReason = scheduleReason; }
 }

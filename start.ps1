@@ -1,3 +1,7 @@
+param(
+    [switch]$ResetDb
+)
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
@@ -7,6 +11,11 @@ $JavaDir = Join-Path $RootDir "backend-java"
 $FeDir = Join-Path $RootDir "frontend"
 
 $env:TARIKH0_RULES_PATH = Join-Path $RootDir "config\rules\odisha_rules_v2026_12.yaml"
+
+if ($ResetDb -or ($args -contains "--reset-db")) {
+    Write-Output "[i] Resetting SQLite database..."
+    Remove-Item -Path (Join-Path $JavaDir "data\tarikh0.db*") -Force -ErrorAction SilentlyContinue
+}
 
 $PyUvicorn = Join-Path $PyDir ".venv\Scripts\uvicorn.exe"
 if (-not (Test-Path $PyUvicorn)) {

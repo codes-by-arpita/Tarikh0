@@ -234,6 +234,7 @@ public class WaveScheduleService {
             entity.setWaveLabel(dto.waveLabel() != null ? dto.waveLabel() : formatWaveLabel(dto.waveIndex()));
             entity.setNotifiedLocked(dto.notifiedLocked());
             entity.setStatus(dto.status() != null ? dto.status() : "SCHEDULED");
+            entity.setScheduleReason(dto.scheduleReason());
             entities.add(entity);
         }
         waveSlotRepository.saveAll(entities);
@@ -294,7 +295,11 @@ public class WaveScheduleService {
                     s.notifiedLocked(),
                     s.status() != null ? s.status() : "SCHEDULED",
                     adjournments,
-                    prompt != null ? prompt : s.judgePrivateAdjournmentPrompt()));
+                    prompt != null ? prompt : s.judgePrivateAdjournmentPrompt(),
+                    s.scheduleReason(),
+                    s.advocateIds() != null && !s.advocateIds().isEmpty()
+                            ? s.advocateIds()
+                            : (c != null ? CisIngestionService.parseCsvList(c.getAdvocateIdsCsv(), c.getAdvocateId()) : List.of())));
         }
         return List.copyOf(result);
     }
@@ -329,14 +334,21 @@ public class WaveScheduleService {
                 entity.isNotifiedLocked(),
                 entity.getStatus(),
                 adjournments,
-                buildPrivateAdjournmentPrompt(caseType, adjournments));
+                buildPrivateAdjournmentPrompt(caseType, adjournments),
+                entity.getScheduleReason(),
+                c != null ? CisIngestionService.parseCsvList(c.getAdvocateIdsCsv(), c.getAdvocateId()) : List.of());
     }
 
     private static CaseRecordDto toDto(CaseRecordEntity e) {
         return new CaseRecordDto(
                 e.getCnr(), e.getCourtId(), e.getCaseType(), e.getStage(), e.getAdvocateId(),
                 e.getUrgencyTier(), e.getEstMins(), e.isNeedsJailVc(),
-                e.getReadinessStatus(), e.getSummonsSource(), e.getPassoverReason(), e.getAdjournmentsUsed());
+                e.getReadinessStatus(), e.getSummonsSource(), e.getPassoverReason(), e.getAdjournmentsUsed(),
+                CisIngestionService.parseCsvList(e.getAdvocateIdsCsv(), e.getAdvocateId()),
+                e.getFilingYear() != null ? e.getFilingYear() : 2026,
+                CisRuleDeriver.parsePartyFlags(e.getPartyFlagsCsv()),
+                Boolean.TRUE.equals(e.getNotifiedLocked()),
+                e.getNotifiedWave());
     }
 
     private static PersistedMetrics toMetrics(SidecarSolveResponse res, int vcCap) {

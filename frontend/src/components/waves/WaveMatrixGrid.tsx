@@ -400,6 +400,11 @@ export function WaveMatrixGrid({
                         {advName}
                         {stage ? ` · ${stage}` : ""} · {slot.estMins}m
                       </div>
+                      {slot.scheduleReason && (
+                        <div className="text-[11px] text-slate-500 truncate" title={slot.scheduleReason}>
+                          {slot.scheduleReason}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2 text-slate-500">

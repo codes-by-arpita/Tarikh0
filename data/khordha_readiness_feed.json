@@ -1,0 +1,2702 @@
+[
+  {
+    "cnr": "ODKH01-000001-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 0
+  },
+  {
+    "cnr": "ODKH03-000002-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000003-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000004-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000005-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000006-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000007-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000008-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000009-2024",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000010-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000011-2024",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000012-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000013-2025",
+    "readiness_status": "BLOCKED_BNSS_SEC35",
+    "summons_source": "BNSS_SEC35_POLICE_NOTICE_INVALID",
+    "passover_reason": "Electronic notice barred under BNSS Sec 35",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000014-2020",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000015-2018",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000016-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000017-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000018-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000019-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000020-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000021-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000022-2018",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000023-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000024-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000025-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 0
+  },
+  {
+    "cnr": "ODKH02-000026-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000027-2021",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000028-2018",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000029-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000030-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000031-2026",
+    "readiness_status": "BLOCKED_BNSS_SEC35",
+    "summons_source": "BNSS_SEC35_POLICE_NOTICE_INVALID",
+    "passover_reason": "Electronic notice barred under BNSS Sec 35",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000032-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000033-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 2
+  },
+  {
+    "cnr": "ODKH07-000034-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000035-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000036-2018",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000037-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000038-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000039-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000040-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000041-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000042-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000043-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000044-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000045-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000046-2018",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000047-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000048-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000049-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 0
+  },
+  {
+    "cnr": "ODKH01-000050-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000051-2021",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000052-2019",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000053-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000054-2024",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000055-2021",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000056-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000057-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000058-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000059-2021",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000060-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000061-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000062-2019",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000063-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000064-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000065-2021",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000066-2019",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000067-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000068-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000069-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000070-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000071-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000072-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000073-2024",
+    "readiness_status": "BLOCKED_BNSS_SEC35",
+    "summons_source": "BNSS_SEC35_POLICE_NOTICE_INVALID",
+    "passover_reason": "Electronic notice barred under BNSS Sec 35",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000074-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000075-2020",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000076-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000077-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000078-2024",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000079-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000080-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000081-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000082-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000083-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000084-2018",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000085-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000086-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000087-2024",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000088-2019",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000089-2019",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000090-2019",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000091-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000092-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000093-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000094-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000095-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000096-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000097-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 0
+  },
+  {
+    "cnr": "ODKH06-000098-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000099-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000100-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000101-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000102-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000103-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000104-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000105-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 2
+  },
+  {
+    "cnr": "ODKH10-000106-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000107-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000108-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000109-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000110-2021",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000111-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000112-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000113-2020",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000114-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000115-2019",
+    "readiness_status": "BLOCKED_BNSS_SEC35",
+    "summons_source": "BNSS_SEC35_POLICE_NOTICE_INVALID",
+    "passover_reason": "Electronic notice barred under BNSS Sec 35",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000116-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000117-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000118-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000119-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000120-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000121-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 0
+  },
+  {
+    "cnr": "ODKH03-000122-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000123-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000124-2018",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000125-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000126-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000127-2018",
+    "readiness_status": "BLOCKED_BNSS_SEC35",
+    "summons_source": "BNSS_SEC35_POLICE_NOTICE_INVALID",
+    "passover_reason": "Electronic notice barred under BNSS Sec 35",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000128-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000129-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 2
+  },
+  {
+    "cnr": "ODKH07-000130-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000131-2019",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000132-2020",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000133-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000134-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000135-2020",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000136-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000137-2021",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 4
+  },
+  {
+    "cnr": "ODKH02-000138-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000139-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000140-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000141-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000142-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000143-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000144-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000145-2026",
+    "readiness_status": "BLOCKED_BNSS_SEC35",
+    "summons_source": "BNSS_SEC35_POLICE_NOTICE_INVALID",
+    "passover_reason": "Electronic notice barred under BNSS Sec 35",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000146-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000147-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000148-2018",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000149-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000150-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000151-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000152-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000153-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 2
+  },
+  {
+    "cnr": "ODKH02-000154-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000155-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000156-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000157-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000158-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000159-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000160-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000161-2024",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000162-2024",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000163-2019",
+    "readiness_status": "BLOCKED_BNSS_SEC35",
+    "summons_source": "BNSS_SEC35_POLICE_NOTICE_INVALID",
+    "passover_reason": "Electronic notice barred under BNSS Sec 35",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000164-2019",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000165-2020",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000166-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000167-2021",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000168-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000169-2024",
+    "readiness_status": "BLOCKED_BNSS_SEC35",
+    "summons_source": "BNSS_SEC35_POLICE_NOTICE_INVALID",
+    "passover_reason": "Electronic notice barred under BNSS Sec 35",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000170-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000171-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000172-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000173-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000174-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000175-2018",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000176-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000177-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 2
+  },
+  {
+    "cnr": "ODKH03-000178-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000179-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000180-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000181-2020",
+    "readiness_status": "BLOCKED_BNSS_SEC35",
+    "summons_source": "BNSS_SEC35_POLICE_NOTICE_INVALID",
+    "passover_reason": "Electronic notice barred under BNSS Sec 35",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000182-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000183-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000184-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000185-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000186-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000187-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000188-2018",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000189-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000190-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000191-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000192-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000193-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 0
+  },
+  {
+    "cnr": "ODKH07-000194-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000195-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000196-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000197-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000198-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000199-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000200-2018",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000201-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 2
+  },
+  {
+    "cnr": "ODKH04-000202-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000203-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000204-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000205-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000206-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000207-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000208-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000209-2021",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 4
+  },
+  {
+    "cnr": "ODKH06-000210-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000211-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000212-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000213-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000214-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000215-2021",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000216-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000217-2021",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 0
+  },
+  {
+    "cnr": "ODKH05-000218-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000219-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000220-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000221-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000222-2020",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000223-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000224-2019",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000225-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 2
+  },
+  {
+    "cnr": "ODKH03-000226-2024",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000227-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000228-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000229-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000230-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000231-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000232-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000233-2021",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": true,
+    "notified_wave": 4
+  },
+  {
+    "cnr": "ODKH08-000234-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000235-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000236-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000237-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000238-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000239-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000240-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000241-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 0
+  },
+  {
+    "cnr": "ODKH03-000242-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000243-2025",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000244-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000245-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000246-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000247-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000248-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000249-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 2
+  },
+  {
+    "cnr": "ODKH05-000250-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000251-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000252-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000253-2026",
+    "readiness_status": "BLOCKED_BNSS_SEC35",
+    "summons_source": "BNSS_SEC35_POLICE_NOTICE_INVALID",
+    "passover_reason": "Electronic notice barred under BNSS Sec 35",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000254-2018",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000255-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000256-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000257-2020",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000258-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000259-2020",
+    "readiness_status": "BLOCKED_BNSS_SEC35",
+    "summons_source": "BNSS_SEC35_POLICE_NOTICE_INVALID",
+    "passover_reason": "Electronic notice barred under BNSS Sec 35",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000260-2018",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000261-2024",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000262-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000263-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000264-2018",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000265-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 0
+  },
+  {
+    "cnr": "ODKH09-000266-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000267-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000268-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH07-000269-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000270-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000271-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000272-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000273-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": true,
+    "notified_wave": 2
+  },
+  {
+    "cnr": "ODKH06-000274-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000275-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000276-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000277-2020",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000278-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000279-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH08-000280-2019",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000281-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 4
+  },
+  {
+    "cnr": "ODKH04-000282-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000283-2026",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": true,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH09-000284-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000285-2018",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH10-000286-2026",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000287-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000288-2020",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000289-2019",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 0
+  },
+  {
+    "cnr": "ODKH07-000290-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000291-2026",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH03-000292-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH01-000293-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH05-000294-2025",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000295-2024",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000296-2021",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH06-000297-2025",
+    "readiness_status": "READY",
+    "summons_source": "HRMS_E_SUMMONS",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": true,
+    "notified_wave": 2
+  },
+  {
+    "cnr": "ODKH06-000298-2020",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH02-000299-2019",
+    "readiness_status": "UNREADY_SUMMONS",
+    "summons_source": "NSTEP_PENDING",
+    "passover_reason": "NSTEP summons awaiting service",
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  },
+  {
+    "cnr": "ODKH04-000300-2024",
+    "readiness_status": "READY",
+    "summons_source": "NSTEP_DELIVERED",
+    "passover_reason": null,
+    "needs_jail_vc": false,
+    "notified_locked": false,
+    "notified_wave": null
+  }
+]
