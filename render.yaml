@@ -66,11 +66,10 @@ services:
       - key: JAVA_TOOL_OPTIONS
         value: "-XX:InitialRAMPercentage=25.0 -XX:MaxRAMPercentage=70.0 -XX:+UseSerialGC"
 
-  # 3. React + Vite PWA Static Frontend (always free on Render CDN)
+  # 3. React + Vite PWA Static Frontend (always free on Render global CDN)
   - type: web
     name: tarikh0-frontend
     runtime: static
-    region: singapore
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
