@@ -179,8 +179,10 @@ public class WaveScheduleService {
     private List<String> extractStandbyPool(
             List<CaseRecordEntity> caseEntities,
             List<WaveSlotEntity> currentSlotEntities) {
-        Set<String> completedCnrs = currentSlotEntities.stream()
-                .filter(s -> "HEARD".equalsIgnoreCase(s.getStatus()) || "COMPLETED".equalsIgnoreCase(s.getStatus()))
+        Set<String> activeOrCompletedCnrs = currentSlotEntities.stream()
+                .filter(s -> "HEARD".equalsIgnoreCase(s.getStatus())
+                        || "COMPLETED".equalsIgnoreCase(s.getStatus())
+                        || "SCHEDULED".equalsIgnoreCase(s.getStatus()))
                 .map(WaveSlotEntity::getCnr)
                 .collect(Collectors.toSet());
 
@@ -191,7 +193,7 @@ public class WaveScheduleService {
         Set<String> standbyPool = new LinkedHashSet<>();
         for (MoharirCheckinEntity checkin : moharirCheckinRepository.findByCnrIn(allCnrs)) {
             if (checkin.isPartyPresent() && checkin.isWitnessPresent()
-                    && !completedCnrs.contains(checkin.getCnr())) {
+                    && !activeOrCompletedCnrs.contains(checkin.getCnr())) {
                 standbyPool.add(checkin.getCnr());
             }
         }

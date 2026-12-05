@@ -203,3 +203,86 @@ class TestSolverBenchmarksAndBaselines:
             if c["cnr"] == "RURAL-LOCKED-BY-LIST"
         ]
         assert locked_waves == [] or locked_waves[0] >= 4
+
+    def test_reoptimize_sidecar_does_not_drop_scheduled_case_in_standby_pool(self) -> None:
+        from app.schemas import SidecarReoptimizeRequest, SidecarWaveSlotDto
+        from app.solver.wave_milp import reoptimize_sidecar
+
+        slot = SidecarWaveSlotDto(
+            slotId="s1",
+            cnr="ODKH01-000101-2026",
+            courtId="COURT_01",
+            waveIndex=1,
+            waveLabel="11:30",
+            advocateId="ADV_01",
+            urgencyTier=1,
+            estMins=15,
+            needsJailVc=False,
+            notifiedLocked=False,
+            status="SCHEDULED",
+            adjournmentsUsed=0,
+            judgePrivateAdjournmentPrompt=None,
+        )
+        res = reoptimize_sidecar(
+            SidecarReoptimizeRequest(
+                docketId="dkt-1",
+                disruptionType="OVERRUN",
+                courtId="COURT_01",
+                deltaMin=20,
+                currentWaves=[slot],
+                standbyPoolCnrs=["ODKH01-000101-2026"],
+                vcBoothCap=3,
+            )
+        )
+        assert any(w.cnr == "ODKH01-000101-2026" for w in res.waves)
+        assert "ODKH01-000101-2026" not in res.overflowCases
+
+    def test_reoptimize_stays_feasible_when_heard_case_in_current_wave(self) -> None:
+        from app.schemas import CaseInput, ReoptimizeRequest
+        from app.solver.wave_milp import reoptimize_waves
+
+        schedule = [
+            {
+                "wave_index": 2,
+                "cases": [
+                    CaseInput(
+                        cnr="HEARD-1",
+                        court_id="CT-01",
+                        case_type="CR_TRIAL",
+                        stage="Hearing",
+                        advocate_id="ADV-1",
+                        urgency_tier=1,
+                        est_minutes=20,
+                        needs_jail_vc=False,
+                        readiness_status="READY",
+                        status="HEARD",
+                    ).model_dump(),
+                    CaseInput(
+                        cnr="SCHED-2",
+                        court_id="CT-01",
+                        case_type="CR_TRIAL",
+                        stage="Hearing",
+                        advocate_id="ADV-2",
+                        urgency_tier=2,
+                        est_minutes=15,
+                        needs_jail_vc=False,
+                        readiness_status="READY",
+                        status="SCHEDULED",
+                    ).model_dump(),
+                ],
+            }
+        ]
+        res = reoptimize_waves(
+            ReoptimizeRequest(
+                disruption_type="HRMS_RESCHEDULE",
+                court_id="CT-01",
+                delta_min=0,
+                current_wave_index=2,
+                standby_cnrs=[],
+                current_schedule=schedule,
+            )
+        )
+        assert res.status == 0
+        wave2_cnrs = [c["cnr"] for w in res.waves if w["wave_index"] == 2 for c in w["cases"]]
+        assert "HEARD-1" in wave2_cnrs
+        assert "SCHED-2" not in wave2_cnrs

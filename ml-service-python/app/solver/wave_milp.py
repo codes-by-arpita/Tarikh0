@@ -109,6 +109,7 @@ def _greedy_fallback(
     court_wave_caps: dict[tuple[str, int], int],
     min_wave_by_cnr: dict[str, int],
     pinned_cnr_wave: dict[str, int] | None = None,
+    default_wave_cap: int = BAILEY_WELCH_WAVE_MINUTES,
 ) -> dict[int, list[dict[str, Any]]]:
     """Constraint-aware greedy fallback if HiGHS terminates without an integer point."""
     buckets: dict[int, list[dict[str, Any]]] = {w: [] for w in wave_indices}
@@ -145,7 +146,7 @@ def _greedy_fallback(
                 continue
             if case.needs_jail_vc and vc_in_wave[w] >= vc_booth_cap:
                 continue
-            cap = court_wave_caps.get((case.court_id, w), BAILEY_WELCH_WAVE_MINUTES)
+            cap = court_wave_caps.get((case.court_id, w), default_wave_cap)
             if court_mins[(case.court_id, w)] + case.est_minutes > cap:
                 continue
 
@@ -334,6 +335,7 @@ def _run_bailey_welch_milp(
             court_wave_caps=caps,
             min_wave_by_cnr=min_waves,
             pinned_cnr_wave=pins,
+            default_wave_cap=default_wave_cap,
         )
 
     waves: list[dict[str, Any]] = []
@@ -479,14 +481,22 @@ def reoptimize_waves(
     current_w = request.current_wave_index
     pulled_cnr: str | None = None
 
+    heard_mins_current = sum(
+        c.est_minutes
+        for c in remaining_cases
+        if c.court_id == request.court_id
+        and c.status == "HEARD"
+        and pinned_cnr_wave.get(c.cnr) == current_w
+    )
+
     if request.disruption_type == "OVERRUN":
         overrun = max(0, request.delta_min)
         court_wave_caps[(request.court_id, current_w)] = max(
-            0, BAILEY_WELCH_WAVE_MINUTES - overrun
+            heard_mins_current, BAILEY_WELCH_WAVE_MINUTES - overrun
         )
     elif request.disruption_type == "HRMS_RESCHEDULE" and not request.affected_cnr:
         # Judge unavailable in current wave for court_id; shift unlocked cases to later waves.
-        court_wave_caps[(request.court_id, current_w)] = 0
+        court_wave_caps[(request.court_id, current_w)] = heard_mins_current
     elif request.disruption_type == "EARLY_FINISH":
         freed_minutes = abs(request.delta_min)
         # Current wave advocates/courts already occupying current_w (for clash & load checks).
@@ -779,7 +789,7 @@ def reoptimize_sidecar(request: SidecarReoptimizeRequest) -> SidecarSolveRespons
         upper_status = slot.status.upper()
         readiness = (
             "UNREADY"
-            if upper_status in {"STANDBY", "ADJOURNED", "OVERFLOW"} or slot.cnr in request.standbyPoolCnrs
+            if upper_status in {"STANDBY", "ADJOURNED", "OVERFLOW"}
             else "READY"
         )
         status_val: Any = (
@@ -862,6 +872,7 @@ def reoptimize_sidecar(request: SidecarReoptimizeRequest) -> SidecarSolveRespons
             court_id=request.courtId,
             delta_min=request.deltaMin,
             current_wave_index=current_wave_index,
+            affected_cnr=request.affectedCnr,
             standby_cnrs=request.standbyPoolCnrs,
             current_schedule=current_schedule,
         ),
